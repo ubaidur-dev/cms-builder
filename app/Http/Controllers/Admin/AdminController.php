@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AdminController extends Controller
+{
+    public function dashboard()
+    {
+        return view('admin.dashboard');
+    }
+
+    public function calendar()
+    {
+        return view('admin.pages.calendar');
+    }
+
+
+    public function loginView()
+    {
+
+        return view('admin.auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        // Validate the incoming request data
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|min:6',
+        ]);
+
+        // Attempt to authenticate the user
+        if (auth()->attempt($request->only('email', 'password'))) {
+            // Authentication passed, redirect to dashboard
+            return redirect()->route('admin.dashboard')->with('success', 'Login successful');
+        }
+
+        // Authentication failed, redirect back with an error message
+        return back()->withErrors(['email' => 'Invalid credentials'])->withInput();
+    }
+
+    function adminLogout()
+    {
+        Auth::guard('web')->logout();
+        return redirect('admin/login')->with('success', 'Admin Logout Successfully');
+    }
+}

@@ -1,0 +1,75 @@
+</div>
+</main>
+
+<!-- ===============================================-->
+<!--    JavaScripts-->
+<!-- ===============================================-->
+<script src="{{asset('admin/vendors/jquery/jquery.min.js')}}"></script>
+<script src="{{asset('admin/vendors/popper/popper.min.js')}}"></script>
+<script src="{{asset('admin/vendors/bootstrap/bootstrap.min.js')}}"></script>
+<script src="{{asset('admin/vendors/anchorjs/anchor.min.js')}}"></script>
+<script src="{{asset('admin/vendors/is/is.min.js')}}"></script>
+<script src="{{asset('admin/vendors/echarts/echarts.min.js')}}"></script>
+<script src="{{asset('admin/vendors/draggable/draggable.bundle.legacy.js')}}"></script>
+<script src="{{asset('admin/vendors/dropzone/dropzone.min.js')}}"></script>
+<script src="{{asset('admin/vendors/fullcalendar/index.global.min.js')}}"></script>
+<script src="{{asset('admin/vendors/flatpickr/flatpickr.min.js')}}"></script>
+<script src="{{asset('admin/vendors/dayjs/dayjs.min.js')}}"></script>
+<script src="{{asset('admin/vendors/fontawesome/all.min.js')}}"></script>
+<script src="{{asset('admin/vendors/lodash/lodash.min.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-polyfills/0.1.43/polyfill.min.js"></script>
+<script src="{{asset('admin/vendors/list.js/list.min.js')}}"></script>
+<script src="{{ asset('admin/assets/js/theme.js')}}"></script>
+
+@stack('custom-script')
+
+
+@if (session()->has('success'))
+<div style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
+  <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header bg-success text-white">
+      <strong class="me-auto">Success</strong>
+      <small>Just now</small>
+      <div data-bs-theme="dark">
+        <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="toast-body">{{ session('success') }}</div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var toastEl = document.getElementById('liveToast');
+    var toast = new bootstrap.Toast(toastEl);
+    toast.show(); // ✅ automatically show toast
+});
+</script>
+@endif
+@if (session()->has('error'))
+<div style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
+  <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header bg-danger text-white">
+      <strong class="me-auto">Error</strong>
+      <small>Just now</small>
+      <div data-bs-theme="dark">
+        <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="toast-body">{{ session('error') }}</div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var toastEl = document.getElementById('liveToast');
+    var toast = new bootstrap.Toast(toastEl);
+    toast.show(); // ✅ automatically show toast
+});
+</script>
+
+@endif
+
+</body>
+
+</html>
