@@ -9,7 +9,7 @@ class FieldData extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['field_id', 'value'];
+    protected $fillable = ['field_id', 'value', 'page_section_field_id'];
 
     public function field()
     {

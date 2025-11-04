@@ -9,7 +9,7 @@ class PageSection extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['page_id', 'section_name', 'order'];
+    protected $fillable = ['id','page_id', 'section_name', 'order'];
 
     public function page()
     {
