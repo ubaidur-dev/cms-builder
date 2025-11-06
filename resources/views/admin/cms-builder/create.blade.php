@@ -122,153 +122,197 @@
 @endsection
 
 @push('custom-script')
-    <script>
-        $(document).ready(function () {
-            let sectionCount = 0;
+<script>
+    $(document).ready(function () {
 
-            $('#add-section').on('click', function () {
-                const pageName = $('#page-name').val();
-                const sectionName = $('#section-name').val();
-                const sectionOrder = $('#section-order').val();
+        const example1 = document.getElementById('accordionExample');
+        let sectionCount = 0;
 
-                if (!pageName || !sectionName || !sectionOrder) {
-                    alert('Please fill in all section details before adding.');
+        $('#add-section').on('click', function () {
+            const pageName = $('#page-name').val();
+            const sectionName = $('#section-name').val();
+            const sectionOrder = $('#section-order').val();
+
+            if (!pageName || !sectionName || !sectionOrder) {
+                alert('Please fill in all section details before adding.');
+                return;
+            }
+
+            sectionCount++;
+
+            const sectionAccordionId = `section-${sectionCount}`;
+            const sectionAccordion = `
+                            <div class="accordion-item mb-2" id="${sectionAccordionId}">
+                                <h2 class="accordion-header const-accordion tb-reltv" id="heading-${sectionAccordionId}">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#${sectionAccordionId}-collapse" aria-expanded="true" aria-controls="${sectionAccordionId}-collapse">
+                                        ${sectionName} - Order: ${sectionOrder}
+                                    </button>
+                                    <div class="btn-group ms-2">
+                                        <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')"><i class="far fa-edit"></i></button>
+                                        <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </h2>
+                                <div class="accordion-collapse collapse" id="${sectionAccordionId}-collapse" aria-labelledby="heading-${sectionAccordionId}"
+                                    data-bs-parent="#accordionExample">
+                                    <div class="accordion-body">
+                                        <input type="hidden" name="section[${sectionAccordionId}][data][id]" class="const-section-id" value="${sectionAccordionId}">
+                                        <input type="hidden" name="section[${sectionAccordionId}][data][name]" class="const-section-name" value="${sectionName}">
+                                        <input type="hidden" name="section[${sectionAccordionId}][data][order]" class="const-section-order" value="${sectionOrder}">
+                                        <div class="row gx-2" id="fields-container-${sectionAccordionId}"></div>
+                                        <button class="btn btn-secondary btn-sm mt-2" type="button"
+                                            onclick="addFieldToSection('${sectionAccordionId}')">Add Field to Section</button>
+                                    </div>
+                                </div>
+                            </div>`;
+
+            $('#accordionExample').append(sectionAccordion);
+
+            $('#section-name').val('');
+            $('#section-order').val('');
+            reorderSectionsByOrder();
+        });
+
+        window.addFieldToSection = function (sectionId) {
+                const fieldName = $('#field-name').val().trim();
+                const fieldType = $('#field-type').val();
+                const fieldMultiple = $('#field-multiple').is(':checked') ? 'on' : 'off';
+
+                if (!fieldName || !fieldType) {
+                    alert('Please provide both field name and type.');
                     return;
                 }
 
-                sectionCount++;
+                const fieldHTML = generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple);
+                const fieldsContainer = $(`#fields-container-${sectionId}`);
 
-                const sectionAccordionId = `section-${sectionCount}`;
-                const sectionAccordion = `
-                                <div class="accordion-item mb-2" id="${sectionAccordionId}">
-                                    <h2 class="accordion-header const-accordion" id="heading-${sectionAccordionId}">
-                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                            data-bs-target="#${sectionAccordionId}-collapse" aria-expanded="true" aria-controls="${sectionAccordionId}-collapse">
-                                            ${sectionName} - Order: ${sectionOrder}
-                                        </button>
-                                        <div class="btn-group ms-2">
-                                            <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')">Edit</button>
-                                            <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')">Remove</button>
-                                        </div>
-                                    </h2>
-                                    <div class="accordion-collapse collapse" id="${sectionAccordionId}-collapse" aria-labelledby="heading-${sectionAccordionId}"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <input type="hidden" name="section[${sectionAccordionId}][data][id]" class="const-section-id" value="${sectionAccordionId}">
-                                            <input type="hidden" name="section[${sectionAccordionId}][data][name]" class="const-section-name" value="${sectionName}">
-                                            <input type="hidden" name="section[${sectionAccordionId}][data][order]" class="const-section-order" value="${sectionOrder}">
-                                            <div class="row gx-2" id="fields-container-${sectionAccordionId}"></div>
-                                            <button class="btn btn-secondary btn-sm mt-2" type="button"
-                                                onclick="addFieldToSection('${sectionAccordionId}')">Add Field to Section</button>
-                                        </div>
-                                    </div>
-                                </div>`;
+                const fieldItem = `
+                    <div class="col-12 mb-3">
+                        <label class="form-label" for="${fieldName}">${fieldName}</label>
+                        ${fieldHTML}
+                        <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
+                    </div>`;
 
-                $('#accordionExample').append(sectionAccordion);
+                fieldsContainer.append(fieldItem);
 
-                $('#section-name').val('');
-                $('#section-order').val('');
-            });
+                $('#field-name').val('');
+                $('#field-type').val('input');
+                $('#field-multiple').prop('checked', false);
+            };
 
-            window.addFieldToSection = function (sectionId) {
-                    const fieldName = $('#field-name').val().trim();
-                    const fieldType = $('#field-type').val();
-                    const fieldMultiple = $('#field-multiple').is(':checked') ? 'on' : 'off';
+            function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple) {
+                const baseInputs = `
+                    <input type="hidden" value="${fieldName}" name="section[${sectionId}][fields][field_name][]">
+                    <input type="hidden" value="${fieldType}" name="section[${sectionId}][fields][field_type][]">
+                    <input type="hidden" value="${fieldMultiple}" name="section[${sectionId}][fields][is_multiple][]">
+                `;
 
-                    if (!fieldName || !fieldType) {
-                        alert('Please provide both field name and type.');
-                        return;
-                    }
-
-                    const fieldHTML = generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple);
-                    const fieldsContainer = $(`#fields-container-${sectionId}`);
-
-                    const fieldItem = `
-                        <div class="col-12 mb-3">
-                            <label class="form-label" for="${fieldName}">${fieldName}</label>
-                            ${fieldHTML}
-                            <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
-                        </div>`;
-
-                    fieldsContainer.append(fieldItem);
-
-                    $('#field-name').val('');
-                    $('#field-type').val('input');
-                    $('#field-multiple').prop('checked', false);
-                };
-
-                function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple) {
-                    const baseInputs = `
-                        <input type="hidden" value="${fieldName}" name="section[${sectionId}][fields][field_name][]">
-                        <input type="hidden" value="${fieldType}" name="section[${sectionId}][fields][field_type][]">
-                        <input type="hidden" value="${fieldMultiple}" name="section[${sectionId}][fields][is_multiple][]">
-                    `;
-
-                    switch (fieldType) {
-                        case 'input':
-                            return `
-                                ${baseInputs}
-                                <input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${sectionId}][fields][value][]">
-                            `;
-                        case 'image':
-                            return `
-                                ${baseInputs}
-                                <input class="form-control form-control-sm" type="file" name="section[${sectionId}][fields][value][]">
-                            `;
-                        case 'textarea':
-                            return `
-                                ${baseInputs}
-                                <textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${sectionId}][fields][value][]"></textarea>
-                            `;
-                        default:
-                            return baseInputs;
-                    }
+                switch (fieldType) {
+                    case 'input':
+                        return `
+                            ${baseInputs}
+                            <input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${sectionId}][fields][value][]">
+                        `;
+                    case 'image':
+                        return `
+                            ${baseInputs}
+                            <input class="form-control form-control-sm" type="file" name="section[${sectionId}][fields][value][]">
+                        `;
+                    case 'textarea':
+                        return `
+                            ${baseInputs}
+                            <textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${sectionId}][fields][value][]"></textarea>
+                        `;
+                    default:
+                        return baseInputs;
                 }
+            }
 
 
 
-            window.removeField = function (button) {
-                $(button).closest('.col-12').remove();
-            };
+        window.removeField = function (button) {
+            $(button).closest('.col-12').remove();
+        };
 
-            window.editSection = function (sectionId) {
-                const sectionName = $('.const-section-name').val()
-                const sectionOrder = $('.const-section-order').val()
+        window.editSection = function (sectionId) {
+            const sectionName = $('.const-section-name').val()
+            const sectionOrder = $('.const-section-order').val()
 
-                $('#section-name').val(sectionName)
-                $('#section-order').val(sectionOrder)
+            $('#section-name').val(sectionName)
+            $('#section-order').val(sectionOrder)
 
-                $('#update-section-id').val(sectionId)
-                $('#update-section-name').val(sectionName)
+            $('#update-section-id').val(sectionId)
+            $('#update-section-name').val(sectionName)
 
-                $('#add-section').hide()
-                $('#update-section').show()
-            };
+            $('#add-section').hide()
+            $('#update-section').show()
+        };
 
-            window.removeSection = function (sectionId) {
-                $(`#${sectionId}`).remove();
-            };
+        window.removeSection = function (sectionId) {
+            $(`#${sectionId}`).remove();
+            reorderSectionsByOrder();
+        };
 
-            $(document).on('click', '#update-section', function () {
-                const sectionNameUpdated = $('#section-name').val()
-                const sectionOrderUpdated = $('#section-order').val()
-                const sectionId = $('#update-section-id').val()
+        $(document).on('click', '#update-section', function () {
+            const sectionNameUpdated = $('#section-name').val();
+            const sectionOrderUpdated = $('#section-order').val();
+            const sectionId = $('#update-section-id').val();
 
-                let const_section_name = $(`#${sectionId}`).find('.const-section-name').val(sectionNameUpdated)
-                let const_section_order = $(`#${sectionId}`).find('.const-section-order').val(sectionOrderUpdated)
+            const sectionElement = $(`#${sectionId}`);
+            sectionElement.find('.const-section-name').val(sectionNameUpdated);
+            sectionElement.find('.const-section-order').val(sectionOrderUpdated);
 
-                $(`#heading-${sectionId} .accordion-button`).text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
+            sectionElement.find('.accordion-button').text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
 
-                $('#update-section-id').val('')
-                $('#update-section-name').val('')
+            $('#update-section-id').val('');
+            $('#update-section-name').text('');
+            $('#section-name').val('');
+            $('#section-order').val('');
 
-                const_section_name.val('')
-                const_section_order.val('')
+            $('#add-section').show();
+            $('#update-section').hide();
 
-                $('#add-section').show()
-                $('#update-section').hide()
-            })
+            reorderSectionsByOrder();
         });
 
-    </script>
+        function reorderSectionsByOrder() {
+            const sections = $('#accordionExample .accordion-item');
+
+            sections.sort(function (a, b) {
+                const orderA = parseInt($(a).find('.const-section-order').val(), 10);
+                const orderB = parseInt($(b).find('.const-section-order').val(), 10);
+                return orderA - orderB;
+            });
+
+            $('#accordionExample').html(sections);
+
+            $('#accordionExample .accordion-item').each(function (index) {
+                const btn = $(this).find('.accordion-button');
+                const name = $(this).find('.const-section-name').val();
+                const orderInput = $(this).find('.const-section-order');
+                orderInput.val(index + 1);
+                btn.text(`${name} - Order: ${index + 1}`);
+            });
+        }
+
+        new Sortable(example1, {
+            animation: 150,
+            handle: '.accordion-header',
+            ghostClass: 'blue-background-class',
+
+            onEnd: function (evt) {
+                const sections = document.querySelectorAll('#accordionExample .accordion-item');
+
+                sections.forEach((section, index) => {
+                    const btn = section.querySelector('.accordion-button');
+                    const name = section.querySelector('.const-section-name').value;
+                    btn.textContent = `${name} - Order: ${index + 1}`;
+                    const orderInput = section.querySelector('.const-section-order');
+                    orderInput.value = index + 1;
+                });
+            }
+        });
+    });
+
+</script>
 @endpush

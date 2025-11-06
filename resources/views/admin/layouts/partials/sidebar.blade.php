@@ -17,12 +17,12 @@
             <div class="d-flex align-items-center py-3"><img class="me-2"
                                                              src="{{asset('admin/assets/img/icons/spot-illustrations/falcon.png')}}"
                                                              alt="" width="40"><span
-                    class="font-sans-serif text-primary">falcon</span>
+                    class="font-sans-serif text-white">falcon</span>
             </div>
         </a>
     </div>
     <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
-        <div class="navbar-vertical-content scrollbar">
+        <div class="navbar-vertical-content scrollbar" style="background-color: {{ \App\Models\Setting::getValue('sidebar_bg_color', '#2c7be5') }} !important;">
             <ul class="navbar-nav flex-column mb-3" id="navbarVerticalNav">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('admin/dashboard*') ? 'active' : '' }}"
@@ -77,11 +77,42 @@
                             </a>
                         </li>
                     </ul>
+                    <a class="nav-link dropdown-indicator" href="#cms-builder" role="button" data-bs-toggle="collapse"
+                    aria-expanded="false" aria-controls="cms-builder">
+                        <div class="d-flex align-items-center">
+                            <span class="nav-link-icon"><span class="fas fa-file-alt"></span></span>
+                            <span class="nav-link-text ps-1">CMS Pages</span>
+                        </div>
+                    </a>
+                    <ul class="nav collapse" id="cms-builder">
+                        @foreach(\App\Models\Page::all() as $cmsPage)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/cms-builder/pages/'.$cmsPage->id.'/view') ? 'active' : '' }}"
+                            href="{{ route('admin.cms-builder.pages.view', $cmsPage->id) }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">{{ $cmsPage->name }}</span>
+                                </div>
+                            </a>
+                        </li>
+                        @endforeach
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/cms-builder/pages*') && !request()->is('admin/cms-builder/pages/*/view') ? 'active' : '' }}"
+                            href="{{ route('admin.cms-builder.pages.index') }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">Manage Pages</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                    <a class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}"
+                    href="{{ route('admin.settings.index') }}">
+                        <div class="d-flex align-items-center">
+                            <span class="nav-link-icon"><span class="fas fa-cog"></span></span>
+                            <span class="nav-link-text ps-1">Settings</span>
+                        </div>
+                    </a>
                 </li>
-
-
             </ul>
-
         </div>
     </div>
 </nav>

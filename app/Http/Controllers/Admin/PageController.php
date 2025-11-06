@@ -61,7 +61,7 @@ class PageController extends Controller
                     'field_name' => $fieldName,
                     'field_type' => $fieldTypes[$index] ?? 'input',
                     'is_multiple' => ($fieldMultiples[$index] ?? 'off') === 'on',
-                    'default_value' => null,
+                    'default_value' => $fieldValues[$index] ?? null,
                 ]);
 
                 FieldData::create([
@@ -89,7 +89,12 @@ class PageController extends Controller
      */
     public function edit(string $id)
     {
-        $page = Page::with(['sections.fields.fieldData'])->findOrFail($id);
+        $page = Page::with([
+            'sections' => function ($q) {
+                $q->orderBy('order', 'asc');
+            },
+            'sections.fields.fieldData'
+        ])->findOrFail($id);
         return view('admin.cms-builder.edit', compact('page'));
     }
 

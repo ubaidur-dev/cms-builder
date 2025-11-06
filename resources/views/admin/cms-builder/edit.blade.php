@@ -29,7 +29,7 @@
                         <div class="accordion" id="accordionExample">
                             @foreach($page->sections as $sectionIndex => $section)
                                 <div class="accordion-item mb-2" id="section-{{ $section->id }}">
-                                    <h2 class="accordion-header const-accordion" id="heading-section-{{ $section->id }}">
+                                    <h2 class="accordion-header const-accordion tb-reltv" id="heading-section-{{ $section->id }}">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#section-{{ $section->id }}-collapse" aria-expanded="true"
                                             aria-controls="section-{{ $section->id }}-collapse">
@@ -37,9 +37,9 @@
                                         </button>
                                         <div class="btn-group ms-2">
                                             <button class="btn btn-warning btn-sm" type="button"
-                                                    onclick="editSection('section-{{ $section->id }}')">Edit</button>
+                                                    onclick="editSection('section-{{ $section->id }}')"><i class="far fa-edit"></i>Edit</button>
                                             <button class="btn btn-danger btn-sm" type="button"
-                                                    onclick="removeSection('section-{{ $section->id }}')">Remove</button>
+                                                    onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i>Remove</button>
                                         </div>
                                     </h2>
                                     <div class="accordion-collapse collapse show" id="section-{{ $section->id }}-collapse"
@@ -188,6 +188,9 @@
 @push('custom-script')
 <script>
     $(document).ready(function () {
+
+        const example1 = document.getElementById('accordionExample');
+
         let sectionCount = {{ $page->sections->count() }};
         let fieldCounters = {};
 
@@ -212,14 +215,14 @@
 
             const sectionAccordion = `
                 <div class="accordion-item mb-2" id="${sectionAccordionId}">
-                    <h2 class="accordion-header const-accordion" id="heading-${sectionAccordionId}">
+                    <h2 class="accordion-header const-accordion tb-reltv" id="heading-${sectionAccordionId}">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                             data-bs-target="#${sectionAccordionId}-collapse" aria-expanded="true" aria-controls="${sectionAccordionId}-collapse">
                             ${sectionName} - Order: ${sectionOrder}
                         </button>
                         <div class="btn-group ms-2">
-                            <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')">Edit</button>
-                            <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')">Remove</button>
+                            <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')"><i class="far fa-edit"></i>Edit</button>
+                            <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')"><i class="fas fa-trash-alt"></i>Remove</button>
                         </div>
                     </h2>
                     <div class="accordion-collapse collapse" id="${sectionAccordionId}-collapse" aria-labelledby="heading-${sectionAccordionId}"
@@ -239,6 +242,8 @@
 
             $('#section-name').val('');
             $('#section-order').val('');
+
+            reorderSectionsByOrder();
         });
 
         window.addFieldToSection = function (sectionId) {
@@ -320,6 +325,7 @@
         window.removeSection = function (sectionId) {
             $(`#${sectionId}`).remove();
             delete fieldCounters[sectionId];
+            reorderSectionsByOrder();
         };
 
         $(document).on('click', '#update-section', function () {
@@ -340,6 +346,46 @@
 
             $('#add-section').show();
             $('#update-section').hide();
+
+            reorderSectionsByOrder();
+        });
+
+        function reorderSectionsByOrder() {
+            const sections = $('#accordionExample .accordion-item');
+
+            sections.sort(function (a, b) {
+                const orderA = parseInt($(a).find('.const-section-order').val(), 10);
+                const orderB = parseInt($(b).find('.const-section-order').val(), 10);
+                return orderA - orderB;
+            });
+
+            $('#accordionExample').html(sections);
+
+            $('#accordionExample .accordion-item').each(function (index) {
+                const btn = $(this).find('.accordion-button');
+                const name = $(this).find('.const-section-name').val();
+                const orderInput = $(this).find('.const-section-order');
+                orderInput.val(index + 1);
+                btn.text(`${name} - Order: ${index + 1}`);
+            });
+        }
+
+        new Sortable(example1, {
+            animation: 150,
+            handle: '.accordion-header',
+            ghostClass: 'blue-background-class',
+
+            onEnd: function (evt) {
+                const sections = document.querySelectorAll('#accordionExample .accordion-item');
+
+                sections.forEach((section, index) => {
+                    const btn = section.querySelector('.accordion-button');
+                    const name = section.querySelector('.const-section-name').value;
+                    btn.textContent = `${name} - Order: ${index + 1}`;
+                    const orderInput = section.querySelector('.const-section-order');
+                    orderInput.value = index + 1;
+                });
+            }
         });
     });
 </script>

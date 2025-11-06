@@ -20,6 +20,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-polyfills/0.1.43/polyfill.min.js"></script>
 <script src="{{asset('admin/vendors/list.js/list.min.js')}}"></script>
 <script src="{{ asset('admin/assets/js/theme.js')}}"></script>
+<script src="{{ asset('admin/vendors/sortablejs/Sortable.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+
+
+
+
 
 @stack('custom-script')
 
