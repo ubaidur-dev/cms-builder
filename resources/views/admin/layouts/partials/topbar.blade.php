@@ -6,7 +6,7 @@
          </div>
      </a>
      <ul class="navbar-nav align-items-center d-none d-lg-block">
-         <li class="nav-item">
+         {{-- <li class="nav-item">
              <div class="search-box" data-list='{"valueNames":["title"]}'>
                  <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
                      <input class="form-control search-input fuzzy-search" type="search" placeholder="Search..." aria-label="Search">
@@ -114,10 +114,10 @@
                      </div>
                  </div>
              </div>
-         </li>
+         </li> --}}
      </ul>
      <ul class="navbar-nav navbar-nav-icons ms-auto flex-row align-items-center">
-         <li class="nav-item dropdown"><a class="nav-link pe-0 ps-2" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <li class="nav-item dropdown"><a class="nav-link pe-0 ps-2" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                  <div class="avatar avatar-xl">
                      <img class="rounded-circle" src="{{asset('admin/assets/img/team/3-thumb.png')}}" alt="">
 
@@ -131,6 +131,6 @@
                      <a class="dropdown-item" href="{{route('admin.logout')}}">Logout</a>
                  </div>
              </div>
-         </li>
+        </li>
      </ul>
  </nav>

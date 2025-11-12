@@ -59,6 +59,18 @@
                                            placeholder="Enter Section Name">
                                 </div>
                             </div>
+                            <div class="mb-3">
+                                <label for="section_type" class="form-label">Section Type</label>
+                                <select name="section_type" id="section_type" class="form-select">
+                                    <option value="">-- Select Section Type --</option>
+                                    <option value="content" {{ old('section_type') == 'content' ? 'selected' : '' }}>
+                                        Content Section
+                                    </option>
+                                    <option value="form" {{ old('section_type') == 'form' ? 'selected' : '' }}>
+                                        Form Section
+                                    </option>
+                                </select>
+                            </div>
                             <div class="col-12 mb-3">
                                 <label for="section-order" class="form-label">Section Order</label>
                                 <input type="number" class="form-control form-control-sm" id="section-order"
@@ -132,8 +144,9 @@
             const pageName = $('#page-name').val();
             const sectionName = $('#section-name').val();
             const sectionOrder = $('#section-order').val();
+            const sectionType = $('#section_type').val();
 
-            if (!pageName || !sectionName || !sectionOrder) {
+            if (!pageName || !sectionName || !sectionOrder || !sectionType) {
                 alert('Please fill in all section details before adding.');
                 return;
             }
@@ -159,6 +172,8 @@
                                         <input type="hidden" name="section[${sectionAccordionId}][data][id]" class="const-section-id" value="${sectionAccordionId}">
                                         <input type="hidden" name="section[${sectionAccordionId}][data][name]" class="const-section-name" value="${sectionName}">
                                         <input type="hidden" name="section[${sectionAccordionId}][data][order]" class="const-section-order" value="${sectionOrder}">
+                                        <input type="hidden" name="section[${sectionAccordionId}][data][section_type]" class="const-section-type" value="${sectionType}">
+                                        <p><strong>Selected Type:</strong> ${sectionType === 'form' ? 'Form Section' : 'Content Section'}</p>
                                         <div class="row gx-2" id="fields-container-${sectionAccordionId}"></div>
                                         <button class="btn btn-secondary btn-sm mt-2" type="button"
                                             onclick="addFieldToSection('${sectionAccordionId}')">Add Field to Section</button>
@@ -170,6 +185,7 @@
 
             $('#section-name').val('');
             $('#section-order').val('');
+            $('#section_type').val('');
             reorderSectionsByOrder();
         });
 
@@ -237,9 +253,11 @@
         window.editSection = function (sectionId) {
             const sectionName = $('.const-section-name').val()
             const sectionOrder = $('.const-section-order').val()
+            const sectionType = $('.const-section-type').val()
 
             $('#section-name').val(sectionName)
             $('#section-order').val(sectionOrder)
+            $('#section_type').val(sectionType)
 
             $('#update-section-id').val(sectionId)
             $('#update-section-name').val(sectionName)
@@ -255,19 +273,25 @@
 
         $(document).on('click', '#update-section', function () {
             const sectionNameUpdated = $('#section-name').val();
+            const sectionTypeUpdated = $('#section_type').val();
             const sectionOrderUpdated = $('#section-order').val();
             const sectionId = $('#update-section-id').val();
 
             const sectionElement = $(`#${sectionId}`);
             sectionElement.find('.const-section-name').val(sectionNameUpdated);
             sectionElement.find('.const-section-order').val(sectionOrderUpdated);
+            sectionElement.find('.const-section-type').val(sectionTypeUpdated);
 
             sectionElement.find('.accordion-button').text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
+
+            const sectionTypeText = sectionTypeUpdated === 'form' ? 'Form Section' : 'Content Section';
+            sectionElement.find('p strong').parent().html(`<strong>Selected Type:</strong> ${sectionTypeText}`);
 
             $('#update-section-id').val('');
             $('#update-section-name').text('');
             $('#section-name').val('');
             $('#section-order').val('');
+            $('#section_type').val('');
 
             $('#add-section').show();
             $('#update-section').hide();

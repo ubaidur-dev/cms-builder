@@ -26,6 +26,9 @@
     <div class="card mb-4 shadow-sm">
         <div class="card-header bg-light">
             <h5 class="mb-0">{{ $section->section_name }}</h5>
+            <span class="badge bg-{{ $section->section_type === 'form' ? 'primary' : 'secondary' }}">
+                {{ ucfirst($section->section_type) }} Section
+            </span>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -34,18 +37,22 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">{{ $field->field_name }}</label>
 
+                        @php
+                            $readonly = $section->section_type === 'form' ? 'readonly disabled' : '';
+                        @endphp
+
                         @if($field->field_type === 'input')
                         <input type="text"
                                class="form-control"
                                name="fields[{{ $field->id }}]"
                                value="{{ $field->fieldData->value ?? '' }}"
-                               placeholder="Enter {{ $field->field_name }}">
+                               placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>
 
                         @elseif($field->field_type === 'textarea')
                         <textarea class="form-control summernote"
                                   rows="5"
                                   name="fields[{{ $field->id }}]"
-                                  placeholder="Enter {{ $field->field_name }}">{{ $field->fieldData->value ?? '' }}</textarea>
+                                  placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>{{ $field->fieldData->value ?? '' }}</textarea>
 
                         @elseif($field->field_type === 'image')
                         <div class="row align-items-center">
@@ -53,7 +60,7 @@
                                 <input type="file"
                                        class="form-control"
                                        name="fields[{{ $field->id }}]"
-                                       accept="image/*">
+                                       accept="image/*" {{ $readonly }}>
                             </div>
                             @if($field->getFirstMediaUrl('page-images'))
                             <div class="col-md-6">

@@ -14,10 +14,15 @@
 
         </div>
         <a class="navbar-brand" href="{{ route('admin.dashboard')}}">
-            <div class="d-flex align-items-center py-3"><img class="me-2"
-                                                             src="{{asset('admin/assets/img/icons/spot-illustrations/falcon.png')}}"
-                                                             alt="" width="40"><span
-                    class="font-sans-serif text-white">falcon</span>
+            <div class="d-flex align-items-center py-3">@php
+                $dashboardLogo = \App\Models\Setting::where('key', 'dashboard_logo')->first();
+                @endphp
+                @if($dashboardLogo && $dashboardLogo->getFirstMediaUrl('logos'))
+                    <img class="me-2" src="{{ $dashboardLogo->getFirstMediaUrl('logos') }}" alt="Logo" width="40">
+                @else
+                    <img class="me-2" src="{{ asset('admin/assets/img/icons/spot-illustrations/falcon.png') }}" alt="" width="40">
+                @endif
+                <span class="font-sans-serif text-white">{{ \App\Models\Setting::getValue('dashboard_title', 'Dashboard') }}</span>
             </div>
         </a>
     </div>
@@ -50,7 +55,13 @@
                                 class="nav-link-text ps-1">Calendar</span>
                         </div>
                     </a>
-
+                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                        <div class="col-auto navbar-vertical-label">Page Builder
+                        </div>
+                        <div class="col ps-0">
+                            <hr class="mb-0 navbar-vertical-divider">
+                        </div>
+                    </div>
                     <!-- parent pages-->
                     <a class="nav-link dropdown-indicator" href="#email" role="button" data-bs-toggle="collapse"
                        aria-expanded="false" aria-controls="email">
@@ -77,6 +88,13 @@
                             </a>
                         </li>
                     </ul>
+                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                        <div class="col-auto navbar-vertical-label">CMS Pages
+                        </div>
+                        <div class="col ps-0">
+                            <hr class="mb-0 navbar-vertical-divider">
+                        </div>
+                    </div>
                     <a class="nav-link dropdown-indicator" href="#cms-builder" role="button" data-bs-toggle="collapse"
                     aria-expanded="false" aria-controls="cms-builder">
                         <div class="d-flex align-items-center">
@@ -104,13 +122,43 @@
                             </a>
                         </li>
                     </ul>
-                    <a class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}"
-                    href="{{ route('admin.settings.index') }}">
+                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                        <div class="col-auto navbar-vertical-label">Settings</div>
+                        <div class="col ps-0">
+                            <hr class="mb-0 navbar-vertical-divider">
+                        </div>
+                    </div>
+
+                    <a class="nav-link dropdown-indicator" href="#settings-menu" role="button" data-bs-toggle="collapse"
+                        aria-expanded="{{ request()->is('admin/settings*') || request()->is('admin/profile-settings*') ? 'true' : 'false' }}"
+                        aria-controls="settings-menu">
                         <div class="d-flex align-items-center">
                             <span class="nav-link-icon"><span class="fas fa-cog"></span></span>
                             <span class="nav-link-text ps-1">Settings</span>
                         </div>
                     </a>
+
+                    <ul class="nav collapse {{ request()->is('admin/settings*') || request()->is('admin/profile-settings*') ? 'show' : '' }}" id="settings-menu">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}"
+                                href="{{ route('admin.settings.index') }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">Website Settings</span>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/profile-settings*') ? 'active' : '' }}"
+                                {{-- href="{{ route('admin.profile.settings') }}" --}}
+                                >
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">Profile Settings</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+
                 </li>
             </ul>
         </div>

@@ -46,6 +46,7 @@ class PageController extends Controller
                 'page_id' => $page->id,
                 'section_name' => $sectionInfo['name'] ?? $sectionKey,
                 'order' => $sectionInfo['order'] ?? 0,
+                'section_type' => $sectionInfo['section_type'] ?? '',
             ]);
 
             $fieldNames = $fieldsGroup['field_name'] ?? [];
@@ -120,6 +121,7 @@ class PageController extends Controller
                 'page_id' => $page->id,
                 'section_name' => $sectionInfo['name'] ?? $sectionKey,
                 'order' => $sectionInfo['order'] ?? 0,
+                'section_type' => $sectionInfo['section_type'] ?? '',
             ]);
 
             foreach ($fieldsGroup as $fieldIndex => $fieldData) {

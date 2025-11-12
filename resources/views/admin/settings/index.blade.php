@@ -47,6 +47,7 @@
                     <div class="mb-3">
                         <label class="form-label">Copyright Content</label>
                         <textarea class="form-control" name="dashboard_copyright" rows="3">{{ \App\Models\Setting::getValue('dashboard_copyright', '© 2024 All rights reserved.') }}</textarea>
+                        <small class="text-muted">You can use HTML tags like &lt;strong&gt;, &lt;a&gt;, etc.</small>
                     </div>
 
                     <div class="mb-3">
