@@ -76,6 +76,13 @@
                                 <input type="number" class="form-control form-control-sm" id="section-order"
                                        placeholder="Enter Section Order">
                             </div>
+                            <div class="col-12 mb-3">
+                                {{-- <label class="form-label d-block">Is Listable</label> --}}
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="is-listable">
+                                    <label class="form-check-label" for="is-listable">List view section</label>
+                                </div>
+                            </div>
                             <div class="col-12 text-end">
                                 <button class="btn btn-success btn-sm mt-3" id="add-section" type="button">Add Section
                                 </button>
@@ -145,6 +152,7 @@
             const sectionName = $('#section-name').val();
             const sectionOrder = $('#section-order').val();
             const sectionType = $('#section_type').val();
+            const isListable = $('#is-listable').is(':checked') ? 1 : 0;
 
             if (!pageName || !sectionName || !sectionOrder || !sectionType) {
                 alert('Please fill in all section details before adding.');
@@ -173,7 +181,9 @@
                                         <input type="hidden" name="section[${sectionAccordionId}][data][name]" class="const-section-name" value="${sectionName}">
                                         <input type="hidden" name="section[${sectionAccordionId}][data][order]" class="const-section-order" value="${sectionOrder}">
                                         <input type="hidden" name="section[${sectionAccordionId}][data][section_type]" class="const-section-type" value="${sectionType}">
+                                        <input type="hidden" name="section[${sectionAccordionId}][data][is_listable]" class="const-section-listable" value="${isListable}">
                                         <p><strong>Selected Type:</strong> ${sectionType === 'form' ? 'Form Section' : 'Content Section'}</p>
+                                        <p><strong>Listable:</strong> ${isListable ? 'Yes' : 'No'}</p>
                                         <div class="row gx-2" id="fields-container-${sectionAccordionId}"></div>
                                         <button class="btn btn-secondary btn-sm mt-2" type="button"
                                             onclick="addFieldToSection('${sectionAccordionId}')">Add Field to Section</button>
@@ -186,6 +196,7 @@
             $('#section-name').val('');
             $('#section-order').val('');
             $('#section_type').val('');
+            $('#is-listable').prop('checked', false);
             reorderSectionsByOrder();
         });
 
@@ -251,13 +262,16 @@
         };
 
         window.editSection = function (sectionId) {
-            const sectionName = $('.const-section-name').val()
-            const sectionOrder = $('.const-section-order').val()
-            const sectionType = $('.const-section-type').val()
+            const sectionElement = $(`#${sectionId}`);
+            const sectionName = sectionElement.find('.const-section-name').val()
+            const sectionOrder = sectionElement.find('.const-section-order').val()
+            const sectionType = sectionElement.find('.const-section-type').val()
+            const isListable = sectionElement.find('.const-section-listable').val();
 
             $('#section-name').val(sectionName)
             $('#section-order').val(sectionOrder)
             $('#section_type').val(sectionType)
+            $('#is-listable').prop('checked', isListable == 1);
 
             $('#update-section-id').val(sectionId)
             $('#update-section-name').val(sectionName)
@@ -275,23 +289,28 @@
             const sectionNameUpdated = $('#section-name').val();
             const sectionTypeUpdated = $('#section_type').val();
             const sectionOrderUpdated = $('#section-order').val();
+            const sectionIsListableUpdated = $('#is-listable').is(':checked') ? 1 : 0;
             const sectionId = $('#update-section-id').val();
 
             const sectionElement = $(`#${sectionId}`);
             sectionElement.find('.const-section-name').val(sectionNameUpdated);
             sectionElement.find('.const-section-order').val(sectionOrderUpdated);
             sectionElement.find('.const-section-type').val(sectionTypeUpdated);
+            sectionElement.find('.const-section-listable').val(sectionIsListableUpdated);
 
             sectionElement.find('.accordion-button').text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
 
             const sectionTypeText = sectionTypeUpdated === 'form' ? 'Form Section' : 'Content Section';
+            const listableText = sectionIsListableUpdated ? 'Yes' : 'No';
             sectionElement.find('p strong').parent().html(`<strong>Selected Type:</strong> ${sectionTypeText}`);
+            sectionElement.find('.accordion-body').find('p').eq(1).html(`<strong>Listable:</strong> ${listableText}`);
 
             $('#update-section-id').val('');
             $('#update-section-name').text('');
             $('#section-name').val('');
             $('#section-order').val('');
             $('#section_type').val('');
+            $('#is-listable').prop('checked', false);
 
             $('#add-section').show();
             $('#update-section').hide();

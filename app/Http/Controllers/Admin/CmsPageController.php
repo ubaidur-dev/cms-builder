@@ -12,7 +12,10 @@ class CmsPageController extends Controller
 {
     public function show(Page $page)
     {
-        $page->load('sections.fields.fieldData');
+        $page->load(['sections' => function($query) {
+            $query->where('is_listable', 0)->orderBy('order');
+        }, 'sections.fields.fieldData']);
+        
         return view('admin.cms.index', compact('page'));
     }
 

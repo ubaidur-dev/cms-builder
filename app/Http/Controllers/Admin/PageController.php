@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\PageSectionField;
 use App\Models\FieldData;
+use App\Models\PageSectionItem;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -42,17 +43,28 @@ class PageController extends Controller
             $sectionInfo = $sectionData['data'] ?? [];
             $fieldsGroup = $sectionData['fields'] ?? [];
 
+            $isListable = isset($sectionInfo['is_listable']) && $sectionInfo['is_listable'] == 1;
+
             $pageSection = PageSection::create([
                 'page_id' => $page->id,
                 'section_name' => $sectionInfo['name'] ?? $sectionKey,
                 'order' => $sectionInfo['order'] ?? 0,
                 'section_type' => $sectionInfo['section_type'] ?? '',
+                'is_listable' => $isListable,
             ]);
 
             $fieldNames = $fieldsGroup['field_name'] ?? [];
             $fieldTypes = $fieldsGroup['field_type'] ?? [];
             $fieldValues = $fieldsGroup['value'] ?? [];
             $fieldMultiples = $fieldsGroup['is_multiple'] ?? [];
+
+            $defaultItem = null;
+            if ($isListable) {
+                $defaultItem = PageSectionItem::create([
+                    'page_section_id' => $pageSection->id,
+                    'order' => 1,
+                ]);
+            }
 
             foreach ($fieldNames as $index => $fieldName) {
                 if (empty($fieldName)) continue;
@@ -117,11 +129,14 @@ class PageController extends Controller
             $sectionInfo = $sectionData['data'] ?? [];
             $fieldsGroup = $sectionData['fields'] ?? [];
 
+            $isListable = isset($sectionInfo['is_listable']) && $sectionInfo['is_listable'] == 1;
+
             $pageSection = PageSection::create([
                 'page_id' => $page->id,
                 'section_name' => $sectionInfo['name'] ?? $sectionKey,
                 'order' => $sectionInfo['order'] ?? 0,
                 'section_type' => $sectionInfo['section_type'] ?? '',
+                'is_listable' => $isListable,
             ]);
 
             foreach ($fieldsGroup as $fieldIndex => $fieldData) {

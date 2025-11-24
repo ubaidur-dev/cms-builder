@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CmsPageController;
+use App\Http\Controllers\Admin\ListableSectionController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SettingController;
 use Illuminate\Support\Facades\Route;
@@ -22,8 +23,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::prefix('cms-builder')->name('cms-builder.')->group(function () {
             Route::resource('pages', PageController::class);
-            Route::get('cms-pages/{page}/view', [CmsPageController::class, 'show'])->name('pages.view');
+            Route::get('cms-pages/{page}/view', [CmsPageController::class, 'show'])->name('page.view');
             Route::put('cms-pages/{page}/update-data', [CmsPageController::class, 'updatePageData'])->name('pages.update-data');
+            Route::get('/{page}/listable-sections', [ListableSectionController::class, 'index'])->name('pages.listable-sections.index');
+            Route::get('/{page}/sections/{section}/items/create', [ListableSectionController::class, 'createItem'])->name('pages.sections.items.create');
+            Route::post('/{page}/sections/{section}/items', [ListableSectionController::class, 'storeItem'])->name('pages.sections.items.store');
+            Route::get('/{page}/sections/{section}/items/{item}/edit', [ListableSectionController::class, 'editItem'])->name('pages.sections.items.edit');
+            Route::put('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'updateItem'])->name('pages.sections.items.update');
+            Route::delete('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'destroyItem'])->name('pages.sections.items.destroy');
         });
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');

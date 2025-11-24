@@ -106,7 +106,7 @@
                         @foreach(\App\Models\Page::all() as $cmsPage)
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('admin/cms-builder/pages/'.$cmsPage->id.'/view') ? 'active' : '' }}"
-                            href="{{ route('admin.cms-builder.pages.view', $cmsPage->id) }}">
+                            href="{{ route('admin.cms-builder.pages.listable-sections.index', $cmsPage->id) }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">{{ $cmsPage->name }}</span>
                                 </div>
@@ -159,7 +159,107 @@
                         </li>
                     </ul>
 
-                </li>
+                    <li class="nav-item">
+                        <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                            <div class="col-auto navbar-vertical-label">Ecommerce</div>
+                            <div class="col ps-0">
+                                <hr class="mb-0 navbar-vertical-divider">
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}" href="#categories" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="categories">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon"><span class="fas fa-list"></span></span>
+                                <span class="nav-link-text ps-1">Categories</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse" id="categories">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">All Categories</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Create New Category</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/products*') ? 'active' : '' }}" href="#products" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="products">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon"><span class="fas fa-box"></span></span>
+                                <span class="nav-link-text ps-1">Products</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse" id="products">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/products/all*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">All Products</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Create New Product</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}" href="#orders" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="orders">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon"><span class="fas fa-shopping-cart"></span></span>
+                                <span class="nav-link-text ps-1">Orders</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse" id="orders">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/orders/all*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">All Orders</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/orders/create*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Create New Order</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/invoices*') ? 'active' : '' }}" href="#invoice" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="invoice">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon"><span class="fas fa-file-invoice"></span></span>
+                                <span class="nav-link-text ps-1">Invoice Generation</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse" id="invoice">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/invoices/generate*') ? 'active' : '' }}" href="#">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Generate Invoice</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
             </ul>
         </div>
     </div>
