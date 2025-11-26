@@ -31453,3 +31453,19 @@ html[data-bs-theme=dark] .bg-priority-low:checked {
   width: 13.75rem;
 }
 /*# sourceMappingURL=theme.css.map */
+
+.color-indicator {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+}
+
+.variation-row {
+    background-color: #f8f9fa;
+}
+
+.variation-options-card {
+    border: 1px solid #dee2e6;
+}

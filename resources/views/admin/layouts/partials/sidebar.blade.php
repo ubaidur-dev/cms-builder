@@ -202,16 +202,41 @@
                         </a>
                         <ul class="nav collapse" id="products">
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/products/all*') ? 'active' : '' }}" href="#">
+                                <a class="nav-link {{ request()->is('admin/products') || request()->is('admin/products/all*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">All Products</span>
                                     </div>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}" href="#">
+                                <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}" href="{{ route('admin.products.create') }}">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Create New Product</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/variations*') ? 'active' : '' }}" href="#variations" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="variations">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon"><span class="fas fa-palette"></span></span>
+                                <span class="nav-link-text ps-1">Variations</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse" id="variations">
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/variations') || request()->is('admin/variations/all*') ? 'active' : '' }}" href="{{ route('admin.variations.index') }}">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">All Variations</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('admin/variations/create*') ? 'active' : '' }}" href="{{ route('admin.variations.create') }}">
+                                    <div class="d-flex align-items-center">
+                                        <span class="nav-link-text ps-1">Create New Variation</span>
                                     </div>
                                 </a>
                             </li>
