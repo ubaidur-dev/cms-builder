@@ -1,0 +1,442 @@
+@extends('admin.layouts.app')
+@section('content')
+
+    @include('admin.layouts.partials.topbar')
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h5 class="mb-2 mb-md-0">Edit Page: {{ $page->name }}</h5>
+                </div>
+                <div class="col-auto">
+                    <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-link text-secondary p-0 me-3 fw-medium">Discard</a>
+                    <button class="btn btn-primary" role="button">Update page</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form action="{{ route('admin.cms-builder.pages.update', $page->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        <div class="row g-0">
+            <div class="col-lg-8 pe-lg-2">
+                <div class="card mb-3 mb-lg-0">
+                    <div class="card-header">
+                        <h5 class="mb-0">Page Sections</h5>
+                    </div>
+                    <div class="card-body bg-body-tertiary">
+                        <div class="accordion" id="accordionExample">
+                            @foreach($page->sections as $sectionIndex => $section)
+                                <div class="accordion-item mb-2" id="section-{{ $section->id }}">
+                                    <h2 class="accordion-header const-accordion tb-reltv" id="heading-section-{{ $section->id }}">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#section-{{ $section->id }}-collapse" aria-expanded="true"
+                                            aria-controls="section-{{ $section->id }}-collapse">
+                                            {{ $section->section_name }} - Order: {{ $section->order }}
+                                        </button>
+                                        <div class="btn-group ms-2">
+                                            <button class="btn btn-warning btn-sm" type="button"
+                                                    onclick="editSection('section-{{ $section->id }}')"><i class="far fa-edit"></i>Edit</button>
+                                            <button class="btn btn-danger btn-sm" type="button"
+                                                    onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i>Remove</button>
+                                        </div>
+                                    </h2>
+                                    <div class="accordion-collapse collapse show" id="section-{{ $section->id }}-collapse"
+                                         aria-labelledby="heading-section-{{ $section->id }}"
+                                         data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <input type="hidden" name="section[section-{{ $section->id }}][data][id]"
+                                                   class="const-section-id" value="section-{{ $section->id }}">
+                                            <input type="hidden" name="section[section-{{ $section->id }}][data][name]"
+                                                   class="const-section-name" value="{{ $section->section_name }}">
+                                            <input type="hidden" name="section[section-{{ $section->id }}][data][order]"
+                                                   class="const-section-order" value="{{ $section->order }}">
+                                            <input type="hidden" name="section[section-{{ $section->id }}][data][section_type]"
+                                                   class="const-section-type" value="{{ $section->section_type }}">
+                                            <input type="hidden" name="section[section-{{ $section->id }}][data][is_listable]"
+                                                    class="const-section-listable" value="{{ $section->is_listable }}">
+                                            <p><strong>Selected Type:</strong> {{$section->section_type === 'form' ? 'Form Section' : 'Content Section'}}</p>
+                                            <p><strong>Listable:</strong> {{ $section->is_listable ? 'Yes' : 'No' }}</p>
+                                            <div class="row gx-2" id="fields-container-section-{{ $section->id }}">
+                                                @foreach($section->fields as $fieldIndex => $field)
+                                                    @php
+                                                        $fieldData = $field->fieldData;
+                                                    @endphp
+                                                    <div class="col-12 mb-3 field-item" data-field-index="{{ $fieldIndex }}">
+                                                        <label class="form-label">{{ $field->field_name }}</label>
+                                                        <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}">
+                                                        <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]" value="{{ $field->field_type }}">
+                                                        <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]" value="{{ $field->is_multiple ? 'on' : 'off' }}">
+
+                                                        @if($field->field_type === 'input')
+                                                            <input class="form-control form-control-sm" type="text"
+                                                                   value="{{ $fieldData->value ?? '' }}"
+                                                                   name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                        @elseif($field->field_type === 'image')
+                                                            <input class="form-control form-control-sm" type="file"
+                                                                   name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                            @if($fieldData && $fieldData->value)
+                                                                <small class="text-muted">Current: {{ $fieldData->value }}</small>
+                                                                <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][current_value]" value="{{ $fieldData->value }}">
+                                                            @endif
+                                                        @elseif($field->field_type === 'textarea')
+                                                            <textarea class="form-control form-control-sm" rows="3"
+                                                                      name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">{{ $fieldData->value ?? '' }}</textarea>
+                                                        @endif
+                                                        <button type="button" class="btn btn-link text-danger btn-sm"
+                                                                onclick="removeField(this)">Remove Field</button>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                            <button class="btn btn-secondary btn-sm mt-2" type="button"
+                                                onclick="addFieldToSection('section-{{ $section->id }}')">Add Field to Section</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 ps-lg-2">
+                <div class="sticky-sidebar">
+                    <div class="card mb-3">
+                        <div class="card-header bg-body-tertiary">
+                            <h6 class="mb-0">Page Settings</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row gx-2">
+                                <div class="col-12 mb-3">
+                                    <label for="page-name" class="form-label">Page Name</label>
+                                    <input type="text" class="form-control form-control-sm" id="page-name"
+                                           name="page[name]" value="{{ $page->name }}"
+                                           placeholder="Enter Page Name">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header bg-body-tertiary">
+                            <h6 class="mb-0">Section Settings <span id="update-section-name"></span></h6>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" id="update-section-id">
+                            <div class="row gx-2">
+                                <div class="col-12 mb-3">
+                                    <label for="section-name" class="form-label">Section Name</label>
+                                    <input type="text" class="form-control form-control-sm" id="section-name"
+                                           placeholder="Enter Section Name">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="section_type" class="form-label">Section Type</label>
+                                <select name="section_type" id="section_type" class="form-select">
+                                    <option value="">-- Select Section Type --</option>
+                                    <option value="content" {{ old('section_type') == 'content' ? 'selected' : '' }}>
+                                        Content Section
+                                    </option>
+                                    <option value="form" {{ old('section_type') == 'form' ? 'selected' : '' }}>
+                                        Form Section
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="section-order" class="form-label">Section Order</label>
+                                <input type="number" class="form-control form-control-sm" id="section-order"
+                                       placeholder="Enter Section Order">
+                            </div>
+                            <div class="col-12 mb-3">
+                                {{-- <label class="form-label d-block">Is Listable</label> --}}
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="is-listable">
+                                    <label class="form-check-label" for="is-listable">List view section</label>
+                                </div>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button class="btn btn-success btn-sm mt-3" id="add-section" type="button">Add Section
+                                </button>
+                                <button class="btn btn-success btn-sm mt-3" id="update-section" style="display: none"
+                                        type="button">Update Section
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header bg-body-tertiary">
+                            <h6 class="mb-0">Field Settings</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="col-12 mb-3">
+                                <label for="field-name" class="form-label">Field Name</label>
+                                <input type="text" class="form-control form-control-sm" id="field-name"
+                                       placeholder="Field Name">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="field-type" class="form-label">Select Field Type</label>
+                                <select class="form-select" id="field-type">
+                                    <option value="input">Input Text</option>
+                                    <option value="image">Image</option>
+                                    <option value="textarea">Textarea</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check form-switch mb-0 lh-1">
+                                    <input class="form-check-input" type="checkbox" id="field-multiple">
+                                    <label class="form-check-label mb-0" for="field-multiple">Multiple values
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="row justify-content-between align-items-center">
+                    <div class="col-md">
+                        <h5 class="mb-2 mb-md-0">You're almost done!</h5>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-link text-secondary p-0 me-3 fw-medium">Discard</a>
+                        <button class="btn btn-primary" type="submit">Update Page</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+@endsection
+
+@push('custom-script')
+<script>
+    $(document).ready(function () {
+
+        const example1 = document.getElementById('accordionExample');
+
+        let sectionCount = {{ $page->sections->count() }};
+        let fieldCounters = {};
+
+        @foreach($page->sections as $section)
+            fieldCounters['section-{{ $section->id }}'] = {{ $section->fields->count() }};
+        @endforeach
+
+        $('#add-section').on('click', function () {
+            const pageName = $('#page-name').val();
+            const sectionName = $('#section-name').val();
+            const sectionOrder = $('#section-order').val();
+            const sectionType = $('#section_type').val();
+            const isListable = $('#is-listable').is(':checked') ? 1 : 0;
+
+            if (!pageName || !sectionName || !sectionOrder || !sectionType) {
+                alert('Please fill in all section details before adding.');
+                return;
+            }
+
+            sectionCount++;
+
+            const sectionAccordionId = `section-new-${sectionCount}`;
+            fieldCounters[sectionAccordionId] = 0;
+
+            const sectionAccordion = `
+                <div class="accordion-item mb-2" id="${sectionAccordionId}">
+                    <h2 class="accordion-header const-accordion tb-reltv" id="heading-${sectionAccordionId}">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#${sectionAccordionId}-collapse" aria-expanded="true" aria-controls="${sectionAccordionId}-collapse">
+                            ${sectionName} - Order: ${sectionOrder}
+                        </button>
+                        <div class="btn-group ms-2">
+                            <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')"><i class="far fa-edit"></i>Edit</button>
+                            <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')"><i class="fas fa-trash-alt"></i>Remove</button>
+                        </div>
+                    </h2>
+                    <div class="accordion-collapse collapse" id="${sectionAccordionId}-collapse" aria-labelledby="heading-${sectionAccordionId}"
+                        data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <input type="hidden" name="section[${sectionAccordionId}][data][id]" class="const-section-id" value="${sectionAccordionId}">
+                            <input type="hidden" name="section[${sectionAccordionId}][data][name]" class="const-section-name" value="${sectionName}">
+                            <input type="hidden" name="section[${sectionAccordionId}][data][order]" class="const-section-order" value="${sectionOrder}">
+                            <input type="hidden" name="section[${sectionAccordionId}][data][section_type]" class="const-section-type" value="${sectionType}">
+                            <input type="hidden" name="section[${sectionAccordionId}][data][is_listable]" class="const-section-listable" value="${isListable}">
+                            <p><strong>Selected Type:</strong> ${sectionType === 'form' ? 'Form Section' : 'Content Section'}</p>
+                            <p><strong>Listable:</strong> ${isListable ? 'Yes' : 'No'}</p>
+                            <div class="row gx-2" id="fields-container-${sectionAccordionId}"></div>
+                            <button class="btn btn-secondary btn-sm mt-2" type="button"
+                                onclick="addFieldToSection('${sectionAccordionId}')">Add Field to Section</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            $('#accordionExample').append(sectionAccordion);
+
+            $('#section-name').val('');
+            $('#section-order').val('');
+            $('#section_type').val('');
+            $('#is-listable').prop('checked', false);
+
+            reorderSectionsByOrder();
+        });
+
+        window.addFieldToSection = function (sectionId) {
+            const fieldName = $('#field-name').val().trim();
+            const fieldType = $('#field-type').val();
+            const fieldMultiple = $('#field-multiple').is(':checked') ? 'on' : 'off';
+
+            if (!fieldName || !fieldType) {
+                alert('Please provide both field name and type.');
+                return;
+            }
+
+            const fieldIndex = fieldCounters[sectionId] || 0;
+            fieldCounters[sectionId] = fieldIndex + 1;
+
+            const fieldHTML = generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex);
+            const fieldsContainer = $(`#fields-container-${sectionId}`);
+
+            const fieldItem = `
+                <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
+                    <label class="form-label">${fieldName}</label>
+                    ${fieldHTML}
+                    <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
+                </div>`;
+
+            fieldsContainer.append(fieldItem);
+
+            $('#field-name').val('');
+            $('#field-type').val('input');
+            $('#field-multiple').prop('checked', false);
+        };
+
+        function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex) {
+            const baseInputs = `
+                <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_name]" value="${fieldName}">
+                <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">
+                <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][is_multiple]" value="${fieldMultiple}">
+            `;
+
+            switch (fieldType) {
+                case 'input':
+                    return `
+                        ${baseInputs}
+                        <input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${sectionId}][fields][${fieldIndex}][value]">
+                    `;
+                case 'image':
+                    return `
+                        ${baseInputs}
+                        <input class="form-control form-control-sm" type="file" name="section[${sectionId}][fields][${fieldIndex}][value]">
+                    `;
+                case 'textarea':
+                    return `
+                        ${baseInputs}
+                        <textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${sectionId}][fields][${fieldIndex}][value]"></textarea>
+                    `;
+                default:
+                    return baseInputs;
+            }
+        }
+
+        window.removeField = function (button) {
+            $(button).closest('.col-12').remove();
+        };
+
+        window.editSection = function (sectionId) {
+            const sectionElement = $(`#${sectionId}`);
+            const sectionName = sectionElement.find('.const-section-name').val();
+            const sectionOrder = sectionElement.find('.const-section-order').val();
+            const sectionType = sectionElement.find('.const-section-type').val();
+            const isListable = sectionElement.find('.const-section-listable').val();
+
+
+            $('#section-name').val(sectionName);
+            $('#section-order').val(sectionOrder);
+            $('#section_type').val(sectionType);
+            $('#is-listable').prop('checked', isListable == 1);
+
+            $('#update-section-id').val(sectionId);
+            $('#update-section-name').text(sectionName);
+
+            $('#add-section').hide();
+            $('#update-section').show();
+        };
+
+        window.removeSection = function (sectionId) {
+            $(`#${sectionId}`).remove();
+            delete fieldCounters[sectionId];
+            reorderSectionsByOrder();
+        };
+
+        $(document).on('click', '#update-section', function () {
+            const sectionNameUpdated = $('#section-name').val();
+            const sectionTypeUpdated = $('#section_type').val();
+            const sectionOrderUpdated = $('#section-order').val();
+            const sectionIsListableUpdated = $('#is-listable').is(':checked') ? 1 : 0;
+            const sectionId = $('#update-section-id').val();
+
+            const sectionElement = $(`#${sectionId}`);
+            sectionElement.find('.const-section-name').val(sectionNameUpdated);
+            sectionElement.find('.const-section-order').val(sectionOrderUpdated);
+            sectionElement.find('.const-section-type').val(sectionTypeUpdated);
+            sectionElement.find('.const-section-listable').val(sectionIsListableUpdated);
+
+            sectionElement.find('.accordion-button').text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
+
+            const sectionTypeText = sectionTypeUpdated === 'form' ? 'Form Section' : 'Content Section';
+            const listableText = sectionIsListableUpdated ? 'Yes' : 'No';
+            sectionElement.find('p strong').parent().html(`<strong>Selected Type:</strong> ${sectionTypeText}`);
+            sectionElement.find('.accordion-body').find('p').eq(1).html(`<strong>Listable:</strong> ${listableText}`);
+
+            $('#update-section-id').val('');
+            $('#update-section-name').text('');
+            $('#section-name').val('');
+            $('#section-order').val('');
+            $('#section_type').val('');
+            $('#is-listable').prop('checked', false);
+
+            $('#add-section').show();
+            $('#update-section').hide();
+
+            reorderSectionsByOrder();
+        });
+
+        function reorderSectionsByOrder() {
+            const sections = $('#accordionExample .accordion-item');
+
+            sections.sort(function (a, b) {
+                const orderA = parseInt($(a).find('.const-section-order').val(), 10);
+                const orderB = parseInt($(b).find('.const-section-order').val(), 10);
+                return orderA - orderB;
+            });
+
+            $('#accordionExample').html(sections);
+
+            $('#accordionExample .accordion-item').each(function (index) {
+                const btn = $(this).find('.accordion-button');
+                const name = $(this).find('.const-section-name').val();
+                const orderInput = $(this).find('.const-section-order');
+                orderInput.val(index + 1);
+                btn.text(`${name} - Order: ${index + 1}`);
+            });
+        }
+
+        new Sortable(example1, {
+            animation: 150,
+            handle: '.accordion-header',
+            ghostClass: 'blue-background-class',
+
+            onEnd: function (evt) {
+                const sections = document.querySelectorAll('#accordionExample .accordion-item');
+
+                sections.forEach((section, index) => {
+                    const btn = section.querySelector('.accordion-button');
+                    const name = section.querySelector('.const-section-name').value;
+                    btn.textContent = `${name} - Order: ${index + 1}`;
+                    const orderInput = section.querySelector('.const-section-order');
+                    orderInput.value = index + 1;
+                });
+            }
+        });
+    });
+</script>
+@endpush

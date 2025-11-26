@@ -49,7 +49,11 @@
     <link href="{{asset('admin/assets/css/user-rtl.css')}}" rel="stylesheet" id="user-style-rtl">
     <link href="{{asset('admin/assets/css/user.css')}}" rel="stylesheet" id="user-style-default">
     <link href="{{asset('admin/vendors/dropzone/dropzone.min.css')}}" rel="stylesheet" id="user-style-default">
-
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 
     <script>
         var isRTL = JSON.parse(localStorage.getItem('isRTL'));

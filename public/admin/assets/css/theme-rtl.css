@@ -27419,7 +27419,7 @@ h5, .h5 {
   font-weight: 600;
   margin-right: -1rem;
   margin-left: -1rem;
-  z-index: 1020;
+  /* z-index: 1020; */
   background-image: none;
   min-height: var(--falcon-top-nav-height);
 }
@@ -29000,7 +29000,7 @@ a[href].bg-200:hover, a[href].bg-200:focus {
   }
 }
 /*-----------------------------------------------
-|  Back to top button   
+|  Back to top button
 -----------------------------------------------*/
 .btn-back-to-top {
   background-color: var(--falcon-dark);

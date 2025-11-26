@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class PageSectionField extends Model
+class PageSectionField extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['section_id', 'field_name', 'field_type', 'default_value'];
+    protected $fillable = ['page_section_id', 'field_name', 'field_type', 'default_value'];
 
     public function section()
     {
@@ -19,5 +21,17 @@ class PageSectionField extends Model
     public function fieldData()
     {
         return $this->hasOne(FieldData::class);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('page-images')
+             ->singleFile()
+             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+    }
+
+    public function getImageUrlAttribute()
+    {
+        return $this->getFirstMediaUrl('page-images');
     }
 }
