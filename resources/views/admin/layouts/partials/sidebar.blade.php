@@ -177,14 +177,14 @@
                         </a>
                         <ul class="nav collapse" id="categories">
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}" href="#">
+                                <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">All Categories</span>
                                     </div>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}" href="#">
+                                <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}" href="{{ route('admin.categories.create') }}">
                                     <div class="d-flex align-items-center">
                                         <span class="nav-link-text ps-1">Create New Category</span>
                                     </div>
