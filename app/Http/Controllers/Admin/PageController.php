@@ -116,6 +116,7 @@ class PageController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        // dd($request->all());
         $page = Page::findOrFail($id);
 
         $page->update([
@@ -155,7 +156,8 @@ class PageController extends Controller
                     'page_section_id' => $pageSection->id,
                     'field_name' => $fieldData['field_name'],
                     'field_type' => $fieldData['field_type'] ?? 'input',
-                    'is_multiple' => ($fieldData['is_multiple'] ?? 'off') === 'on',
+                    // 'is_multiple' => ($fieldData['is_multiple'] ?? 'off') === 'on',
+                    'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
                     'default_value' => null,
                 ]);
 

@@ -12918,6 +12918,14 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   --falcon-border-style: none !important;
 }
 
+.no-border {
+  border: none !important;
+}
+
+.font-13 {
+  font-size: 1.3rem;
+}
+
 .border-hidden {
   --falcon-border-style: hidden !important;
 }
@@ -26700,6 +26708,7 @@ h5, .h5 {
   .navbar-vertical.navbar-expand-xl + .content .navbar-top {
     position: sticky;
     top: 0;
+    z-index: 9999;
   }
   .navbar-vertical.navbar-expand-xl + .content .navbar-top .navbar-toggler,
   .navbar-vertical.navbar-expand-xl + .content .navbar-top .navbar-brand {

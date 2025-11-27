@@ -11,7 +11,7 @@ class PageSectionField extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['page_section_id', 'field_name', 'field_type', 'default_value'];
+    protected $fillable = ['page_section_id', 'field_name', 'field_type', 'default_value', 'is_multiple'];
 
     public function section()
     {
