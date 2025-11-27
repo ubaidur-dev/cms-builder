@@ -32,7 +32,7 @@
 
 
 @if (session()->has('success'))
-<div style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
+<div style="position: fixed;top: 1rem;right: 1rem;z-index: 9999999 !important;">
   <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
     <div class="toast-header bg-success text-white">
       <strong class="me-auto">Success</strong>

@@ -18,7 +18,7 @@
     </div>
 </div>
 
-<form action="{{ route('admin.cms-builder.pages.update-data', $page->id) }}" method="POST" enctype="multipart/form-data">
+<form action="{{ route('admin.cms-builder.pages.update-data', $page->id) }}" method="POST" enctype="multipart/form-data" id="page-form">
     @csrf
     @method('PUT')
 
@@ -34,59 +34,101 @@
             <div class="row g-3">
                 @foreach($section->fields as $field)
                 <div class="col-12">
-                    <div class="mb-3">
+                    <div class="mb-3 field-wrapper">
                         <label class="form-label fw-bold">{{ $field->field_name }}</label>
 
                         @php
                             $readonly = $section->section_type === 'form' ? 'readonly disabled' : '';
+
+                            $fieldData = $field->fieldData;
+                            $values = [];
+
+                            if ($fieldData && $fieldData->value) {
+                                if ($field->is_multiple && $field->field_type !== 'image') {
+                                    $decoded = json_decode($fieldData->value, true);
+                                    $values = is_array($decoded) ? $decoded : [$fieldData->value];
+                                } else {
+                                    $values = [$fieldData->value];
+                                }
+                            }
+
+                            if (empty($values)) {
+                                $values = [''];
+                            }
                         @endphp
 
-                        @if($field->field_type === 'input')
-                        <input type="text"
-                               class="form-control"
-                               name="fields[{{ $field->id }}]"
-                               value="{{ $field->fieldData->value ?? '' }}"
-                               placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>
+                        @if($field->is_multiple && $field->field_type !== 'image')
+                            <div class="multiple-fields-container border rounded p-3 bg-light mb-2" id="multiple-fields-{{ $field->id }}">
+                                @foreach($values as $index => $value)
+                                <div class="multiple-field-item mb-3">
+                                    <div class="input-group">
+                                        @if($field->field_type === 'input')
+                                        <input type="text"
+                                               class="form-control"
+                                               name="fields[{{ $field->id }}][]"
+                                               value="{{ $value }}"
+                                               placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>
+                                        @elseif($field->field_type === 'textarea')
+                                        <textarea class="form-control summernote"
+                                                  rows="5"
+                                                  name="fields[{{ $field->id }}][]"
+                                                  placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>{{ $value }}</textarea>
+                                        @endif
 
-                        @elseif($field->field_type === 'textarea')
-                        <textarea class="form-control summernote"
-                                  rows="5"
-                                  name="fields[{{ $field->id }}]"
-                                  placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>{{ $field->fieldData->value ?? '' }}</textarea>
+                                        @if(!$readonly)
+                                        <button type="button" class="btn btn-danger remove-field ms-2" style="border-radius: 4px; height: fit-content; align-self: center;" @if(count($values) === 1) disabled @endif>
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        @endif
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
 
-                        @elseif($field->field_type === 'image')
-                        <div class="row align-items-center">
-                            <div class="col-md-6">
-                                <input type="file"
-                                       class="form-control"
-                                       name="fields[{{ $field->id }}]"
-                                       accept="image/*" {{ $readonly }}>
-                            </div>
-                            @if($field->getFirstMediaUrl('page-images'))
-                            <div class="col-md-6">
-                                <div class="current-image">
-                                    <small class="text-muted d-block mb-1">Current Image:</small>
-                                    <img src="{{ $field->getFirstMediaUrl('page-images') }}"
-                                         alt="{{ $field->field_name }}"
-                                         class="img-thumbnail"
-                                         style="max-height: 100px;">
+                            @if(!$readonly)
+                            <button type="button" class="btn btn-sm btn-success add-more-field" data-field-id="{{ $field->id }}" data-field-type="{{ $field->field_type }}">
+                                <i class="fas fa-plus me-1"></i> Add More
+                            </button>
+                            @endif
+
+                        @else
+                            @if($field->field_type === 'input')
+                            <input type="text"
+                                   class="form-control"
+                                   name="fields[{{ $field->id }}]"
+                                   value="{{ $values[0] ?? '' }}"
+                                   placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>
+
+                            @elseif($field->field_type === 'textarea')
+                            <textarea class="form-control summernote"
+                                      rows="5"
+                                      name="fields[{{ $field->id }}]"
+                                      placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>{{ $values[0] ?? '' }}</textarea>
+
+                            @elseif($field->field_type === 'image')
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <input type="file"
+                                           class="form-control"
+                                           name="fields[{{ $field->id }}]"
+                                           accept="image/*" {{ $readonly }}>
                                 </div>
-                            </div>
-                            @elseif($field->fieldData && $field->fieldData->value)
-                            <div class="col-md-6">
-                                <div class="current-image">
-                                    <small class="text-muted d-block mb-1">Current Image:</small>
-                                    <img src="{{ $field->fieldData->value }}"
-                                         alt="{{ $field->field_name }}"
-                                         class="img-thumbnail"
-                                         style="max-height: 100px;">
+                                @if($values[0] ?? false)
+                                <div class="col-md-6">
+                                    <div class="current-image">
+                                        <small class="text-muted d-block mb-1">Current Image:</small>
+                                        <img src="{{ $values[0] }}"
+                                             alt="{{ $field->field_name }}"
+                                             class="img-thumbnail"
+                                             style="max-height: 100px;">
+                                    </div>
                                 </div>
+                                @endif
                             </div>
                             @endif
-                        </div>
                         @endif
 
-                        @if($field->is_multiple)
+                        @if($field->is_multiple && $field->field_type !== 'image')
                         <small class="text-info mt-1 d-block">
                             <i class="fas fa-info-circle"></i> This field supports multiple values
                         </small>
@@ -117,6 +159,7 @@
 </form>
 
 @endsection
+
 @push('custom-script')
 <script>
     $(document).ready(function() {
@@ -137,6 +180,77 @@
                 },
                 onChange: function(contents, $editable) {
                     $(this).val(contents);
+                }
+            }
+        });
+
+        $(document).on('click', '.add-more-field', function() {
+            const fieldId = $(this).data('field-id');
+            const fieldType = $(this).data('field-type');
+            const container = $(`#multiple-fields-${fieldId}`);
+
+            container.find('.remove-field').prop('disabled', false);
+
+            let newFieldHtml = '';
+
+            if (fieldType === 'input') {
+                newFieldHtml = `
+                    <div class="multiple-field-item mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="fields[${fieldId}][]" placeholder="Enter value">
+                            <button type="button" class="btn btn-danger remove-field ms-2" style="border-radius: 4px; height: fit-content; align-self: center;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (fieldType === 'textarea') {
+                newFieldHtml = `
+                    <div class="multiple-field-item mb-3">
+                        <div class="input-group">
+                            <textarea class="form-control summernote" rows="5" name="fields[${fieldId}][]" placeholder="Enter value"></textarea>
+                            <button type="button" class="btn btn-danger remove-field ms-2" style="border-radius: 4px; height: fit-content; align-self: center;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.append(newFieldHtml);
+
+            if (fieldType === 'textarea') {
+                container.find('.summernote').last().summernote({
+                    height: 200,
+                    toolbar: [
+                        ['style', ['style']],
+                        ['font', ['bold', 'underline', 'clear']],
+                        ['fontname', ['fontname']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
+                        ['insert', ['link', 'picture', 'video']],
+                        ['view', ['fullscreen', 'codeview', 'help']]
+                    ],
+                    callbacks: {
+                        onChange: function(contents, $editable) {
+                            $(this).val(contents);
+                        }
+                    }
+                });
+            }
+        });
+
+        $(document).on('click', '.remove-field', function() {
+            const fieldItem = $(this).closest('.multiple-field-item');
+            const container = fieldItem.closest('.multiple-fields-container');
+            const fieldItems = container.find('.multiple-field-item');
+
+            if (fieldItems.length > 1) {
+                fieldItem.remove();
+
+                if (fieldItems.length === 1) {
+                    container.find('.remove-field').prop('disabled', true);
                 }
             }
         });
