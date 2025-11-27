@@ -30,26 +30,31 @@
                             @foreach($page->sections as $sectionIndex => $section)
                                 <div class="accordion-item mb-2" id="section-{{ $section->id }}">
                                     <h2 class="accordion-header const-accordion tb-reltv" id="heading-section-{{ $section->id }}">
+                                        
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#section-{{ $section->id }}-collapse" aria-expanded="true"
                                             aria-controls="section-{{ $section->id }}-collapse">
-                                            {{ $section->section_name }} - Order: {{ $section->order }}
+                                            Order: {{ $section->order }}
                                         </button>
+                                        <div class="d-flex justify-content-between m-2">
+                                            <input type="text" name="section[section-{{ $section->id }}][data][name]"
+                                                   class="form-control-sm no-border const-section-name font-13" value="{{ $section->section_name }}">
                                         <div class="btn-group ms-2">
                                             <button class="btn btn-warning btn-sm" type="button"
-                                                    onclick="editSection('section-{{ $section->id }}')"><i class="far fa-edit"></i>Edit</button>
+                                                    onclick="editSection('section-{{ $section->id }}')"><i class="far fa-edit"></i></button>
                                             <button class="btn btn-danger btn-sm" type="button"
-                                                    onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i>Remove</button>
+                                                    onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i></button>
                                         </div>
+                                        </div>
+                                        
                                     </h2>
-                                    <div class="accordion-collapse collapse show" id="section-{{ $section->id }}-collapse"
+                                    <div class="accordion-collapse collapse " id="section-{{ $section->id }}-collapse"
                                          aria-labelledby="heading-section-{{ $section->id }}"
                                          data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][id]"
                                                    class="const-section-id" value="section-{{ $section->id }}">
-                                            <input type="hidden" name="section[section-{{ $section->id }}][data][name]"
-                                                   class="const-section-name" value="{{ $section->section_name }}">
+                                            
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][order]"
                                                    class="const-section-order" value="{{ $section->order }}">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][section_type]"
@@ -64,10 +69,25 @@
                                                         $fieldData = $field->fieldData;
                                                     @endphp
                                                     <div class="col-12 mb-3 field-item" data-field-index="{{ $fieldIndex }}">
-                                                        <label class="form-label">{{ $field->field_name }}</label>
-                                                        <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}">
+                                                        {{-- <label class="form-label">{{ $field->field_name }}</label> --}}
+                                                        <div class="d-flex justify-content-between">
+                                                            <input type="text" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]"
+                                                        class="form-control-sm no-border heading" value="{{ $field->field_name }}">
+                                                        <div class="form-check form-switch mb-0 lh-1">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                id="field-multiple-{{ $fieldIndex }}-{{ $section->id }}"
+                                                                name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]"
+                                                                value="1"
+                                                                {{ $field->is_multiple ? 'checked' : '' }}>
+                                                            <label class="form-check-label mb-0" for="field-multiple-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                Multiple values
+                                                            </label>
+                                                        </div>
+                                                        
+                                                        </div>
+                                                        {{-- <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}"> --}}
                                                         <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]" value="{{ $field->field_type }}">
-                                                        <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]" value="{{ $field->is_multiple ? 'on' : 'off' }}">
+                                                        
 
                                                         @if($field->field_type === 'input')
                                                             <input class="form-control form-control-sm" type="text"
@@ -180,13 +200,13 @@
                                     <option value="textarea">Textarea</option>
                                 </select>
                             </div>
-                            <div class="col-12 mb-3">
+                            {{-- <div class="col-12 mb-3">
                                 <div class="form-check form-switch mb-0 lh-1">
                                     <input class="form-check-input" type="checkbox" id="field-multiple">
                                     <label class="form-check-label mb-0" for="field-multiple">Multiple values
                                     </label>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>
@@ -297,7 +317,7 @@
 
             const fieldItem = `
                 <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
-                    <label class="form-label">${fieldName}</label>
+                    
                     ${fieldHTML}
                     <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
                 </div>`;
@@ -310,10 +330,17 @@
         };
 
         function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex) {
+            const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';
+
             const baseInputs = `
-                <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_name]" value="${fieldName}">
+                <div class="form-check form-switch mb-0 lh-1">
+                    <input class="form-check-input" type="checkbox" id="field-multiple-${fieldIndex}" name="section[${sectionId}][fields][${fieldIndex}][is_multiple]"
+                    value="${fieldMultiple}" ${fieldMultipleChecked}>
+                    <label class="form-check-label mb-0" for="field-multiple">Multiple values
+                    </label>
+                </div>
+                <input type="text" name="section[${sectionId}][fields][${fieldIndex}][field_name]" class='form-control-sm no-border' value="${fieldName}">
                 <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">
-                <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][is_multiple]" value="${fieldMultiple}">
             `;
 
             switch (fieldType) {

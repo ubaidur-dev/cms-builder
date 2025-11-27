@@ -6,10 +6,25 @@ use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\ListableSectionController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Front\FrontController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcom');
+Route::prefix('/')->name('front.')->group(function () {
+
+    Route::get('/', [FrontController::class, 'index'])->name('index');
+
+    Route::view('/how-it-works', 'front.how-it-works')->name('how-it-works');
+
+    Route::view('/detail', 'front.detail')->name('detail');
+
+    Route::view('/contact', 'front.contact')->name('contact');
+
+    Route::view('/about', 'front.about')->name('about');
+
+    Route::view('/pricing', 'front.pricing')->name('pricing');
+
+    Route::view('/vendors', 'front.vendors')->name('vendors');
+
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
