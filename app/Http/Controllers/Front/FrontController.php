@@ -11,7 +11,9 @@ class FrontController extends Controller
     public function index()
     {
 
-        return view('front.index');
+        $pageData = CmsHelper::getPageData('home-page');
+
+        return view('front.test', compact('pageData'));
     }
     public function about()
     {
