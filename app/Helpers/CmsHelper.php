@@ -61,19 +61,65 @@ class CmsHelper
 
     /**
      * Get page data by slug
+     *
+     * @param $pageSlug
+     * @param null $sectionSlug
+     * @param null $fieldSlug
+     * @return array
      */
-    private static function getPageData($pageSlug)
+    public static function getPageData($pageSlug, $sectionSlug = null, $fieldSlug = null): array
     {
-        return Page::where('slug', $pageSlug)
-                  ->with(['sections' => function($query) {
-                      $query->where('is_listable', 0)
-                            ->orderBy('order')
-                            ->with(['fields' => function($q) {
-                                $q->orderBy('id')
-                                  ->with('fieldData');
-                            }]);
-                  }])
-                  ->first();
+
+        $query = Page::with(['sections', 'sections.fields', 'sections.fields.fieldData'])->where('slug', $pageSlug);
+
+        $query = $query->with(['sections' => function ($sectionQuery) use ($sectionSlug, $fieldSlug) {
+
+            if ($sectionSlug) {
+                // $sectionQuery->where('slug', $sectionSlug);
+                $sectionQuery->where('section_name', $sectionSlug);
+            }
+
+            $sectionQuery->with(['fields' => function ($fieldQuery) use ($fieldSlug) {
+                if ($fieldSlug) {
+                    // $fieldQuery->where('slug', $fieldSlug);
+                    $fieldQuery->where('field_name', $fieldSlug);
+                }
+            }]);
+        }]);
+
+        if ($sectionSlug) {
+            $query = $query->whereHas('sections', function ($query) use ($sectionSlug) {
+                // $query->where('slug', $sectionSlug);
+                $query->where('section_name', $sectionSlug);
+            });
+        }
+
+        if ($fieldSlug) {
+            $query = $query->whereHas('sections.fields', function ($query) use ($fieldSlug) {
+                // $query->where('slug', $fieldSlug);
+                $query->where('field_name', $fieldSlug);
+            });
+        }
+
+        $results = $query->first();
+
+        return collect($results->sections)
+            ->mapWithKeys(function ($section) {
+                return [
+                    $section['section_name'] => collect($section['fields'])
+                        ->mapWithKeys(function ($field) {
+                            $value = $field->fieldData->value ?? '';
+
+                            $value = $field->is_multiple
+                                ? ($value ? json_decode($value, true) : [])
+                                : $value;
+
+                            return [$field['field_name'] => $value];
+                        })
+                        ->toArray()
+                ];
+            })
+            ->toArray();
     }
 
     /**
@@ -82,15 +128,15 @@ class CmsHelper
     private static function getSectionData($pageSlug, $sectionName)
     {
         $page = Page::where('slug', $pageSlug)
-                   ->with(['sections' => function($query) use ($sectionName) {
-                       $query->where('section_name', $sectionName)
-                             ->where('is_listable', 0)
-                             ->with(['fields' => function($q) {
-                                 $q->orderBy('id')
-                                   ->with('fieldData');
-                             }]);
-                   }])
-                   ->first();
+            ->with(['sections' => function ($query) use ($sectionName) {
+                $query->where('section_name', $sectionName)
+                    ->where('is_listable', 0)
+                    ->with(['fields' => function ($q) {
+                        $q->orderBy('id')
+                            ->with('fieldData');
+                    }]);
+            }])
+            ->first();
 
         return $page ? $page->sections->first() : null;
     }
@@ -112,13 +158,13 @@ class CmsHelper
             $decoded = json_decode($field->fieldData->value, true);
 
             if (is_array($decoded) && count($decoded) > 0) {
-                return (string) $decoded[0];
+                return (string)$decoded[0];
             }
 
-            return is_array($decoded) ? (string) ($decoded[0] ?? $default) : (string) $field->fieldData->value;
+            return is_array($decoded) ? (string)($decoded[0] ?? $default) : (string)$field->fieldData->value;
         }
 
-        return (string) ($field->fieldData->value ?? $default);
+        return (string)($field->fieldData->value ?? $default);
     }
 
     /**
@@ -153,7 +199,7 @@ class CmsHelper
 
         $field = $section->fields->where('field_name', $fieldName)->first();
 
-        return $field ? (bool) $field->is_multiple : false;
+        return $field ? (bool)$field->is_multiple : false;
     }
 
     /**
@@ -161,13 +207,13 @@ class CmsHelper
      */
     private static function isSectionListable($pageSlug, $sectionName)
     {
-        $section = PageSection::whereHas('page', function($query) use ($pageSlug) {
-                    $query->where('slug', $pageSlug);
-                })
-                ->where('section_name', $sectionName)
-                ->first();
+        $section = PageSection::whereHas('page', function ($query) use ($pageSlug) {
+            $query->where('slug', $pageSlug);
+        })
+            ->where('section_name', $sectionName)
+            ->first();
 
-        return $section ? (bool) $section->is_listable : false;
+        return $section ? (bool)$section->is_listable : false;
     }
 
     /**
@@ -175,18 +221,18 @@ class CmsHelper
      */
     private static function getListableItems($pageSlug, $sectionName)
     {
-        return PageSection::whereHas('page', function($query) use ($pageSlug) {
-                    $query->where('slug', $pageSlug);
-                })
-                ->where('section_name', $sectionName)
-                ->where('is_listable', 1)
-                ->with(['items' => function($query) {
-                    $query->orderBy('order')
-                          ->with(['fieldData' => function($q) {
-                              $q->with('field');
-                          }]);
-                }])
-                ->first();
+        return PageSection::whereHas('page', function ($query) use ($pageSlug) {
+            $query->where('slug', $pageSlug);
+        })
+            ->where('section_name', $sectionName)
+            ->where('is_listable', 1)
+            ->with(['items' => function ($query) {
+                $query->orderBy('order')
+                    ->with(['fieldData' => function ($q) {
+                        $q->with('field');
+                    }]);
+            }])
+            ->first();
     }
 
     /**
@@ -196,7 +242,7 @@ class CmsHelper
     {
         if (!$item || !$item->fieldData) return $default;
 
-        $fieldData = $item->fieldData->first(function($data) use ($fieldName) {
+        $fieldData = $item->fieldData->first(function ($data) use ($fieldName) {
             return $data->field && $data->field->field_name === $fieldName;
         });
 
@@ -235,11 +281,11 @@ class CmsHelper
      */
     private static function sectionExists($pageSlug, $sectionName)
     {
-        return PageSection::whereHas('page', function($query) use ($pageSlug) {
-                    $query->where('slug', $pageSlug);
-                })
-                ->where('section_name', $sectionName)
-                ->exists();
+        return PageSection::whereHas('page', function ($query) use ($pageSlug) {
+            $query->where('slug', $pageSlug);
+        })
+            ->where('section_name', $sectionName)
+            ->exists();
     }
 
     /**
@@ -247,9 +293,9 @@ class CmsHelper
      */
     private static function getAllPages()
     {
-        return Page::with(['sections' => function($query) {
-                    $query->select('id', 'page_id', 'section_name', 'is_listable');
-                }])
-                ->get(['id', 'name', 'slug']);
+        return Page::with(['sections' => function ($query) {
+            $query->select('id', 'page_id', 'section_name', 'is_listable');
+        }])
+            ->get(['id', 'name', 'slug']);
     }
 }

@@ -9,7 +9,7 @@ class PageSection extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['id','page_id', 'section_name', 'order', 'section_type', 'is_listable'];
+    protected $fillable = ['id', 'page_id', 'section_name', 'slug', 'order', 'section_type', 'is_listable'];
 
     protected $casts = [
         'is_listable' => 'boolean',
