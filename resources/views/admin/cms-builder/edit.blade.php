@@ -30,7 +30,7 @@
                             @foreach($page->sections as $sectionIndex => $section)
                                 <div class="accordion-item mb-2" id="section-{{ $section->id }}">
                                     <h2 class="accordion-header const-accordion tb-reltv" id="heading-section-{{ $section->id }}">
-                                        
+
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#section-{{ $section->id }}-collapse" aria-expanded="true"
                                             aria-controls="section-{{ $section->id }}-collapse">
@@ -46,7 +46,7 @@
                                                     onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i></button>
                                         </div>
                                         </div>
-                                        
+
                                     </h2>
                                     <div class="accordion-collapse collapse " id="section-{{ $section->id }}-collapse"
                                          aria-labelledby="heading-section-{{ $section->id }}"
@@ -54,7 +54,7 @@
                                         <div class="accordion-body">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][id]"
                                                    class="const-section-id" value="section-{{ $section->id }}">
-                                            
+
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][order]"
                                                    class="const-section-order" value="{{ $section->order }}">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][section_type]"
@@ -68,6 +68,8 @@
                                                     @php
                                                         $fieldData = $field->fieldData;
                                                     @endphp
+                                                    <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][id]"
+                                                            value="{{ $field->id ?? '' }}">
                                                     <div class="col-12 mb-3 field-item" data-field-index="{{ $fieldIndex }}">
                                                         {{-- <label class="form-label">{{ $field->field_name }}</label> --}}
                                                         <div class="d-flex justify-content-between">
@@ -83,11 +85,11 @@
                                                                 Multiple values
                                                             </label>
                                                         </div>
-                                                        
+
                                                         </div>
                                                         {{-- <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}"> --}}
                                                         <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]" value="{{ $field->field_type }}">
-                                                        
+
 
                                                         @if($field->field_type === 'input')
                                                             <input class="form-control form-control-sm" type="text"
@@ -317,7 +319,7 @@
 
             const fieldItem = `
                 <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
-                    
+
                     ${fieldHTML}
                     <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
                 </div>`;
