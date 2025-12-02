@@ -116,7 +116,6 @@ class PageController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // dd($request->all());
         $page = Page::findOrFail($id);
 
         $page->update([
@@ -124,49 +123,129 @@ class PageController extends Controller
             'slug' => \Str::slug($request->input('page.name')),
         ]);
 
-        $page->sections()->delete();
+        $incomingSections = $request->input('section', []);
 
-        foreach ($request->input('section', []) as $sectionKey => $sectionData) {
+        $existingSectionIds = $page->sections()->pluck('id')->toArray();
+        $receivedSectionIds = [];
+
+        foreach ($incomingSections as $sectionKey => $sectionData) {
             $sectionInfo = $sectionData['data'] ?? [];
             $fieldsGroup = $sectionData['fields'] ?? [];
 
-            $isListable = isset($sectionInfo['is_listable']) && $sectionInfo['is_listable'] == 1;
+            $rawId = $sectionInfo['id'] ?? null;
+            $sectionId = str_replace('section-', '', $rawId);
 
-            $pageSection = PageSection::create([
-                'page_id' => $page->id,
-                'section_name' => $sectionInfo['name'] ?? $sectionKey,
-                'order' => $sectionInfo['order'] ?? 0,
-                'section_type' => $sectionInfo['section_type'] ?? '',
-                'is_listable' => $isListable,
-            ]);
+            $isExisting = is_numeric($sectionId);
+
+            if ($isExisting) {
+                $pageSection = PageSection::find($sectionId);
+
+                $pageSection->update([
+                    'section_name' => $sectionInfo['name'] ?? '',
+                    'order' => $sectionInfo['order'] ?? 0,
+                    'section_type' => $sectionInfo['section_type'] ?? '',
+                    'is_listable' => ($sectionInfo['is_listable'] ?? 0),
+                ]);
+
+                $receivedSectionIds[] = $pageSection->id;
+
+            } else {
+                $pageSection = PageSection::create([
+                    'page_id' => $page->id,
+                    'section_name' => $sectionInfo['name'] ?? '',
+                    'order' => $sectionInfo['order'] ?? 0,
+                    'section_type' => $sectionInfo['section_type'] ?? '',
+                    'is_listable' => ($sectionInfo['is_listable'] ?? 0),
+                ]);
+            }
+
+            $existingFieldIds = $pageSection->fields()->pluck('id')->toArray();
+            $submittedFieldIds = [];
 
             foreach ($fieldsGroup as $fieldIndex => $fieldData) {
+
                 if (empty($fieldData['field_name'])) continue;
+
+                $fieldId = $fieldData['id'] ?? null;
+
+                if ($pageSection->is_listable) {
+
+                    if ($fieldId && in_array($fieldId, $existingFieldIds)) {
+
+                        PageSectionField::find($fieldId)->update([
+                            'field_name' => $fieldData['field_name'],
+                            'field_type' => $fieldData['field_type'],
+                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                        ]);
+
+                        $submittedFieldIds[] = $fieldId;
+
+                    } else {
+
+                        $newField = PageSectionField::create([
+                            'page_section_id' => $pageSection->id,
+                            'field_name'     => $fieldData['field_name'],
+                            'field_type'     => $fieldData['field_type'],
+                            'is_multiple'    => isset($fieldData['is_multiple']) ? 1 : 0,
+                        ]);
+
+                        $submittedFieldIds[] = $newField->id;
+                    }
+
+                    continue;
+                }
 
                 $fieldValue = $fieldData['value'] ?? '';
 
-                if ($fieldData['field_type'] === 'image' && $request->hasFile("section.{$sectionKey}.fields.{$fieldIndex}.value")) {
-                    $file = $request->file("section.{$sectionKey}.fields.{$fieldIndex}.value");
+                if ($fieldData['field_type'] === 'image' &&
+                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
+
+                    $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
                     $fieldValue = $file->store('page-images', 'public');
-                } elseif ($fieldData['field_type'] === 'image' && empty($fieldValue)) {
+                } elseif ($fieldData['field_type'] === 'image') {
                     $fieldValue = $fieldData['current_value'] ?? '';
                 }
 
-                $pageSectionField = PageSectionField::create([
-                    'page_section_id' => $pageSection->id,
-                    'field_name' => $fieldData['field_name'],
-                    'field_type' => $fieldData['field_type'] ?? 'input',
-                    // 'is_multiple' => ($fieldData['is_multiple'] ?? 'off') === 'on',
-                    'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                    'default_value' => null,
-                ]);
+                if ($fieldId && in_array($fieldId, $existingFieldIds)) {
 
-                FieldData::create([
-                    'page_section_field_id' => $pageSectionField->id,
-                    'value' => $fieldValue,
-                ]);
+                    $existingField = PageSectionField::find($fieldId);
+
+                    $existingField->update([
+                        'field_name' => $fieldData['field_name'],
+                        'field_type' => $fieldData['field_type'],
+                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                    ]);
+
+                    $existingField->fieldData->update([
+                        'value' => $fieldValue,
+                    ]);
+
+                    $submittedFieldIds[] = $fieldId;
+
+                } else {
+
+                    $newField = PageSectionField::create([
+                        'page_section_id' => $pageSection->id,
+                        'field_name' => $fieldData['field_name'],
+                        'field_type' => $fieldData['field_type'],
+                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                    ]);
+
+                    FieldData::create([
+                        'page_section_field_id' => $newField->id,
+                        'value' => $fieldValue,
+                    ]);
+                }
+            }
+
+            $fieldsToDelete = array_diff($existingFieldIds, $submittedFieldIds);
+            if (!empty($fieldsToDelete)) {
+                PageSectionField::whereIn('id', $fieldsToDelete)->delete();
             }
         }
+        
+        $sectionsToDelete = array_diff($existingSectionIds, $receivedSectionIds);
+        PageSection::whereIn('id', $sectionsToDelete)->delete();
 
         return redirect()->route('admin.cms-builder.pages.index')->with('success', 'Page updated successfully!');
     }
