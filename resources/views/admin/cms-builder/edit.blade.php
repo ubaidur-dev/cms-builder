@@ -318,11 +318,14 @@
             const fieldsContainer = $(`#fields-container-${sectionId}`);
 
             const fieldItem = `
+            <div class="d-flex justify-content-between">
                 <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
 
                     ${fieldHTML}
                     <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
-                </div>`;
+                </div>
+                </div>`
+                ;
 
             fieldsContainer.append(fieldItem);
 
@@ -335,13 +338,17 @@
             const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';
 
             const baseInputs = `
-                <div class="form-check form-switch mb-0 lh-1">
+            <div class="d-flex justify-content-between">
+                <input type="text" name="section[${sectionId}][fields][${fieldIndex}][field_name]" class='form-control-sm no-border' value="${fieldName}">
+                <div class="d-flex justify-content-end form-check form-switch mb-0 lh-1">
                     <input class="form-check-input" type="checkbox" id="field-multiple-${fieldIndex}" name="section[${sectionId}][fields][${fieldIndex}][is_multiple]"
                     value="${fieldMultiple}" ${fieldMultipleChecked}>
                     <label class="form-check-label mb-0" for="field-multiple">Multiple values
                     </label>
                 </div>
-                <input type="text" name="section[${sectionId}][fields][${fieldIndex}][field_name]" class='form-control-sm no-border' value="${fieldName}">
+                
+                </div>
+                
                 <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">
             `;
 

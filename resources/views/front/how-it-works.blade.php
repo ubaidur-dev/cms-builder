@@ -4,12 +4,12 @@
 
     <!-- Begin: Main Slider -->
     <div class="innerBan">
-        <img src="{{ asset('front/images/innerbnr1.png') }}" class="w-100" alt="">
+        <img src="{{ $pageData ['Banner How It Works'] ['Image'] ?? 'front/images/innerbnr1.png'}}" class="w-100" alt="">
         <div class="overlay">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12">
-                        <h2>How It Works</h2>
+                        <h2>{{ $pageData ['Banner How It Works'] ['Heading'] ?? 'How It Works'}}</h2>
                     </div>
                 </div>
             </div>
@@ -17,10 +17,9 @@
     </div>
     <!-- End: Main Slider -->
 
-
-    <section class="how-it-section">
+    {{-- <section class="how-it-section">
         <div class="container">
-            <h2 class="mainHead ">Solutions For Your Party <br> Planning Needs</h2>
+            <h2 class="mainHead ">{!! $pageData ['Solutions For Your Party Planning Needs'] ['Heading'] ?? '' !!}</h2>
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <figure>
@@ -169,7 +168,43 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> --}}
+    <section class="how-it-section">
+    <div class="container">
+
+        <h2 class="mainHead">
+            {!! $pageData['Solutions For Your Party Planning Needs']['Heading'] ?? '' !!}
+        </h2>
+
+        @if(isset($pageData['Solutions For Your Party Planning Needs - Data']['_items']))
+            @foreach($pageData['Solutions For Your Party Planning Needs - Data']['_items'] as $index => $item)
+                @php
+                    $reverseClass = $index % 2 == 1 ? 'flex-row-reverse' : '';
+                @endphp
+
+                <div class="row align-items-center {{ $reverseClass }}">
+                    
+                    <div class="col-md-6">
+                        <figure>
+                            <img src="{{ $item['Image'] ?? '' }}" class="img-fluid" alt="">
+                        </figure>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="how-wrap {{ $reverseClass ? 'howrap2' : '' }}">
+                            <h3>{{ $item['Heading'] ?? '' }}</h3>
+                            <p>{!! $item['Paragraph'] ?? '' !!}</p>
+                            <a href="#" class="themeBtn">{{ $item['Button'] ?? 'BOOK NOW' }}</a>
+                        </div>
+                    </div>
+
+                </div>
+            @endforeach
+        @endif
+
+    </div>
+</section>
+
 
     <section class="contact-sec">
         <div class="container">
