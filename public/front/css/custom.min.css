@@ -2096,5 +2096,8 @@ section.product-list .row {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
+.d-flex.justify-content-end.form-check.form-switch.mb-0.lh-1 {
+    gap: 3.5rem;
+}
 
 /* product list details sec end  */

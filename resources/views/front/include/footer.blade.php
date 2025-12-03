@@ -74,15 +74,3 @@
         </div>
     </div>
 </footer>
-<!-- !FOOTER -->
-
-<!-- ALL JS LIBRARIES -->
-<script src="{{ asset('front/js/all.min.js') }}"></script>
-
-<!-- CUSTOM JS -->
-<script src="{{ asset('front/js/custom.min.js') }}"></script>
-
-
-</body>
-
-</html>

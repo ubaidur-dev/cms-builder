@@ -13,19 +13,20 @@ Route::prefix('/')->name('front.')->group(function () {
 
     Route::get('/', [FrontController::class, 'index'])->name('index');
 
-    Route::view('/how-it-works', 'front.how-it-works')->name('how-it-works');
+    Route::get('/how-it-works', [FrontController::class, 'howItWorks'])->name('how-it-works');
 
-    Route::view('/detail', 'front.detail')->name('detail');
+    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 
-    Route::view('/contact', 'front.contact')->name('contact');
+    Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
 
-    Route::view('/about', 'front.about')->name('about');
+    Route::get('/about', [FrontController::class, 'about'])->name('about');
 
-    Route::view('/pricing', 'front.pricing')->name('pricing');
+    Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
 
-    Route::view('/vendors', 'front.vendors')->name('vendors');
+    Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
 
 });
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'loginView'])->name('loginView');

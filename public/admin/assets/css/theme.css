@@ -31461,4 +31461,7 @@ html[data-bs-theme=dark] .bg-priority-low:checked {
 .input-search-width {
   width: 13.75rem;
 }
+.d-flex.justify-content-end.form-check.form-switch.mb-0.lh-1 {
+    gap: 0.5rem;
+}
 /*# sourceMappingURL=theme.css.map */

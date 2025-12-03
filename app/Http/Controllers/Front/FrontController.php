@@ -10,30 +10,37 @@ class FrontController extends Controller
 {
     public function index()
     {
-
         $pageData = CmsHelper::getPageData('home-page');
-
-        return view('front.test', compact('pageData'));
+        return view('front.index', compact('pageData'));
     }
     public function about()
     {
-        return view('front.about');
+        $pageData = CmsHelper::getPageData('about');
+        $homePage = CmsHelper::getPageData('home-page');
+        return view('front.about', compact('pageData', 'homePage'));
     }
     public function contact()
     {
-        return view('front.contact');
+        $pageData = CmsHelper::getPageData('contact');
+        $homePage = CmsHelper::getPageData('home-page');
+        return view('front.contact',compact('pageData', 'homePage'));
     }
     public function detail()
     {
-        return view('front.detail');
+        return view('front.detail',compact('pageData'));
     }
-    public function howItWorks(){
-        return view('front.how-it-works');
+    public function howItWorks()
+    {
+        $pageData = CmsHelper::getPageData('how-it-works');
+        return view('front.how-it-works', compact('pageData'));
     }
     public function pricing(){
-        return view('front.pricing');
+        $pageData = CmsHelper::getPageData('pricing');
+        return view('front.pricing',compact('pageData'));
     }
     public function vendors(){
-        return view('front.vendors');
+        $pageData = CmsHelper::getPageData('vendor');
+        $homePage = CmsHelper::getPageData('home-page');
+        return view('front.vendors', compact('pageData', 'homePage'));
     }
 }

@@ -5,12 +5,12 @@
 
     <!-- Begin: Main Slider -->
     <div class="innerBan">
-        <img src="{{ asset('front/images/innerbnr1.png') }}" class="w-100" alt="">
+        <img src="{{ $pageData ['Banner - Pricing']['Image'] ?? 'front/images/innerbnr1.png'}}" class="w-100" alt="">
         <div class="overlay">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12">
-                        <h2>Pricing</h2>
+                        <h2>{{ $pageData ['Banner - Pricing']['Heading'] ??'Pricing'}}</h2>
                     </div>
                 </div>
             </div>  
@@ -21,10 +21,39 @@
     <section class="membership-sec">
         <div class="container">
             <div class="inner-content">
-                <h2 class="mainHead">Membership Plans</h2>
+                <h2 class="mainHead">{{ $pageData ['Membership Plans']['Heading'] ?? 'Membership Plans' }}</h2>
             </div>
             <div class="row">
-                <div class="col-md-4">
+                @if(isset($pageData['Membership Plans - Data']['_items']))
+    @foreach($pageData['Membership Plans - Data']['_items'] as $plan)
+        <div class="col-md-4">
+            <div class="bg_box">
+
+                <div class="rounded-box">
+                    <h6>{{ $plan['Heading'] ?? '' }}</h6>
+                </div>
+
+                <div class="content">
+                    <div class="pricing">
+                        <h2>${{ $plan['Price'] ?? '' }}</h2>
+                        <small>{{ $plan['Date'] ?? '' }}</small>
+
+                        <article>
+                            {!! $plan['Paragraph'] ?? '' !!}
+                        </article>
+                    </div>
+
+                    <a href="#" class="themeBtn">
+                        {{ $plan['Button Text'] ?? 'Subscribe' }}
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    @endforeach
+@endif
+
+                {{-- <div class="col-md-4">
                     <div class="bg_box">
                         <div class="rounded-box">
                             <h6>Monthly Plan</h6>
@@ -80,7 +109,7 @@
                             <a href="#" class="themeBtn">Sign Up & Subscribe</a>
                         </div>
                     </div>
-                </div>
+                </div> --}}
             </div>
         </div>
     </section>
