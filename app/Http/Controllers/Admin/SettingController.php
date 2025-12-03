@@ -30,6 +30,15 @@ class SettingController extends Controller
             $this->updateOrCreateSetting('stripe_private_live_key', $request->stripe_private_live_key, 'stripe');
             $this->updateOrCreateSetting('sandbox_mode', $request->sandbox_mode ?? 'off', 'stripe');
 
+            $this->updateOrCreateSetting('signup_title', $request->signup_title, 'website');
+            $this->updateOrCreateSetting('contact_heading', $request->contact_heading, 'website');
+            $this->updateOrCreateSetting('footer_description', $request->footer_description, 'website');
+            $this->updateOrCreateSetting('footer_address', $request->footer_address, 'website');
+            $this->updateOrCreateSetting('footer_email', $request->footer_email, 'website');
+            $this->updateOrCreateSetting('facebook_url', $request->facebook_url, 'social');
+            $this->updateOrCreateSetting('instagram_url', $request->instagram_url, 'social');
+
+
             if ($request->hasFile('dashboard_logo')) {
                 $setting = Setting::where('key', 'dashboard_logo')->first();
                 if (!$setting) {
@@ -58,7 +67,6 @@ class SettingController extends Controller
             }
 
             return back()->with('success', 'Settings updated successfully!');
-
         } catch (\Exception $e) {
             return back()->with('error', 'Error updating settings: ' . $e->getMessage());
         }
