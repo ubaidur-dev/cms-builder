@@ -22,7 +22,7 @@
                 @else
                     <img class="me-2" src="{{ asset('admin/assets/img/icons/spot-illustrations/falcon.png') }}" alt="" width="40">
                 @endif
-                <span class="font-sans-serif text-white">{{ \App\Models\Setting::getValue('dashboard_title', 'Dashboard') }}</span>
+                <span class="font-sans-serif ">{{ \App\Models\Setting::getValue('dashboard_title', 'Dashboard') }}</span>
             </div>
         </a>
     </div>
