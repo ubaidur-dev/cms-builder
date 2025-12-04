@@ -31,10 +31,22 @@
                         <a class="nav-link" href="{{ route('front.contact') }}">Contact</a>
                     </li>
                 </ul>
-                <div class="form-inline">
-                    <a href="" class="themeBtn">Login as Vendor</a>
-                    <a href="" class="themeBtn">Login as User</a>
-                </div>
+               <div class="form-inline">
+
+    @if(Auth::check())
+        
+        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+            @csrf
+            <button type="submit" class="themeBtn">Logout</button>
+        </form>
+    @else
+        
+        <a href="" class="themeBtn">Login as Vendor</a>
+        <a href="{{ route('login') }}" class="themeBtn">Login as User</a>
+    @endif
+
+</div>
+
             </div>
         </div>
     </nav>

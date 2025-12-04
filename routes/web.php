@@ -6,8 +6,13 @@ use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\ListableSectionController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Front\FrontController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::prefix('/')->name('front.')->group(function () {
 
@@ -24,14 +29,28 @@ Route::prefix('/')->name('front.')->group(function () {
     Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
 
     Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
-
 });
+
+Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+
 
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'loginView'])->name('loginView');
     Route::post('/login', [AdminController::class, 'login'])->name('login');
-    Route::get('/logout', [AdminController::class,'adminLogout'])->name('logout');
+    Route::get('/logout', [AdminController::class, 'adminLogout'])->name('logout');
+    Route::resource('permissions', PermissionController::class);
+    Route::resource('roles', RoleController::class)->except(['show']);
+      Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('permissions', PermissionController::class)->except(['show']);
+    
+    
+
 
     Route::middleware(['auth:web', 'IsAdmin'])->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -68,6 +87,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // require __DIR__ . '/auth.php';
-Route::get('/login', function () {
-    return redirect()->route('admin.loginView')->with('error', 'Please login first.');
-})->name('login');
+// Route::get('/login', function () {
+//     return redirect()->route('admin.loginView')->with('error', 'Please login first.');
+// })->name('login');
