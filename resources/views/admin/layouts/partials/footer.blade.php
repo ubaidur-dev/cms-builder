@@ -15,6 +15,7 @@
 <script src="{{asset('admin/vendors/fullcalendar/index.global.min.js')}}"></script>
 <script src="{{asset('admin/vendors/flatpickr/flatpickr.min.js')}}"></script>
 <script src="{{asset('admin/vendors/dayjs/dayjs.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="{{asset('admin/vendors/fontawesome/all.min.js')}}"></script>
 <script src="{{asset('admin/vendors/lodash/lodash.min.js')}}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-polyfills/0.1.43/polyfill.min.js"></script>
