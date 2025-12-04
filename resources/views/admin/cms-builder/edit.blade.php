@@ -42,6 +42,7 @@
                                         <div class="btn-group ms-2">
                                             <button class="btn btn-warning btn-sm" type="button"
                                                     onclick="editSection('section-{{ $section->id }}')"><i class="far fa-edit"></i></button>
+                                            <button class="btn btn-info btn-sm" type="button" onclick="duplicateSection('section-{{ $section->id }}')" title="Duplicate Section"><i class="far fa-copy"></i></button>
                                             <button class="btn btn-danger btn-sm" type="button"
                                                     onclick="removeSection('section-{{ $section->id }}')"><i class="fas fa-trash-alt"></i></button>
                                         </div>
@@ -178,6 +179,8 @@
                             <div class="col-12 text-end">
                                 <button class="btn btn-success btn-sm mt-3" id="add-section" type="button">Add Section
                                 </button>
+                                <button class="btn btn-danger btn-sm mt-3" id="cancel" type="button" style="display: none">Cancel
+                                </button>
                                 <button class="btn btn-success btn-sm mt-3" id="update-section" style="display: none"
                                         type="button">Update Section
                                 </button>
@@ -271,6 +274,7 @@
                         </button>
                         <div class="btn-group ms-2">
                             <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${sectionAccordionId}')"><i class="far fa-edit"></i>Edit</button>
+                            <button class="btn btn-info btn-sm" type="button" onclick="duplicateSection('${sectionAccordionId}')" title="Duplicate Section"><i class="far fa-copy"></i></button>
                             <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${sectionAccordionId}')"><i class="fas fa-trash-alt"></i>Remove</button>
                         </div>
                     </h2>
@@ -346,9 +350,9 @@
                     <label class="form-check-label mb-0" for="field-multiple">Multiple values
                     </label>
                 </div>
-                
+
                 </div>
-                
+
                 <input type="hidden" name="section[${sectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">
             `;
 
@@ -377,6 +381,120 @@
             $(button).closest('.col-12').remove();
         };
 
+        window.duplicateSection = function (sectionId) {
+            const originalSection = $(`#${sectionId}`);
+
+            const sectionName = originalSection.find('.const-section-name').val();
+            const sectionOrder = originalSection.find('.const-section-order').val();
+            const sectionType = originalSection.find('.const-section-type').val();
+            const isListable = originalSection.find('.const-section-listable').val();
+            const fieldsContainer = originalSection.find(`#fields-container-${sectionId}`);
+
+            sectionCount++;
+            const newSectionId = `section-new-${sectionCount}`;
+
+            const newSectionName = `${sectionName} (Copy)`;
+
+            const sections = $('#accordionExample .accordion-item');
+            let maxOrder = 0;
+            sections.each(function() {
+                const order = parseInt($(this).find('.const-section-order').val(), 10);
+                if (order > maxOrder) maxOrder = order;
+            });
+            const newSectionOrder = maxOrder + 1;
+
+            fieldCounters[newSectionId] = 0;
+
+            let fieldsHTML = '';
+            const fieldItems = fieldsContainer.find('.field-item');
+            if (fieldItems.length > 0) {
+                fieldItems.each(function() {
+                    const fieldIndex = fieldCounters[newSectionId];
+                    fieldCounters[newSectionId]++;
+
+                    const fieldNameInput = $(this).find('input[name*="[field_name]"]');
+                    const fieldName = fieldNameInput.val() || fieldNameInput.attr('placeholder') || 'Field';
+                    const fieldType = $(this).find('input[name*="[field_type]"]').val() || 'input';
+                    const fieldMultiple = $(this).find('input[name*="[is_multiple]"]').is(':checked') ? 'on' : 'off';
+                    const fieldValue = $(this).find('input[type="text"], textarea').val() || '';
+
+                    const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';
+
+                    fieldsHTML += `
+                    <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
+                        <div class="d-flex justify-content-between">
+                            <input type="text" name="section[${newSectionId}][fields][${fieldIndex}][field_name]" class='form-control-sm no-border' value="${fieldName}">
+                            <div class="d-flex justify-content-end form-check form-switch mb-0 lh-1">
+                                <input class="form-check-input" type="checkbox" id="field-multiple-${fieldIndex}-${newSectionId}"
+                                    name="section[${newSectionId}][fields][${fieldIndex}][is_multiple]" value="1" ${fieldMultipleChecked}>
+                                <label class="form-check-label mb-0" for="field-multiple-${fieldIndex}-${newSectionId}">Multiple values</label>
+                            </div>
+                        </div>
+                        <input type="hidden" name="section[${newSectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">`;
+
+                    if (fieldType === 'input') {
+                        fieldsHTML += `<input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]" value="${fieldValue}">`;
+                    } else if (fieldType === 'textarea') {
+                        fieldsHTML += `<textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]">${fieldValue}</textarea>`;
+                    } else if (fieldType === 'image') {
+                        fieldsHTML += `<input class="form-control form-control-sm" type="file" name="section[${newSectionId}][fields][${fieldIndex}][value]">`;
+                    }
+
+                    fieldsHTML += `
+                        <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
+                    </div>`;
+                });
+            }
+
+            const newSectionHTML = `
+                <div class="accordion-item mb-2" id="${newSectionId}">
+                    <h2 class="accordion-header const-accordion tb-reltv" id="heading-${newSectionId}">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#${newSectionId}-collapse" aria-expanded="false" aria-controls="${newSectionId}-collapse">
+                            ${newSectionName} - Order: ${newSectionOrder}
+                        </button>
+                        <div class="btn-group ms-2">
+                            <button class="btn btn-warning btn-sm" type="button" onclick="editSection('${newSectionId}')" title="Edit Section"><i class="far fa-edit"></i></button>
+                            <button class="btn btn-info btn-sm" type="button" onclick="duplicateSection('${newSectionId}')" title="Duplicate Section"><i class="far fa-copy"></i></button>
+                            <button class="btn btn-danger btn-sm" type="button" onclick="removeSection('${newSectionId}')" title="Delete Section"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </h2>
+                    <div class="accordion-collapse collapse" id="${newSectionId}-collapse" aria-labelledby="heading-${newSectionId}"
+                        data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <input type="hidden" name="section[${newSectionId}][data][id]" class="const-section-id" value="${newSectionId}">
+                            <input type="hidden" name="section[${newSectionId}][data][name]" class="const-section-name" value="${newSectionName}">
+                            <input type="hidden" name="section[${newSectionId}][data][order]" class="const-section-order" value="${newSectionOrder}">
+                            <input type="hidden" name="section[${newSectionId}][data][section_type]" class="const-section-type" value="${sectionType}">
+                            <input type="hidden" name="section[${newSectionId}][data][is_listable]" class="const-section-listable" value="${isListable}">
+                            <p><strong>Selected Type:</strong> ${sectionType === 'form' ? 'Form Section' : 'Content Section'}</p>
+                            <p><strong>Listable:</strong> ${isListable == 1 ? 'Yes' : 'No'}</p>
+                            <div class="row gx-2" id="fields-container-${newSectionId}">
+                                ${fieldsHTML}
+                            </div>
+                            <button class="btn btn-secondary btn-sm mt-2" type="button"
+                                onclick="addFieldToSection('${newSectionId}')">Add Field to Section</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            originalSection.after(newSectionHTML);
+
+            reorderSectionsByOrder();
+        };
+
+        $(document).on('click', '#cancel', function(){
+            $('#section-name').val('');
+            $('#section-order').val('');
+            $('#section_type').val('');
+            $('#is-listable').prop('checked',false);
+            $('#update-section-id').val('');
+            $('#update-section-name').text('');
+            $('#add-section').show();
+            $('#update-section').hide();
+            $('#cancel').hide();
+        });
+
         window.editSection = function (sectionId) {
             const sectionElement = $(`#${sectionId}`);
             const sectionName = sectionElement.find('.const-section-name').val();
@@ -395,6 +513,7 @@
 
             $('#add-section').hide();
             $('#update-section').show();
+            $('#cancel').show();
         };
 
         window.removeSection = function (sectionId) {
@@ -432,6 +551,7 @@
 
             $('#add-section').show();
             $('#update-section').hide();
+            $('#cancel').hide();
 
             reorderSectionsByOrder();
         });
