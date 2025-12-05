@@ -51,13 +51,13 @@
                             <hr class="mb-0 navbar-vertical-divider">
                         </div>
                     </div>
-                    <!-- parent pages--><a class="nav-link {{ request()->is('admin/calendar*') ? 'active' : '' }}"
+                    {{-- <!-- parent pages--><a class="nav-link {{ request()->is('admin/calendar*') ? 'active' : '' }}"
                         href="{{ route('admin.calendar') }}" role="button">
                         <div class="d-flex align-items-center"><span class="nav-link-icon"><span
                                     class="fas fa-calendar-alt"></span></span><span
                                 class="nav-link-text ps-1">Calendar</span>
                         </div>
-                    </a>
+                    </a> --}}
                     <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
                         <div class="col-auto navbar-vertical-label">Page Builder
                         </div>
