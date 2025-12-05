@@ -11,7 +11,7 @@
                                 <div class="container">
                                     <div class="row aic">
                                         <div class="col-lg-12">
-                                            
+
                                             <div class="slideOne">
                                                 <!-- <h3>Discover, Buy and Celebrate</h3> -->
                                                 <h3>{{ $banner['First Heading'] ?? '' }}</h3>
@@ -573,7 +573,7 @@
                                     <h4 class="mainHead">{{ $loop->iteration }}</h4>
                                 </div>
                                 <figure class="services-imag">
-                                    <img src="{{ $platformItem['Image'] ?? asset('front/images/services-placeholder.webp') }}" 
+                                    <img src="{{ $platformItem['Image'] ?? asset('front/images/services-placeholder.webp') }}"
                                         class="img-fluid"  alt="">
                                 </figure>
                                 <div class="services-content">
@@ -694,7 +694,7 @@
                             {!!   $pageData['Bringing Your Celebration to Life']['Heading'] ?? 'Bringing Your Celebration to Life' !!}
                         </h2>
                         <p>{!! $pageData['Bringing Your Celebration to Life']['Paragraph'] ??
-                            'Your one-stop platform for all party needs, where party planners and 
+                            'Your one-stop platform for all party needs, where party planners and
                                                 vendors showcase their services, from entertainment to venues, helping you plan the perfect event with ease. Whether you need trusted United States event planners for corporate functions, expert wedding planners in United States, or reliable vendors for private celebrations, our platform makes it simple to connect with the right professionals.' !!}</p>
                         <ul class="custom-list mt-5">
                             <li>Event Concept & Theme Design</li>
@@ -762,8 +762,8 @@
                             <div class="solotuion-wrapp">
 
                                 <figure class="solotuion-img">
-                                    <img src="{{ $discoverItem['Image'] ?? '' }}" 
-                                        class="img-fluid" 
+                                    <img src="{{ $discoverItem['Image'] ?? '' }}"
+                                        class="img-fluid"
                                         alt="{{ $discoverItem['Heading'] ?? '' }}">
                                 </figure>
 
@@ -782,7 +782,7 @@
                     @endforeach
                 @endif
 
-                 {{-- <div class="col-md-3">
+                {{-- <div class="col-md-3">
                     <div class="solotuion-wrapp">
                         <figure class="solotuion-img">
                             <img src="{{ asset('front/images/sloution1.webp') }}" class="img-fluid" alt="">
@@ -983,8 +983,8 @@
                             <div class="products-wrapp">
 
                                 <figure class="products-img">
-                                    <img src="{{ $product['Image'] ?? '' }}" 
-                                        class="img-fluid" 
+                                    <img src="{{ $product['Image'] ?? '' }}"
+                                        class="img-fluid"
                                         alt="{{ $product['Heading'] ?? 'Product' }}">
                                 </figure>
 
