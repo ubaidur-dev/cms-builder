@@ -1,6 +1,7 @@
 @extends('front.include.app')
-@section('content')
+@section('title', 'Sign Up')
 
+@section('content')
     <!-- Begin: Main Slider -->
     <div class="innerBan">
         <img src="{{ asset('front/images/innerbnr1.png') }}" class="w-100" alt="">
@@ -19,72 +20,94 @@
     <section class="contact-inner sign-inner">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-md-7  col-sm-12">
+                <div class="col-md-7 col-sm-12">
                     <div class="toplogin">
                         <h3 class="mainHead">Create Your Account</h3>
                         <p>Join House of Gig and explore the best services.</p>
                     </div>
-                    <form class="contactform loginform">
+                    
+                    <form method="POST" action="{{ route('register') }}" class="contactform loginform">
+                        @csrf
+                        
                         <div class="row">
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
                                     <label>Full Name</label>
-                                    <input type="text" class="form-control" placeholder="John Doe">
+                                    <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                                           placeholder="John Doe" name="name" value="{{ old('name') }}" required autofocus>
+                                    @error('name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
                                     <label>Email Address</label>
-                                    <input type="text" class="form-control" placeholder="demo@gmail.com">
-
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror" 
+                                           placeholder="demo@gmail.com" name="email" value="{{ old('email') }}" required>
+                                    @error('email')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
                                     <label>Phone Number</label>
-                                    <input type="text" class="form-control" placeholder="+ 1 (333) 000-0000">
-
+                                    <input type="text" class="form-control @error('phone') is-invalid @enderror" 
+                                           placeholder="+1 (333) 000-0000" name="phone" value="{{ old('phone') }}">
+                                    @error('phone')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
-                                    <label>Password </label>
-                                    <input type="text" class="form-control" placeholder="Create a strong password">
-
+                                    <label>Password</label>
+                                    <input type="password" class="form-control @error('password') is-invalid @enderror" 
+                                           placeholder="Create a strong password" name="password" required>
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
                                     <label>Confirm Password</label>
-                                    <input type="text" class="form-control" placeholder="Re-enter your password">
-
+                                    <input type="password" class="form-control" 
+                                           placeholder="Re-enter your password" name="password_confirmation" required>
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
+                            
+                            <div class="col-md-12 col-sm-12">
                                 <h3>Select Account Type</h3>
 
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="partyType" id="client" value="client" checked>
+                                    <input class="form-check-input" type="radio" name="role" id="client" 
+                                           value="client" {{ old('role', 'client') == 'client' ? 'checked' : '' }}>
                                     <label class="form-check-label" for="client">
                                         Client
                                     </label>
                                 </div>
 
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="partyType" id="vendor" value="vendor">
+                                    <input class="form-check-input" type="radio" name="role" id="vendor" 
+                                           value="vendor" {{ old('role') == 'vendor' ? 'checked' : '' }}>
                                     <label class="form-check-label" for="vendor">
                                         Vendor
                                     </label>
                                 </div>
+                                @error('role')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <div class="col-md-12  col-sm-12">
+                            <div class="col-md-12 col-sm-12">
                                 <div class="form-group">
-                                    <button class="themeBtn">Create Account</button>
+                                    <button type="submit" class="themeBtn">Create Account</button>
                                 </div>
                             </div>
-                            <div class="col-md-12  col-sm-12">
-                                <p>Don't have an account? <a href="">Log In</a></p>
+                            <div class="col-md-12 col-sm-12">
+                                <p>Already have an account? <a href="{{ route('login') }}">Log In</a></p>
                             </div>
                         </div>
                     </form>

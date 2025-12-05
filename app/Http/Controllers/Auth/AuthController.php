@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-   
+
     public function loginForm()
-    {        
+    {
         return view('front.auth.login');
     }
 
@@ -48,19 +48,21 @@ class AuthController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed',
+            'phone'    => 'nullable|string|max:20',
         ]);
 
         $user = User::create([
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
+            'phone'    => $request->phone,
         ]);
 
         Auth::login($user);
 
         return redirect()->intended('/');
     }
-    
+
     public function logout(Request $request)
     {
         Auth::logout();
