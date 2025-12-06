@@ -51,13 +51,7 @@
                             <hr class="mb-0 navbar-vertical-divider">
                         </div>
                     </div>
-                    {{-- <!-- parent pages--><a class="nav-link {{ request()->is('admin/calendar*') ? 'active' : '' }}"
-                        href="{{ route('admin.calendar') }}" role="button">
-                        <div class="d-flex align-items-center"><span class="nav-link-icon"><span
-                                    class="fas fa-calendar-alt"></span></span><span
-                                class="nav-link-text ps-1">Calendar</span>
-                        </div>
-                    </a> --}}
+
                     <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
                         <div class="col-auto navbar-vertical-label">Page Builder
                         </div>
@@ -152,7 +146,7 @@
                 </div>
             </a>
             <ul class="nav collapse" id="cms-builder">
-                @foreach (\App\Models\Page::all() as $cmsPage)
+                @foreach (\App\Models\Page::cms()->get() as $cmsPage)
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/cms-builder/pages/' . $cmsPage->id . '/view') ? 'active' : '' }}"
                             href="{{ route('admin.cms-builder.pages.listable-sections.index', $cmsPage->id) }}">
@@ -319,6 +313,36 @@
                     </li>
                 </ul>
             </li>
+
+                @php
+                    $modules = App\Models\Page::where('is_cms', false)->orderBy('name')->get();
+                @endphp
+
+                @if($modules->count() > 0)
+                    <li class="nav-item">
+                        <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                            <div class="col-auto navbar-vertical-label">Modules</div>
+                            <div class="col ps-0">
+                                <hr class="mb-0 navbar-vertical-divider">
+                            </div>
+                        </div>
+                    </li>
+
+                    @foreach($modules as $module)
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('admin/pages/' . $module->id . '*') ? 'active' : '' }}"
+                        href="{{ route('admin.cms-builder.pages.listable-sections.index', $module->id) }}">
+                            <div class="d-flex align-items-center">
+                                <span class="nav-link-icon">
+                                    <span class="{{ $module->icon ?? 'far fa-file' }}"></span>
+                                </span>
+                                <span class="nav-link-text ps-1">{{ $module->name }}</span>
+                            </div>
+                        </a>
+                    </li>
+                    @endforeach
+                @endif
+
             </ul>
         </div>
     </div>

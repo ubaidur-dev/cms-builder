@@ -40,8 +40,35 @@
                                 <div class="col-12 mb-3">
                                     <label for="page-name" class="form-label">Page Name</label>
                                     <input type="text" class="form-control form-control-sm" id="page-name"
-                                           name="page[name]"
-                                           placeholder="Enter Page Name">
+                                        name="page[name]"
+                                        placeholder="Enter Page Name">
+
+                                    <div class="form-check form-switch mt-3">
+                                        <input class="form-check-input" name="is_cms" type="checkbox" id="is-cms" checked>
+                                        <label class="form-check-label" for="is-cms">Is this a CMS Page?</label>
+                                    </div>
+
+                                    <div class="mt-3" id="icon-selection-section" style="display: none;">
+                                        <label class="form-label d-flex justify-content-between align-items-center">
+                                            <span>Select Icon</span>
+                                            <small class="text-muted">Scroll horizontally to see more icons →</small>
+                                        </label>
+
+                                        <div class="icon-scroll-container mb-3">
+                                            <div class="icon-scroll-wrapper" id="icon-scroll-wrapper">
+                                            </div>
+                                            <div class="scroll-arrows">
+                                                <button type="button" class="scroll-arrow scroll-left">
+                                                    <i class="fas fa-chevron-left"></i>
+                                                </button>
+                                                <button type="button" class="scroll-arrow scroll-right">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <input type="hidden" name="icon" id="selected-icon">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -77,7 +104,6 @@
                                        placeholder="Enter Section Order">
                             </div>
                             <div class="col-12 mb-3">
-                                {{-- <label class="form-label d-block">Is Listable</label> --}}
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" id="is-listable">
                                     <label class="form-check-label" for="is-listable">List view section</label>
@@ -461,6 +487,5 @@
             }
         });
     });
-
 </script>
 @endpush

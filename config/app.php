@@ -141,4 +141,8 @@ return [
         'CmsHelper' => \App\Helpers\CmsHelper::class, // Add this line
     ])->toArray(),
 
+    'providers' => [
+        App\Providers\ViewServiceProvider::class,
+    ],
+
 ];
