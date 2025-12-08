@@ -80,10 +80,10 @@
                                 <td>
                                     @php
                                         $fieldData = $item->fieldData->where('page_section_field_id', $field->id)->first();
-                                        $media = $fieldData->getFirstMedia('section-items');
+                                        $media = $fieldData?->getFirstMedia('section-items') ?? null;
                                     @endphp
 
-                                    @if($field->field_type === 'image' && $fieldData && $fieldData->value)
+                                    @if($field->field_type === 'image' && $fieldData && $fieldData->value && !is_null($media))
                                         <img src="{{ $media->getUrl('icon') }}"
                                              alt="{{ $field->field_name }}"
                                              class="img-thumbnail"

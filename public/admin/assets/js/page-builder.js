@@ -1,4 +1,4 @@
- document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const cmsToggle = document.getElementById('is-cms');
     const iconSection = document.getElementById('icon-selection-section');
     const selectedIconInput = document.getElementById('selected-icon');
@@ -57,7 +57,7 @@
                 iconElement.classList.add('selected');
             }
 
-            iconElement.addEventListener('click', function() {
+            iconElement.addEventListener('click', function () {
                 document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
                 this.classList.add('selected');
                 selectedIconInput.value = this.dataset.icon;
@@ -67,27 +67,27 @@
         });
     }
 
-    cmsToggle.addEventListener('change', function() {
+    cmsToggle.addEventListener('change', function () {
         if (this.checked) {
-            iconSection.style.display = 'none';
-            selectedIconInput.value = '';
-            document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
-        } else {
             iconSection.style.display = 'block';
             if (iconWrapper.children.length === 0) {
                 generateIcons();
             }
+        } else {
+            iconSection.style.display = 'none';
+            selectedIconInput.value = '';
+            document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
         }
     });
 
     document.querySelector('.scroll-left')?.addEventListener('click', () => {
-        iconWrapper.scrollBy({ left: -200, behavior: 'smooth' });
+        iconWrapper.scrollBy({left: -200, behavior: 'smooth'});
     });
     document.querySelector('.scroll-right')?.addEventListener('click', () => {
-        iconWrapper.scrollBy({ left: 200, behavior: 'smooth' });
+        iconWrapper.scrollBy({left: 200, behavior: 'smooth'});
     });
 
-    if (!cmsToggle.checked) {
+    if (cmsToggle.checked) {
         generateIcons();
     }
 });

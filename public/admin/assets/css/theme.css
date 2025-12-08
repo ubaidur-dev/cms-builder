@@ -12918,8 +12918,17 @@ fieldset:disabled .tox .tox-dialog__footer .tox-button--secondary,
   --falcon-border-style: none !important;
 }
 
+.editable-field {
+    border: none !important;
+    box-shadow: none;
+}
+
 .no-border {
   border: none !important;
+}
+
+.no-box-shadow {
+    box-shadow: none;
 }
 
 .font-13 {

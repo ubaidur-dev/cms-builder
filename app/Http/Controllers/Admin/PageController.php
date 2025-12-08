@@ -34,6 +34,8 @@ class PageController extends Controller
      */
     public function store(Request $request)
     {
+        $relationship = Page::getRelationMapping($request->relation_type);
+
         $page = Page::create([
             'name' => $request->input('page.name'),
             'slug' => \Str::slug($request->input('page.name')),
@@ -110,7 +112,13 @@ class PageController extends Controller
             },
             'sections.fields.fieldData'
         ])->findOrFail($id);
-        return view('admin.cms-builder.edit', compact('page'));
+
+        $relatedPages = Page::select(['id', 'name'])->whereNot('id', $id)->get();
+
+        $pageRelationTypes = PageSection::$RELATIONSHIP_TYPES;
+        $pageRelations = PageSection::ELOQUENT_METHOD_MAP;
+
+        return view('admin.cms-builder.edit', compact('page', 'relatedPages', 'pageRelationTypes', 'pageRelations'));
     }
 
     /**
@@ -141,14 +149,25 @@ class PageController extends Controller
 
             $isExisting = is_numeric($sectionId);
 
+            if (!is_null($sectionInfo['relation'])) {
+                $relationship = PageSection::getRelationMapping($sectionInfo['relation']);
+            }
+
             if ($isExisting) {
                 $pageSection = PageSection::find($sectionId);
+
+                if (!is_null($sectionInfo['relation'])) {
+                    $relationship = PageSection::getRelationMapping($sectionInfo['relation']);
+                }
 
                 $pageSection->update([
                     'section_name' => $sectionInfo['name'] ?? '',
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
+                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    'relation_type' => $relationship['direction'] ?? null,
+                    'relation' => $relationship['method'] ?? null,
                 ]);
 
                 $receivedSectionIds[] = $pageSection->id;
@@ -160,6 +179,9 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
+                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    'relation_type' => $relationship['direction'] ?? null,
+                    'relation' => $relationship['method'] ?? null,
                 ]);
             }
 
@@ -188,9 +210,9 @@ class PageController extends Controller
 
                         $newField = PageSectionField::create([
                             'page_section_id' => $pageSection->id,
-                            'field_name'     => $fieldData['field_name'],
-                            'field_type'     => $fieldData['field_type'],
-                            'is_multiple'    => isset($fieldData['is_multiple']) ? 1 : 0,
+                            'field_name' => $fieldData['field_name'],
+                            'field_type' => $fieldData['field_type'],
+                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
                         ]);
 
                         $submittedFieldIds[] = $newField->id;
