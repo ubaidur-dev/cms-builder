@@ -15,19 +15,12 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::prefix('/')->name('front.')->group(function () {
-
     Route::get('/', [FrontController::class, 'index'])->name('index');
-
     Route::get('/how-it-works', [FrontController::class, 'howItWorks'])->name('how-it-works');
-
     Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
-
     Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
-
     Route::get('/about', [FrontController::class, 'about'])->name('about');
-
     Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
-
     Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
 });
 
@@ -38,24 +31,18 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-
-
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'loginView'])->name('loginView');
     Route::post('/login', [AdminController::class, 'login'])->name('login');
     Route::get('/logout', [AdminController::class, 'adminLogout'])->name('logout');
     Route::resource('permissions', PermissionController::class);
     Route::resource('roles', RoleController::class)->except(['show']);
-      Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
     Route::resource('permissions', PermissionController::class)->except(['show']);
-    
-    
-
 
     Route::middleware(['auth:web', 'IsAdmin'])->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/calendar', [AdminController::class, 'calendar'])->name('calendar');
-
 
         Route::prefix('cms-builder')->name('cms-builder.')->group(function () {
             Route::resource('pages', PageController::class);

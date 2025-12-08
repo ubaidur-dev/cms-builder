@@ -19,38 +19,6 @@ class CmsPageController extends Controller
         return view('admin.cms.index', compact('page'));
     }
 
-    // public function updatePageData(Request $request, Page $page)
-    // {
-    //     try {
-    //         foreach ($request->fields ?? [] as $fieldId => $value) {
-    //             $field = PageSectionField::find($fieldId);
-
-    //             if ($field) {
-    //                 if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
-    //                     $field->clearMediaCollection('page-images');
-    //                     $field->addMediaFromRequest("fields.{$fieldId}")
-    //                           ->toMediaCollection('page-images');
-
-    //                     if ($field->fieldData) {
-    //                         $field->fieldData->value = $field->getFirstMediaUrl('page-images');
-    //                         $field->fieldData->save();
-    //                     }
-    //                 } else {
-    //                     if ($field->fieldData) {
-    //                         $field->fieldData->value = $value;
-    //                         $field->fieldData->save();
-    //                     }
-    //                 }
-    //             }
-    //         }
-
-    //         return back()->with('success', 'Page content updated successfully!');
-
-    //     } catch (\Exception $e) {
-    //         return back()->with('error', 'Error updating page: ' . $e->getMessage());
-    //     }
-    // }
-
     public function updatePageData(Request $request, Page $page)
     {
         try {
