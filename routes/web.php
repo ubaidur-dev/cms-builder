@@ -22,6 +22,12 @@ Route::prefix('/')->name('front.')->group(function () {
     Route::get('/about', [FrontController::class, 'about'])->name('about');
     Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
     Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
+
+    Route::get('/vendor-listing', [FrontController::class, 'vendorListing'])->name('vendor-listing');
+
+    Route::get('/vendor-sign', [FrontController::class, 'vendorSign'])->name('vendor-sign');
+
+    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 });
 
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
