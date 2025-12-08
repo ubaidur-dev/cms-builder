@@ -13,31 +13,37 @@ class FrontController extends Controller
         $pageData = CmsHelper::getPageData('home-page');
         return view('front.index', compact('pageData'));
     }
+
     public function about()
     {
         $pageData = CmsHelper::getPageData('about');
         $homePage = CmsHelper::getPageData('home-page');
         return view('front.about', compact('pageData', 'homePage'));
     }
+
     public function contact()
     {
         $pageData = CmsHelper::getPageData('contact');
         $homePage = CmsHelper::getPageData('home-page');
         return view('front.contact',compact('pageData', 'homePage'));
     }
+
     public function detail()
     {
         return view('front.detail',compact('pageData'));
     }
+
     public function howItWorks()
     {
         $pageData = CmsHelper::getPageData('how-it-works');
         return view('front.how-it-works', compact('pageData'));
     }
+
     public function pricing(){
         $pageData = CmsHelper::getPageData('pricing');
         return view('front.pricing',compact('pageData'));
     }
+    
     public function vendors(){
         $pageData = CmsHelper::getPageData('vendor');
         $homePage = CmsHelper::getPageData('home-page');

@@ -10,12 +10,14 @@
                 <h5 class="mb-2 mb-md-0">{{ $page->name }} - Listable Sections</h5>
             </div>
             <div class="col-auto">
-                <a href="{{ route('admin.cms-builder.page.view', $page->id) }}" class="btn btn-primary">
-                    <i class="fas fa-edit me-1"></i> Edit Page Content
-                </a>
-                <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Back to Pages
-                </a>
+                @if ($page->is_cms == 1)
+                    <a href="{{ route('admin.cms-builder.page.view', $page->id) }}" class="btn btn-primary">
+                        <i class="fas fa-edit me-1"></i> Edit Page Content
+                    </a>
+                    <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Pages
+                    </a>
+                @endif
             </div>
         </div>
     </div>
@@ -78,10 +80,11 @@
                                 <td>
                                     @php
                                         $fieldData = $item->fieldData->where('page_section_field_id', $field->id)->first();
+                                        $media = $fieldData->getFirstMedia('section-items');
                                     @endphp
 
                                     @if($field->field_type === 'image' && $fieldData && $fieldData->value)
-                                        <img src="{{ $fieldData->value }}"
+                                        <img src="{{ $media->getUrl('icon') }}"
                                              alt="{{ $field->field_name }}"
                                              class="img-thumbnail"
                                              style="max-height: 50px; max-width: 80px;">

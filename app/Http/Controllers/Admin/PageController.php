@@ -37,6 +37,8 @@ class PageController extends Controller
         $page = Page::create([
             'name' => $request->input('page.name'),
             'slug' => \Str::slug($request->input('page.name')),
+            'is_cms' => $request->is_cms ? 1 : 0,
+            'icon' => $request->icon,
         ]);
 
         foreach ($request->input('section', []) as $sectionKey => $sectionData) {
@@ -121,6 +123,8 @@ class PageController extends Controller
         $page->update([
             'name' => $request->input('page.name'),
             'slug' => \Str::slug($request->input('page.name')),
+            'is_cms' => $request->is_cms ? 1 : 0,
+            'icon' => $request->icon,
         ]);
 
         $incomingSections = $request->input('section', []);
@@ -243,7 +247,7 @@ class PageController extends Controller
                 PageSectionField::whereIn('id', $fieldsToDelete)->delete();
             }
         }
-        
+
         $sectionsToDelete = array_diff($existingSectionIds, $receivedSectionIds);
         PageSection::whereIn('id', $sectionsToDelete)->delete();
 
