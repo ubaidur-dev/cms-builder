@@ -39,9 +39,6 @@ class PageController extends Controller
         $page = Page::create([
             'name' => $request->input('page.name'),
             'slug' => \Str::slug($request->input('page.name')),
-            'related_page_id' => $request->input('related_page_id'),
-            'relation_type' => $relationship['direction'],
-            'relation' => $relationship['method'],
         ]);
 
         foreach ($request->input('section', []) as $sectionKey => $sectionData) {
