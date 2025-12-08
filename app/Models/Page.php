@@ -29,11 +29,11 @@ class Page extends Model
 
     public function scopeCms($query)
     {
-        return $query->where('is_cms', 1);
+        return $query->where('is_cms', 0);
     }
 
     public function scopeModule($query)
     {
-        return $query->where('is_cms', 0);
+        return $query->where('is_cms', 1);
     }
 }

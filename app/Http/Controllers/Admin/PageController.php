@@ -147,12 +147,12 @@ class PageController extends Controller
 
             $isExisting = is_numeric($sectionId);
 
+            if (!is_null($sectionInfo['relation'])) {
+                $relationship = PageSection::getRelationMapping($sectionInfo['relation']);
+            }
+
             if ($isExisting) {
                 $pageSection = PageSection::find($sectionId);
-
-                if (!is_null($sectionInfo['relation'])) {
-                    $relationship = PageSection::getRelationMapping($sectionInfo['relation']);
-                }
 
                 $pageSection->update([
                     'section_name' => $sectionInfo['name'] ?? '',
