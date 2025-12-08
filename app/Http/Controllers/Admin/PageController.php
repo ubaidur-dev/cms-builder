@@ -34,6 +34,8 @@ class PageController extends Controller
      */
     public function store(Request $request)
     {
+        $relationship = Page::getRelationMapping($request->relation_type);
+
         $page = Page::create([
             'name' => $request->input('page.name'),
             'slug' => \Str::slug($request->input('page.name')),
@@ -153,6 +155,10 @@ class PageController extends Controller
 
             if ($isExisting) {
                 $pageSection = PageSection::find($sectionId);
+
+                if (!is_null($sectionInfo['relation'])) {
+                    $relationship = PageSection::getRelationMapping($sectionInfo['relation']);
+                }
 
                 $pageSection->update([
                     'section_name' => $sectionInfo['name'] ?? '',
