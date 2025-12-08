@@ -21,9 +21,9 @@ class ViewServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('partials.sidebar', function ($view) {
+        View::composer('admin.layouts.partials.sidebar', function ($view) {
             $view->with('pages', Page::cms()->get());
-            $view->with('module', Page::module()->get());
+            $view->with('modules', Page::module()->get());
         });
     }
 }

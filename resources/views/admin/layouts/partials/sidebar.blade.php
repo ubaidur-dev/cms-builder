@@ -44,13 +44,13 @@
                 </li>
                 <li class="nav-item">
                     <!-- label-->
-                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                    {{-- <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
                         <div class="col-auto navbar-vertical-label">App
                         </div>
                         <div class="col ps-0">
                             <hr class="mb-0 navbar-vertical-divider">
                         </div>
-                    </div>
+                    </div> --}}
 
                     <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
                         <div class="col-auto navbar-vertical-label">Page Builder
@@ -138,6 +138,7 @@
                     <hr class="mb-0 navbar-vertical-divider">
                 </div>
             </div>
+
             <a class="nav-link dropdown-indicator" href="#cms-builder" role="button" data-bs-toggle="collapse"
                 aria-expanded="false" aria-controls="cms-builder">
                 <div class="d-flex align-items-center">
@@ -146,7 +147,7 @@
                 </div>
             </a>
             <ul class="nav collapse" id="cms-builder">
-                @foreach (\App\Models\Page::cms()->get() as $cmsPage)
+                @foreach ($pages as $cmsPage)
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/cms-builder/pages/' . $cmsPage->id . '/view') ? 'active' : '' }}"
                             href="{{ route('admin.cms-builder.pages.listable-sections.index', $cmsPage->id) }}">
@@ -313,22 +314,17 @@
                     </li>
                 </ul>
             </li>
-
-                @php
-                    $modules = App\Models\Page::where('is_cms', false)->orderBy('name')->get();
-                @endphp
-
-                @if($modules->count() > 0)
-                    <li class="nav-item">
-                        <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
-                            <div class="col-auto navbar-vertical-label">Modules</div>
-                            <div class="col ps-0">
-                                <hr class="mb-0 navbar-vertical-divider">
-                            </div>
+            @if($modules->count() > 0)
+                <li class="nav-item">
+                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                        <div class="col-auto navbar-vertical-label">Modules</div>
+                        <div class="col ps-0">
+                            <hr class="mb-0 navbar-vertical-divider">
                         </div>
-                    </li>
+                    </div>
+                </li>
 
-                    @foreach($modules as $module)
+                @foreach($modules as $module)
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('admin/pages/' . $module->id . '*') ? 'active' : '' }}"
                         href="{{ route('admin.cms-builder.pages.listable-sections.index', $module->id) }}">
@@ -340,9 +336,8 @@
                             </div>
                         </a>
                     </li>
-                    @endforeach
-                @endif
-
+                @endforeach
+            @endif
             </ul>
         </div>
     </div>
