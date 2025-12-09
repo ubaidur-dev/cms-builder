@@ -34,7 +34,6 @@ class PageController extends Controller
      */
     public function store(Request $request)
     {
-        $relationship = Page::getRelationMapping($request->relation_type);
 
         $page = Page::create([
             'name' => $request->input('page.name'),
