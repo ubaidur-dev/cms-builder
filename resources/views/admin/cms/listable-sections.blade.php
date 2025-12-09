@@ -10,7 +10,7 @@
                 <h5 class="mb-2 mb-md-0">{{ $page->name }} - Listable Sections</h5>
             </div>
             <div class="col-auto">
-                @if ($page->is_cms == 1)
+                @if ($page->is_cms == 0)
                     <a href="{{ route('admin.cms-builder.page.view', $page->id) }}" class="btn btn-primary">
                         <i class="fas fa-edit me-1"></i> Edit Page Content
                     </a>
