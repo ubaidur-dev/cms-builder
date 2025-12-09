@@ -2,27 +2,24 @@
 @section('content')
 
 
-    <!-- Begin: Main Slider -->
     <div class="innerBan">
-        <img src="{{ asset ('front/images/innerbnr1.png') }}" class="w-100" alt="">
+        <img src="{{ $pageData ['Banner Vendor']['Background Image'] ?? 'front/images/innerbnr1.png'}}" class="w-100" alt="">
         <div class="overlay">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12">
-                        <h2>Vendor Listing</h2>
+                        <h2>{{ $pageData ['Banner Vendor']['Heading'] ?? 'Vendor Listing'}}</h2>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- End: Main Slider -->
-
 
     <section class="vendorlist-sec">
         <div class="container-fluid p-0">
             <div class="toplogin">
-                <h3 class="mainHead">Explore Top Vendors</h3>
-                <p>Find trusted professionals for your event or special day.</p>
+                <h3 class="mainHead">{{ $pageData ['Explore Top Vendors']['Heading'] ?? 'Explore Top Vendors'}}</h3>
+                <p>{!! $pageData ['Explore Top Vendors']['Paragraph'] ?? 'Find trusted professionals for your event or special day.'!!}</p>
             </div>
             <div class="row">
                 <div class="col-md-4 col-sm-12">

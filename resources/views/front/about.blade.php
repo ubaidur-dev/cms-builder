@@ -88,7 +88,6 @@
 
     <section class="services-sec">
         <div class="container">
-            {{-- @dd($pageData) --}}
              <h3 class="subHead">{{ $pageData['Easy Steps to Create Your Perfect Event']['Heading'] ?? 'Easy Steps to Create Your Perfect Event' }}</h3>
             <h2 class="mainHead">{{ $pageData['Easy Steps to Create Your Perfect Event']['Sub Heading'] ?? 'The Client Process' }}</h2>
 
@@ -484,7 +483,7 @@
     <section class="meet-sec">
         <div class="container">
             <h2 class="mainHead" data-aos="fade-up" data-duration="3000">
-                {{ $homePage['Meet Our Awesome Team']['Heading'] ?? 'Meet Our Awesome Team' }}</h2>
+                {{ $homePage['Meet Our Awesome']['Heading'] ?? 'Meet Our Awesome Team' }}</h2>
             <div class="row" data-aos="fade-up" data-duration="3000">
 
                 @if(isset($homePage['Meet Our Awesome Team']['_items']))

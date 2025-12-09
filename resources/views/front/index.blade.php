@@ -13,11 +13,8 @@
                                         <div class="col-lg-12">
 
                                             <div class="slideOne">
-                                                <!-- <h3>Discover, Buy and Celebrate</h3> -->
                                                 <h3>{{ $banner['First Heading'] ?? '' }}</h3>
-                                                <!-- <h1 data-swiper-parallax="-200">All you in One Platform.</h1> -->
                                                 <h1 data-swiper-parallax="-200">{{ $banner['Second Heading'] ?? '' }}</h1>
-                                                <!-- <p data-swiper-parallax="-200">Discover verified vendors, compare instantly, and book with confidence.</p> -->
                                                 <p data-swiper-parallax="-200">{!! $banner['Banner Description'] ?? '' !!}</p>
                                                 <form class="main-form">
                                                     <div class="row">
@@ -337,7 +334,6 @@
 
     <section class="brand-sec">
         <div class="container">
-            <!-- <h2 class="mainHead">select a category to find the best party planning services</h2> -->
             <h2 class="mainHead">or select a category to find the best party planning services</h2>
             <div class="swiper partySlider">
                 <div class="swiper-wrapper">
@@ -348,7 +344,6 @@
                                         class="img-fluid" alt="img"></a>
                             </figure>
                             <div class="brand-content">
-                                <!-- <h5>Caterers</h5> -->
                                 <h5>Bartenders</h5>
                                 <a href="{{ route('front.about') }}">Read More <i class="fal fa-arrow-right"></i></a>
                             </div>
@@ -440,7 +435,6 @@
                                         class="img-fluid" alt="img"></a>
                             </figure>
                             <div class="brand-content">
-                                <!-- <h5>Speakers</h5> -->
                                 <h5>Speakers</h5>
                                 <a href="{{ route('front.about') }}">Read More <i class="fal fa-arrow-right"></i></a>
                             </div>
@@ -696,12 +690,22 @@
                         <p>{!! $pageData['Bringing Your Celebration to Life']['Paragraph'] ??
                             'Your one-stop platform for all party needs, where party planners and
                                                 vendors showcase their services, from entertainment to venues, helping you plan the perfect event with ease. Whether you need trusted United States event planners for corporate functions, expert wedding planners in United States, or reliable vendors for private celebrations, our platform makes it simple to connect with the right professionals.' !!}</p>
-                        <ul class="custom-list mt-5">
+                        
+                        {{-- <ul class="custom-list mt-5">
                             <li>Event Concept & Theme Design</li>
                             <li>Venue Selection & Decoration</li>
                             <li>Catering & Menu Planning</li>
                             <li>Photography & Videography Services</li>
                             <li>Event Staffing & Coordination</li>
+                        </ul> --}}
+                         <ul class="custom-list mt-5">
+                            @if(is_array($pageData['Bringing Your Celebration to Life']['Points'] ?? null))
+                                @foreach($pageData['Bringing Your Celebration to Life']['Points'] as $description)
+                                    <li>{!! $description !!}</li>
+                                @endforeach
+                            @else
+                                <li>{{ $pageData['Bringing Your Celebration to Life']['Points'] ?? '' }}</li>
+                            @endif
                         </ul>
 
                         <!-- <a href="{{ route('front.about') }}" class="themeBtn">More About Us </a> -->
@@ -1045,8 +1049,8 @@
 
     <section class="meet-sec">
         <div class="container">
-            <h2 class="mainHead" data-aos="fade-up" data-duration="3000">
-                {{ $pageData['Meet Our Awesome Team']['Heading'] ?? 'Meet Our Awesome Team' }}</h2>
+            <h2 class="mainHead" data-aos="fade-up" data-duration="3000">   
+                {{ $pageData['Meet Our Awesome']['Heading'] ?? 'Meet Our Awesome Team' }}</h2>
             <div class="row" data-aos="fade-up" data-duration="3000">
 
                 @if(isset($pageData['Meet Our Awesome Team']['_items']))

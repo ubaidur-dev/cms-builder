@@ -55,7 +55,8 @@ class FrontController extends Controller
 
     public function vendorListing()
     {
-        return view('front.vendor-listing');
+        $pageData = CmsHelper::getPageData('vendor-listing');
+        return view('front.vendor-listing', compact('pageData'));
     }
 
     public function vendorSign()
