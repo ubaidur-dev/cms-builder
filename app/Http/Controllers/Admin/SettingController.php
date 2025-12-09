@@ -36,7 +36,6 @@ class SettingController extends Controller
             $this->updateOrCreateSetting('paypal_client_secret', $request->paypal_client_secret, 'paypal');
             $this->updateOrCreateSetting('paypal_enabled', $request->paypal_enabled ?? 'off', 'paypal');
 
-
             $this->updateOrCreateSetting('signup_title', $request->signup_title, 'website');
             $this->updateOrCreateSetting('contact_heading', $request->contact_heading, 'website');
             $this->updateOrCreateSetting('footer_description', $request->footer_description, 'website');
@@ -44,7 +43,6 @@ class SettingController extends Controller
             $this->updateOrCreateSetting('footer_email', $request->footer_email, 'website');
             $this->updateOrCreateSetting('facebook_url', $request->facebook_url, 'social');
             $this->updateOrCreateSetting('instagram_url', $request->instagram_url, 'social');
-
 
             if ($request->hasFile('dashboard_logo')) {
                 $setting = Setting::where('key', 'dashboard_logo')->first();
