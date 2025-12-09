@@ -43,7 +43,7 @@ class FrontController extends Controller
     public function pricing()
     {
         $pageData = CmsHelper::getPageData('pricing');
-        return view('front.pricing', compact('pageData'));
+        return view('front.pricing', compact('pageData')); 
     }
 
     public function vendors()
