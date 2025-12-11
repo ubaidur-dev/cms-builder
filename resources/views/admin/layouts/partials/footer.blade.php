@@ -1,6 +1,47 @@
 </div>
 </main>
 
+<div id="global-loader" style="display: none;">
+    <div class="loader-overlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h5 class="mt-3 text-white">Processing, please wait...</h5>
+    </div>
+</div>
+
+@stack('custom-modals')
+
+@if (session()->has('success'))
+    <div style="position: fixed;top: 1rem;right: 1rem;z-index: 9999999 !important;">
+        <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <strong class="me-auto">Success</strong>
+                <small>Just now</small>
+                <div data-bs-theme="dark">
+                    <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="toast-body">{{ session('success') }}</div>
+        </div>
+    </div>
+@endif
+
+@if (session()->has('error'))
+    <div style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
+        <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-danger text-white">
+                <strong class="me-auto">Error</strong>
+                <small>Just now</small>
+                <div data-bs-theme="dark">
+                    <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="toast-body">{{ session('error') }}</div>
+        </div>
+    </div>
+@endif
+
 <!-- ===============================================-->
 <!--    JavaScripts-->
 <!-- ===============================================-->
@@ -30,53 +71,27 @@
 <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 <script src="{{asset('admin/assets/js/common.js')}}"></script>
+
 @stack('custom-script')
 
-
 @if (session()->has('success'))
-<div style="position: fixed;top: 1rem;right: 1rem;z-index: 9999999 !important;">
-  <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="toast-header bg-success text-white">
-      <strong class="me-auto">Success</strong>
-      <small>Just now</small>
-      <div data-bs-theme="dark">
-        <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="toast-body">{{ session('success') }}</div>
-  </div>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    var toastEl = document.getElementById('liveToast');
-    var toast = new bootstrap.Toast(toastEl);
-    toast.show(); // ✅ automatically show toast
-});
-</script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var toastEl = document.getElementById('liveToast');
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show(); // ✅ automatically show toast
+        });
+    </script>
 @endif
+
 @if (session()->has('error'))
-<div style="position: fixed; top: 1rem; right: 1rem; z-index: 2000;">
-  <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="toast-header bg-danger text-white">
-      <strong class="me-auto">Error</strong>
-      <small>Just now</small>
-      <div data-bs-theme="dark">
-        <button class="btn-close" type="button" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-    <div class="toast-body">{{ session('error') }}</div>
-  </div>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    var toastEl = document.getElementById('liveToast');
-    var toast = new bootstrap.Toast(toastEl);
-    toast.show(); // ✅ automatically show toast
-});
-</script>
-
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var toastEl = document.getElementById('liveToast');
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show(); // ✅ automatically show toast
+        });
+    </script>
 @endif
 
 </body>

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\ListableSectionController;
+use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\AuthController;
@@ -60,6 +61,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/{page}/sections/{section}/items/{item}/edit', [ListableSectionController::class, 'editItem'])->name('pages.sections.items.edit');
             Route::put('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'updateItem'])->name('pages.sections.items.update');
             Route::delete('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'destroyItem'])->name('pages.sections.items.destroy');
+        });
+
+        Route::prefix('modules-data')->name('modules-data.')->group(function () {
+            Route::post('modules', [ListableSectionController::class, 'importData'])->name('import.data');
+            Route::post('modules/{sectionId}/process-import', [ListableSectionController::class, 'processImport'])->name('process-import');
         });
 
         Route::prefix('categories')->name('categories.')->group(function () {

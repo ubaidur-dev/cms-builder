@@ -164,9 +164,9 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-                    'relation_type' => $relationship['direction'] ?? null,
-                    'relation' => $relationship['method'] ?? null,
+//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+//                    'relation_type' => $relationship['direction'] ?? null,
+//                    'relation' => $relationship['method'] ?? null,
                 ]);
 
                 $receivedSectionIds[] = $pageSection->id;
@@ -178,9 +178,9 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-                    'relation_type' => $relationship['direction'] ?? null,
-                    'relation' => $relationship['method'] ?? null,
+//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+//                    'relation_type' => $relationship['direction'] ?? null,
+//                    'relation' => $relationship['method'] ?? null,
                 ]);
             }
 
