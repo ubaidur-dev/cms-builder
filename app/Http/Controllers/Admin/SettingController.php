@@ -10,7 +10,7 @@ class SettingController extends Controller
 {
     public function index()
     {
-        $settings = Setting::all()->groupBy('group');
+        $settings = Setting::all()->pluck('value', 'key')->toArray();
         return view('admin.settings.index', compact('settings'));
     }
 
@@ -29,6 +29,20 @@ class SettingController extends Controller
             $this->updateOrCreateSetting('stripe_live_secret_key', $request->stripe_live_secret_key, 'stripe');
             $this->updateOrCreateSetting('stripe_private_live_key', $request->stripe_private_live_key, 'stripe');
             $this->updateOrCreateSetting('sandbox_mode', $request->sandbox_mode ?? 'off', 'stripe');
+
+            $this->updateOrCreateSetting('paypal_sandbox_client_id', $request->paypal_sandbox_client_id, 'paypal');
+            $this->updateOrCreateSetting('paypal_sandbox_client_secret', $request->paypal_sandbox_client_secret, 'paypal');
+            $this->updateOrCreateSetting('paypal_client_id', $request->paypal_client_id, 'paypal');
+            $this->updateOrCreateSetting('paypal_client_secret', $request->paypal_client_secret, 'paypal');
+            $this->updateOrCreateSetting('paypal_enabled', $request->paypal_enabled ?? 'off', 'paypal');
+
+            $this->updateOrCreateSetting('signup_title', $request->signup_title, 'website');
+            $this->updateOrCreateSetting('contact_heading', $request->contact_heading, 'website');
+            $this->updateOrCreateSetting('footer_description', $request->footer_description, 'website');
+            $this->updateOrCreateSetting('footer_address', $request->footer_address, 'website');
+            $this->updateOrCreateSetting('footer_email', $request->footer_email, 'website');
+            $this->updateOrCreateSetting('facebook_url', $request->facebook_url, 'social');
+            $this->updateOrCreateSetting('instagram_url', $request->instagram_url, 'social');
 
             if ($request->hasFile('dashboard_logo')) {
                 $setting = Setting::where('key', 'dashboard_logo')->first();
@@ -58,7 +72,6 @@ class SettingController extends Controller
             }
 
             return back()->with('success', 'Settings updated successfully!');
-
         } catch (\Exception $e) {
             return back()->with('error', 'Error updating settings: ' . $e->getMessage());
         }

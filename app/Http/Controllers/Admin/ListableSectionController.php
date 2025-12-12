@@ -2,22 +2,26 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\XhrResponse;
 use App\Http\Controllers\Controller;
+use App\Imports\FieldDataImport;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\PageSectionItem;
 use App\Models\FieldData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ListableSectionController extends Controller
 {
     public function index(Page $page)
     {
-        $page->load(['sections' => function($query) {
+        $page->load(['sections' => function ($query) {
             $query->where('is_listable', 1)
-                  ->withCount('items')
-                  ->with(['fields', 'items.fieldData']);
+                ->withCount('items')
+                ->with(['fields', 'items.fieldData']);
         }]);
 
         $listableSections = $page->sections->where('is_listable', 1);
@@ -56,7 +60,7 @@ class ListableSectionController extends Controller
                     if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
                         $fieldData->clearMediaCollection('section-items');
                         $fieldData->addMediaFromRequest("fields.{$fieldId}")
-                                 ->toMediaCollection('section-items');
+                            ->toMediaCollection('section-items');
 
                         $fieldData->value = $fieldData->getFirstMediaUrl('section-items');
                         $fieldData->save();
@@ -67,7 +71,7 @@ class ListableSectionController extends Controller
             DB::commit();
 
             return redirect()->route('admin.cms-builder.pages.listable-sections.index', $page->id)
-                            ->with('success', 'Item created successfully!');
+                ->with('success', 'Item created successfully!');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -93,14 +97,14 @@ class ListableSectionController extends Controller
 
                 if ($field) {
                     $fieldData = FieldData::where('page_section_field_id', $fieldId)
-                                        ->where('item_id', $item->id)
-                                        ->first();
+                        ->where('item_id', $item->id)
+                        ->first();
 
                     if ($fieldData) {
                         if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
                             $fieldData->clearMediaCollection('section-items');
                             $fieldData->addMediaFromRequest("fields.{$fieldId}")
-                                     ->toMediaCollection('section-items');
+                                ->toMediaCollection('section-items');
 
                             $fieldData->value = $fieldData->getFirstMediaUrl('section-items');
                             $fieldData->save();
@@ -118,7 +122,7 @@ class ListableSectionController extends Controller
                         if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
                             $fieldData->clearMediaCollection('section-items');
                             $fieldData->addMediaFromRequest("fields.{$fieldId}")
-                                     ->toMediaCollection('section-items');
+                                ->toMediaCollection('section-items');
 
                             $fieldData->value = $fieldData->getFirstMediaUrl('section-items');
                             $fieldData->save();
@@ -130,11 +134,95 @@ class ListableSectionController extends Controller
             DB::commit();
 
             return redirect()->route('admin.cms-builder.pages.listable-sections.index', $page->id)
-                            ->with('success', 'Item updated successfully!');
+                ->with('success', 'Item updated successfully!');
 
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error updating item: ' . $e->getMessage());
+        }
+    }
+
+    public function importData(Request $request)
+    {
+
+        $request->validate([
+            'module_file' => 'required|file|mimes:csv,xlsx'
+        ]);
+
+        $pageSection = PageSection::findOrFail($request->section_id);
+
+        try {
+            $file = $request->file('module_file');
+            $csvHeaders = Excel::toCollection(null, $file)->first()->first()->toArray();
+            $filePath = $file->store('csv_imports');
+            $fileName = $file->getClientOriginalName();
+
+            $dbFields = $pageSection->fields->toArray();
+            $sectionName = $pageSection->section_name;
+
+            $html = view('admin.cms.partials.csv-mapping-form',
+                compact('dbFields', 'csvHeaders', 'filePath', 'pageSection', 'sectionName', 'fileName'))->render();
+
+            $data = [
+                'html' => $html,
+                'fileName' => $fileName,
+                'sectionName' => $sectionName
+            ];
+
+            return XhrResponse::success($data);
+        } catch (\Exception $exception) {
+            return XhrResponse::error([], $exception->getMessage());
+        }
+    }
+
+    public function processImport(Request $request)
+    {
+        $filePath = $request->input('file_path');
+        $sectionId = $request->input('section_id');
+        $mappings = $request->input('mappings');
+
+        $fieldMap = [];
+        foreach ($mappings as $dbFieldId => $mapData) {
+            if ($mapData['csv_header'] !== 'skip_column') {
+                $fieldMap[$mapData['csv_header']] = [
+                    'id' => (int)$dbFieldId,
+                    'type' => $mapData['db_field_type'],
+                    'download_media' => isset($mapData['download_media']) ? 1 : 0,
+                ];
+            }
+        }
+
+        if (empty($fieldMap)) {
+            // ... error handling ...
+        }
+
+        try {
+            $fullPath = Storage::path($filePath);
+
+            $import = new FieldDataImport($fieldMap, $sectionId);
+
+            Excel::import($import, $fullPath);
+
+            $totalImported = $import->getImportedCount();
+
+            Storage::delete($filePath);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Data successfully imported!',
+                'total_imported' => $totalImported,
+            ]);
+
+        } catch (\Exception $exception) {
+            if (Storage::exists($filePath)) {
+                Storage::delete($filePath);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Import failed: ' . $exception->getMessage(),
+                'total_imported' => 0,
+            ], 500);
         }
     }
 
@@ -146,7 +234,7 @@ class ListableSectionController extends Controller
             $item->delete();
 
             return redirect()->route('admin.cms-builder.pages.listable-sections.index', $page->id)
-                            ->with('success', 'Item deleted successfully!');
+                ->with('success', 'Item deleted successfully!');
         } catch (\Exception $e) {
             return back()->with('error', 'Error deleting item: ' . $e->getMessage());
         }

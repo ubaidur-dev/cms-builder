@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\HasDefaultMediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class FieldData extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia;
+    use HasFactory, InteractsWithMedia, HasDefaultMediaConversions;
 
     protected $fillable = ['page_section_field_id', 'value', 'item_id'];
 
@@ -23,10 +25,8 @@ class FieldData extends Model implements HasMedia
         return $this->belongsTo(PageSectionItem::class, 'item_id');
     }
 
-    public function registerMediaCollections(): void
+    public function registerMediaConversions(Media $media = null): void
     {
-        $this->addMediaCollection('section-items')
-            ->singleFile()
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+        $this->applyDefaultConversions($media);
     }
 }

@@ -4,25 +4,54 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\ListableSectionController;
+use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\VariationController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Front\FrontController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcom');
+
+Route::prefix('/')->name('front.')->group(function () {
+    Route::get('/', [FrontController::class, 'index'])->name('index');
+    Route::get('/how-it-works', [FrontController::class, 'howItWorks'])->name('how-it-works');
+    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
+    Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
+    Route::get('/about', [FrontController::class, 'about'])->name('about');
+    Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
+    Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
+
+    Route::get('/vendor-listing', [FrontController::class, 'vendorListing'])->name('vendor-listing');
+
+    Route::get('/vendor-sign', [FrontController::class, 'vendorSign'])->name('vendor-sign');
+
+    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 });
+
+Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'loginView'])->name('loginView');
     Route::post('/login', [AdminController::class, 'login'])->name('login');
-    Route::get('/logout', [AdminController::class,'adminLogout'])->name('logout');
+    Route::get('/logout', [AdminController::class, 'adminLogout'])->name('logout');
+    Route::resource('permissions', PermissionController::class);
+    Route::resource('roles', RoleController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('permissions', PermissionController::class)->except(['show']);
 
     Route::middleware(['auth:web', 'IsAdmin'])->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/calendar', [AdminController::class, 'calendar'])->name('calendar');
-
 
         Route::prefix('cms-builder')->name('cms-builder.')->group(function () {
             Route::resource('pages', PageController::class);
@@ -34,6 +63,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/{page}/sections/{section}/items/{item}/edit', [ListableSectionController::class, 'editItem'])->name('pages.sections.items.edit');
             Route::put('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'updateItem'])->name('pages.sections.items.update');
             Route::delete('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'destroyItem'])->name('pages.sections.items.destroy');
+        });
+
+        Route::prefix('modules-data')->name('modules-data.')->group(function () {
+            Route::post('modules', [ListableSectionController::class, 'importData'])->name('import.data');
+            Route::post('modules/{sectionId}/process-import', [ListableSectionController::class, 'processImport'])->name('process-import');
         });
 
         Route::prefix('categories')->name('categories.')->group(function () {
@@ -80,6 +114,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // require __DIR__ . '/auth.php';
-Route::get('/login', function () {
-    return redirect()->route('admin.loginView')->with('error', 'Please login first.');
-})->name('login');
+// Route::get('/login', function () {
+//     return redirect()->route('admin.loginView')->with('error', 'Please login first.');
+// })->name('login');
