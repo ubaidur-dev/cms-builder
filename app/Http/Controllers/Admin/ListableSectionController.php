@@ -26,6 +26,10 @@ class ListableSectionController extends Controller
 
         $listableSections = $page->sections->where('is_listable', 1);
 
+        if ($listableSections->count() < 1) {
+            return redirect()->route('admin.cms-builder.page.view', $page->id);
+        }
+
         return view('admin.cms.listable-sections', compact('page', 'listableSections'));
     }
 
@@ -237,6 +241,35 @@ class ListableSectionController extends Controller
                 ->with('success', 'Item deleted successfully!');
         } catch (\Exception $e) {
             return back()->with('error', 'Error deleting item: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Handles the bulk deletion of items based on the provided request.
+     *
+     * @param Request $request The incoming HTTP request containing the IDs.
+     *
+     * @return \Illuminate\Http\JsonResponse A JSON response indicating success or failure.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:page_section_items,id'
+        ]);
+
+        try {
+            $items = PageSectionItem::whereIn('id', $request->ids)->get();
+
+            foreach ($items as $item) {
+                $item->fieldData()->delete();
+                $item->delete();
+            }
+
+            return XhrResponse::success([], count($request->ids) . ' items deleted successfully.');
+
+        } catch (\Exception $e) {
+            return XhrResponse::error([], 'Error: ' . $e->getMessage(), 500);
         }
     }
 }
