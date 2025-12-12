@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CmsPageController;
+use App\Http\Controllers\Admin\DataManagementController;
 use App\Http\Controllers\Admin\ListableSectionController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PageController;
@@ -66,7 +67,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::prefix('modules-data')->name('modules-data.')->group(function () {
             Route::post('modules', [ListableSectionController::class, 'importData'])->name('import.data');
             Route::post('modules/{sectionId}/process-import', [ListableSectionController::class, 'processImport'])->name('process-import');
+            Route::delete('modules/{page}/sections/{section}/items/bulk-delete', [ListableSectionController::class, 'bulkDelete'])->name('bulk-delete');
         });
+
+        Route::resource('data-management', DataManagementController::class)->except(['show']);
 
         Route::prefix('categories')->name('categories.')->group(function () {
             Route::get('/', [CategoryController::class, 'index'])->name('index');

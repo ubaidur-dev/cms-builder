@@ -49,20 +49,39 @@
                          role="tabpanel" aria-labelledby="tab-{{ $listableSection->id }}">
                         <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
                             <h5 class="mb-0">{{ $listableSection->section_name }} Items</h5>
-                            <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $listableSection->id]) }}"
-                               class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus me-1"></i> Add New Item
-                            </a>
-                            <button class="btn btn-primary" type="button" data-id="{{$listableSection->id}}"
-                                    id="bulk-upload-btn">
-                                Bulk Upload {{$listableSection->section_name}}
-                            </button>
+
+                            <div class="btn-toolbar" role="toolbar" aria-label="Item actions">
+
+                                <div class="me-3" id="bulkDeleteContainer" style="display: none;">
+                                    <button type="button" id="bulkDeleteBtn" class="btn btn-danger btn-sm"
+                                            data-section-id="{{ $listableSection->id }}">
+                                        <i class="fas fa-trash me-1"></i> Delete Selected (<span id="selectedCount">0</span>)
+                                    </button>
+                                </div>
+
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Creation actions">
+
+                                    <button class="btn btn-outline-primary" type="button" data-id="{{$listableSection->id}}"
+                                            id="bulk-upload-btn">
+                                        <i class="fas fa-upload"></i> Bulk Upload
+                                    </button>
+
+                                    <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $listableSection->id]) }}"
+                                       class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Add New Item
+                                    </a>
+                                </div>
+                            </div>
                         </div>
+
                         @if($listableSection->items->count())
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover table-striped">
                                     <thead class="bg-light">
                                     <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll" class="form-check-input">
+                                        </th>
                                         <th class="w-10">#</th>
                                         @foreach($listableSection->fields as $field)
                                             <th>{{ $field->field_name }}</th>
@@ -74,28 +93,46 @@
                                     <tbody>
                                     @foreach($listableSection->items as $itemIndex => $item)
                                         <tr>
+                                            <td>
+                                                <input type="checkbox" class="item-checkbox form-check-input"
+                                                       value="{{ $item->id }}">
+                                            </td>
                                             <td>{{ $itemIndex + 1 }}</td>
                                             @foreach($listableSection->fields as $field)
                                                 <td>
                                                     @php
                                                         $fieldData = $item->fieldData->where('page_section_field_id', $field->id)->first();
                                                         $media = $fieldData?->getFirstMedia('section-items') ?? null;
+                                                        $itemMedia = $item?->getFirstMedia('section-items') ?? null;
                                                         $hasValue = $fieldData && $fieldData->value;
                                                     @endphp
 
-                                                    @if($field->field_type === 'image' && $hasValue && !is_null($media))
-                                                        <a href="#"
-                                                           data-bs-toggle="modal"
-                                                           data-bs-target="#imageLightboxModal"
-                                                           data-image-url="{{ $media->getUrl() }}"
-                                                           data-image-title="{{ $field->field_name }}">
+                                                    @if($field->field_type === 'image' && $hasValue && (!is_null($media) || !is_null($itemMedia)))
+                                                        @if (!is_null($media))
+                                                            <a href="#"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#imageLightboxModal"
+                                                               data-image-url="{{ $media->getUrl() }}"
+                                                               data-image-title="{{ $field->field_name }}">
 
-                                                            <img src="{{ $media->getUrl('icon') }}"
-                                                                 alt="{{ $field->field_name }}"
-                                                                 class="img-thumbnail"
-                                                                 style="max-height: 50px; max-width: 80px;">
-                                                        </a>
+                                                                <img src="{{ $media->getUrl() }}"
+                                                                     alt="{{ $field->field_name }}"
+                                                                     class="img-thumbnail"
+                                                                     style="max-height: 50px; max-width: 80px;">
+                                                            </a>
+                                                        @elseif (!is_null($itemMedia))
+                                                            <a href="#"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#imageLightboxModal"
+                                                               data-image-url="{{ $itemMedia->getUrl() }}"
+                                                               data-image-title="{{ $field->field_name }}">
 
+                                                                <img src="{{ $itemMedia->getUrl() }}"
+                                                                     alt="{{ $field->field_name }}"
+                                                                     class="img-thumbnail"
+                                                                     style="max-height: 50px; max-width: 80px;">
+                                                            </a>
+                                                        @endif
                                                     @elseif($field->field_type === 'image' && $hasValue && is_null($media))
                                                         <span class="text-danger"
                                                               title="File not processed or link broken">
@@ -303,39 +340,112 @@
             });
 
 
-            $(document).ready(function () {
-                $(document).on('submit', '#mappingForm', function (e) {
-                    e.preventDefault();
+            $(document).on('submit', '#mappingForm', function (e) {
+                e.preventDefault();
 
-                    let formData = new FormData(this);
+                let formData = new FormData(this);
 
-                    $.ajax({
-                        url: $(this).attr('action'),
-                        type: "POST",
-                        data: formData,
-                        contentType: false,
-                        processData: false,
-                        success: function (response) {
-                            $('#mapping-modal').modal('hide');
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: "POST",
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        $('#mapping-modal').modal('hide');
 
-                            if (response.status === 'success') {
-                                alert('Import successful! Total records imported: ' + response.total_imported);
-                                // $('#finalResultModalBody').html(response.html);
-                                // $('#finalResultModal').modal('show');
-
-                                // Page ko reload karein taaki naya data list mein dikhe
+                        if (response.status === 'success') {
+                            Swal.fire({
+                                title: 'Imported!',
+                                text: 'Import successful! Total records imported: ' + response.total_imported,
+                                icon: 'success'
+                            }).then(() => {
                                 location.reload();
-                            }
-                        },
-                        error: function (xhr) {
-                            let errorMessage = 'An error occurred during import.';
-                            if (xhr.responseJSON && xhr.responseJSON.message) {
-                                errorMessage = xhr.responseJSON.message;
-                            }
-                            alert(errorMessage);
-                            console.error("Import Error:", xhr.responseJSON);
+                            });
                         }
-                    });
+                    },
+                    error: function (xhr) {
+                        let errorMessage = 'An error occurred during import.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        alert(errorMessage);
+                        console.error("Import Error:", xhr.responseJSON);
+                    }
+                });
+            });
+
+            // 1. Select All Checkboxes logic
+            $('#selectAll').on('click', function () {
+                $('.item-checkbox').prop('checked', $(this).prop('checked'));
+                toggleBulkDeleteBtn();
+            });
+
+            $('.item-checkbox').on('change', function () {
+                toggleBulkDeleteBtn();
+            });
+
+            function toggleBulkDeleteBtn() {
+                let selected = $('.item-checkbox:checked').length;
+                $('#selectedCount').text(selected);
+                selected > 0 ? $('#bulkDeleteContainer').fadeIn() : $('#bulkDeleteContainer').fadeOut();
+            }
+
+            // 2. Bulk Delete Ajax
+            $('#bulkDeleteBtn').on('click', function () {
+                let ids = [];
+                $('.item-checkbox:checked').each(function () {
+                    ids.push($(this).val());
+                });
+
+                const sectionId = $(this).data('section-id');
+
+                const deleteUrl = `{{ route('admin.modules-data.bulk-delete', ['page' => $page->id, 'section' => 'SECTION_ID']) }}`.replace('SECTION_ID', sectionId)
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You are about to delete " + ids.length + " selected items!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete them!',
+                    cancelButtonText: 'No, cancel',
+                }).then((result) => {
+
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: deleteUrl,
+                            type: 'DELETE',
+                            data: {
+                                ids: ids,
+                                _token: "{{ csrf_token() }}"
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        title: 'Deleted!',
+                                        text: response.message,
+                                        icon: 'success'
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+
+                                } else {
+                                    Swal.fire({
+                                        title: 'Error!',
+                                        text: response.message || 'Deletion failed on server.',
+                                        icon: 'error'
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function (err) {
+                                Swal.fire('Error!', 'An unexpected error occurred during the request.', 'error');
+                            }
+                        });
+                    }
                 });
             });
         });

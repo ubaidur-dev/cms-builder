@@ -26715,9 +26715,9 @@ h5, .h5 {
     margin-left: 15.625rem;
   }
   .navbar-vertical.navbar-expand-xl + .content .navbar-top {
-    position: sticky;
+    /*position: sticky;*/
     top: 0;
-    z-index: 9999;
+    /*z-index: 9999;*/
   }
   .navbar-vertical.navbar-expand-xl + .content .navbar-top .navbar-toggler,
   .navbar-vertical.navbar-expand-xl + .content .navbar-top .navbar-brand {
@@ -31589,6 +31589,10 @@ html[data-bs-theme=dark] .bg-priority-low:checked {
 .modal.fade.show {
     z-index: 99999 !important;
 }
+
+/*.modal-backdrop, .swal2-backdrop-show {*/
+/*    z-index: 9999 !important;*/
+/*}*/
 
 .loader-overlay {
     position: fixed;
