@@ -215,8 +215,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}" href="#categories"
-                       role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="categories">
+                    <a class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}" href="#categories" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="categories">
                         <div class="d-flex align-items-center">
                             <span class="nav-link-icon"><span class="fas fa-list"></span></span>
                             <span class="nav-link-text ps-1">Categories</span>
@@ -224,16 +223,14 @@
                     </a>
                     <ul class="nav collapse" id="categories">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}"
-                               href="{{ route('admin.categories.index') }}">
+                            <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">All Categories</span>
                                 </div>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}"
-                               href="{{ route('admin.categories.create') }}">
+                            <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}" href="{{ route('admin.categories.create') }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">Create New Category</span>
                                 </div>
@@ -243,8 +240,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('admin/products*') ? 'active' : '' }}" href="#products"
-                       role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="products">
+                    <a class="nav-link {{ request()->is('admin/products*') ? 'active' : '' }}" href="#products" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="products">
                         <div class="d-flex align-items-center">
                             <span class="nav-link-icon"><span class="fas fa-box"></span></span>
                             <span class="nav-link-text ps-1">Products</span>
@@ -252,16 +248,14 @@
                     </a>
                     <ul class="nav collapse" id="products">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/products/all*') ? 'active' : '' }}"
-                               href="#">
+                            <a class="nav-link {{ request()->is('admin/products') || request()->is('admin/products/all*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">All Products</span>
                                 </div>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}"
-                               href="#">
+                            <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}" href="{{ route('admin.products.create') }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">Create New Product</span>
                                 </div>
@@ -271,8 +265,32 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}" href="#orders"
-                       role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="orders">
+                    <a class="nav-link {{ request()->is('admin/variations*') ? 'active' : '' }}" href="#variations" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="variations">
+                        <div class="d-flex align-items-center">
+                            <span class="nav-link-icon"><span class="fas fa-palette"></span></span>
+                            <span class="nav-link-text ps-1">Variations</span>
+                        </div>
+                    </a>
+                    <ul class="nav collapse" id="variations">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/variations') || request()->is('admin/variations/all*') ? 'active' : '' }}" href="{{ route('admin.variations.index') }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">All Variations</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/variations/create*') ? 'active' : '' }}" href="{{ route('admin.variations.create') }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">Create New Variation</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}" href="#orders" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="orders">
                         <div class="d-flex align-items-center">
                             <span class="nav-link-icon"><span class="fas fa-shopping-cart"></span></span>
                             <span class="nav-link-text ps-1">Orders</span>
@@ -287,8 +305,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/orders/create*') ? 'active' : '' }}"
-                               href="#">
+                            <a class="nav-link {{ request()->is('admin/orders/create*') ? 'active' : '' }}" href="#">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">Create New Order</span>
                                 </div>
@@ -298,8 +315,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('admin/invoices*') ? 'active' : '' }}" href="#invoice"
-                       role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="invoice">
+                    <a class="nav-link {{ request()->is('admin/invoices*') ? 'active' : '' }}" href="#invoice" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="invoice">
                         <div class="d-flex align-items-center">
                             <span class="nav-link-icon"><span class="fas fa-file-invoice"></span></span>
                             <span class="nav-link-text ps-1">Invoice Generation</span>
@@ -307,8 +323,7 @@
                     </a>
                     <ul class="nav collapse" id="invoice">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/invoices/generate*') ? 'active' : '' }}"
-                               href="#">
+                            <a class="nav-link {{ request()->is('admin/invoices/generate*') ? 'active' : '' }}" href="#">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">Generate Invoice</span>
                                 </div>
@@ -325,124 +340,6 @@
                                 <hr class="mb-0 navbar-vertical-divider">
                             </div>
                         </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}" href="#categories" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="categories">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon"><span class="fas fa-list"></span></span>
-                                <span class="nav-link-text ps-1">Categories</span>
-                            </div>
-                        </a>
-                        <ul class="nav collapse" id="categories">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/categories/all*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">All Categories</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/categories/create*') ? 'active' : '' }}" href="{{ route('admin.categories.create') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Create New Category</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('admin/products*') ? 'active' : '' }}" href="#products" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="products">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon"><span class="fas fa-box"></span></span>
-                                <span class="nav-link-text ps-1">Products</span>
-                            </div>
-                        </a>
-                        <ul class="nav collapse" id="products">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/products') || request()->is('admin/products/all*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">All Products</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/products/create*') ? 'active' : '' }}" href="{{ route('admin.products.create') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Create New Product</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('admin/variations*') ? 'active' : '' }}" href="#variations" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="variations">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon"><span class="fas fa-palette"></span></span>
-                                <span class="nav-link-text ps-1">Variations</span>
-                            </div>
-                        </a>
-                        <ul class="nav collapse" id="variations">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/variations') || request()->is('admin/variations/all*') ? 'active' : '' }}" href="{{ route('admin.variations.index') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">All Variations</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/variations/create*') ? 'active' : '' }}" href="{{ route('admin.variations.create') }}">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Create New Variation</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}" href="#orders" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="orders">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon"><span class="fas fa-shopping-cart"></span></span>
-                                <span class="nav-link-text ps-1">Orders</span>
-                            </div>
-                        </a>
-                        <ul class="nav collapse" id="orders">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/orders/all*') ? 'active' : '' }}" href="#">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">All Orders</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/orders/create*') ? 'active' : '' }}" href="#">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Create New Order</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('admin/invoices*') ? 'active' : '' }}" href="#invoice" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="invoice">
-                            <div class="d-flex align-items-center">
-                                <span class="nav-link-icon"><span class="fas fa-file-invoice"></span></span>
-                                <span class="nav-link-text ps-1">Invoice Generation</span>
-                            </div>
-                        </a>
-                        <ul class="nav collapse" id="invoice">
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->is('admin/invoices/generate*') ? 'active' : '' }}" href="#">
-                                    <div class="d-flex align-items-center">
-                                        <span class="nav-link-text ps-1">Generate Invoice</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
                     </li>
                     @foreach($modules as $module)
                         <li class="nav-item">

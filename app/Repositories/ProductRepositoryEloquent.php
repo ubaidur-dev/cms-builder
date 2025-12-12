@@ -3,10 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Product;
-use App\Models\ProductVariation;
-use App\Models\VariationOption;
 use Prettus\Repository\Eloquent\BaseRepository;
-use Prettus\Repository\Criteria\RequestCriteria;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,9 +17,7 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
     public function createProduct(array $data)
     {
         return DB::transaction(function () use ($data) {
-            if (empty($data['slug']) && !empty($data['name'])) {
-                $data['slug'] = $this->generateUniqueSlug($data['name']);
-            }
+            $data['slug'] = $this->generateUniqueSlug($data['name']);
 
             if (empty($data['sku'])) {
                 $data['sku'] = $this->generateUniqueSKU();
@@ -31,24 +26,18 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
             $product = parent::create($data);
 
             if (isset($data['categories'])) {
-                $this->syncCategories($product, $data['categories']);
+                $product->categories()->sync($data['categories']);
             }
 
             if (request()->hasFile('main_image')) {
                 $product->clearMediaCollection('products');
-                $product->addMediaFromRequest('main_image')
-                    ->toMediaCollection('products');
+                $product->addMediaFromRequest('main_image')->toMediaCollection('products');
             }
 
             if (request()->hasFile('gallery_images')) {
                 foreach (request()->file('gallery_images') as $image) {
-                    $product->addMedia($image)
-                        ->toMediaCollection('products');
+                    $product->addMedia($image)->toMediaCollection('products');
                 }
-            }
-
-            if (isset($data['variations'])) {
-                $this->createProductVariations($product, $data['variations']);
             }
 
             return $product;
@@ -60,32 +49,19 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
         return DB::transaction(function () use ($data, $id) {
             $product = $this->find($id);
 
-             if ((!empty($data['name']) && $data['name'] !== $product->name && empty($data['slug'])) ||
-                (!empty($data['slug']) && $data['slug'] !== $product->slug)) {
-
-                if (empty($data['slug'])) {
-                    $data['slug'] = $this->generateUniqueSlug($data['name'], $product->id);
-                } else {
-                    $existingSlug = Product::where('slug', $data['slug'])
-                        ->where('id', '!=', $product->id)
-                        ->exists();
-
-                    if ($existingSlug) {
-                        $data['slug'] = $this->generateUniqueSlug($data['slug'], $product->id);
-                    }
-                }
+            if ($data['name'] !== $product->name && empty($data['slug'])) {
+                $data['slug'] = $this->generateUniqueSlug($data['name'], $product->id);
             }
 
             $product = parent::update($data, $id);
 
             if (isset($data['categories'])) {
-                $this->syncCategories($product, $data['categories']);
+                $product->categories()->sync($data['categories']);
             }
 
             if (request()->hasFile('main_image')) {
                 $product->clearMediaCollection('products');
-                $product->addMediaFromRequest('main_image')
-                    ->toMediaCollection('products');
+                $product->addMediaFromRequest('main_image')->toMediaCollection('products');
             }
 
             if (isset($data['remove_main_image']) && $data['remove_main_image']) {
@@ -94,27 +70,19 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
 
             if (request()->hasFile('gallery_images')) {
                 foreach (request()->file('gallery_images') as $image) {
-                    $product->addMedia($image)
-                        ->toMediaCollection('products');
+                    $product->addMedia($image)->toMediaCollection('products');
                 }
             }
 
-            if (isset($data['remove_gallery_images'])) {
+            if (isset($data['remove_gallery_images']) && is_array($data['remove_gallery_images'])) {
+                $mediaItems = $product->getMedia('products');
                 foreach ($data['remove_gallery_images'] as $mediaId) {
-                    $product->deleteMedia($mediaId);
+                    $mediaItem = $mediaItems->firstWhere('id', $mediaId);
+                    if ($mediaItem) {
+                        $mediaItem->delete();
+                        // $product->clearMediaCollection('products');
+                    }
                 }
-            }
-
-            if (isset($data['existing_variations'])) {
-                $this->updateProductVariations($product, $data['existing_variations']);
-            }
-
-            if (isset($data['variations'])) {
-                $this->createProductVariations($product, $data['variations']);
-            }
-
-            if (isset($data['remove_variations'])) {
-                ProductVariation::whereIn('id', $data['remove_variations'])->delete();
             }
 
             return $product;
@@ -125,24 +93,15 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
     {
         return DB::transaction(function () use ($id) {
             $product = $this->find($id);
-
             $product->clearMediaCollection('products');
-
-            $product->variations()->delete();
-
             $product->categories()->detach();
-
             return parent::delete($id);
         });
     }
 
     public function getProductsWithRelations()
     {
-        return $this->model->with([
-            'categories',
-            'variations.variationOptions.variation',
-            'media'
-        ])->get();
+        return $this->model->with(['categories', 'media'])->latest()->get();
     }
 
     public function bulkAction($action, $ids)
@@ -154,98 +113,22 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
                 case 'activate':
                     Product::whereIn('id', $productIds)->update(['is_active' => true]);
                     break;
-
                 case 'deactivate':
                     Product::whereIn('id', $productIds)->update(['is_active' => false]);
                     break;
-
                 case 'feature':
                     Product::whereIn('id', $productIds)->update(['is_featured' => true]);
                     break;
-
                 case 'unfeature':
                     Product::whereIn('id', $productIds)->update(['is_featured' => false]);
                     break;
-
                 case 'delete':
-                    $products = Product::whereIn('id', $productIds)->get();
-                    foreach ($products as $product) {
-                        $product->clearMediaCollection('products');
-                        $product->variations()->delete();
-                        $product->categories()->detach();
-                        $product->delete();
-                    }
+                    Product::whereIn('id', $productIds)->delete();
                     break;
-
-                default:
-                    throw new \Exception('Invalid action');
             }
 
             return true;
         });
-    }
-
-    public function syncCategories($product, array $categoryIds)
-    {
-        $product->categories()->sync($categoryIds);
-    }
-
-    public function createProductVariations($product, array $variationData)
-    {
-        foreach ($variationData as $variation) {
-            $productVariation = ProductVariation::create([
-                'product_id' => $product->id,
-                'sku' => $variation['sku'] ?? $this->generateVariationSKU($product->sku),
-                'price' => $variation['price'],
-                'sale_price' => $variation['sale_price'] ?? null,
-                'stock_quantity' => $variation['stock_quantity'] ?? 0,
-                'manage_stock' => $variation['manage_stock'] ?? true,
-                'weight' => $variation['weight'] ?? null,
-                'is_active' => $variation['is_active'] ?? true,
-            ]);
-
-            if (isset($variation['options'])) {
-                $productVariation->variationOptions()->sync($variation['options']);
-            }
-
-            // if (isset($variation['image']) && $variation['image']) {
-            //     $productVariation->addMedia($variation['image'])->toMediaCollection('variation_images');
-            // }
-        }
-    }
-
-    public function updateProductVariations($product, array $variationData)
-    {
-        $existingVariationIds = [];
-
-        foreach ($variationData as $variation) {
-            if (isset($variation['id'])) {
-                $productVariation = ProductVariation::find($variation['id']);
-                if ($productVariation) {
-                    $productVariation->update([
-                        'sku' => $variation['sku'],
-                        'price' => $variation['price'],
-                        'sale_price' => $variation['sale_price'] ?? null,
-                        'stock_quantity' => $variation['stock_quantity'] ?? 0,
-                        'manage_stock' => $variation['manage_stock'] ?? true,
-                        'weight' => $variation['weight'] ?? null,
-                        'is_active' => $variation['is_active'] ?? true,
-                    ]);
-
-                    if (isset($variation['options'])) {
-                        $productVariation->variationOptions()->sync($variation['options']);
-                    }
-
-                    $existingVariationIds[] = $variation['id'];
-                }
-            } else {
-                $this->createProductVariations($product, [$variation]);
-            }
-        }
-
-        $product->variations()
-            ->whereNotIn('id', $existingVariationIds)
-            ->delete();
     }
 
     private function generateUniqueSlug($name, $excludeId = null)
@@ -254,23 +137,20 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
         $originalSlug = $slug;
         $count = 1;
 
-        $query = Product::where('slug', $slug);
-
-        if ($excludeId) {
-            $query->where('id', '!=', $excludeId);
-        }
-
-        while ($query->exists()) {
-            $slug = $originalSlug . '-' . $count;
-            $count++;
-
-            $query = Product::where('slug', $slug);
-            if ($excludeId) {
-                $query->where('id', '!=', $excludeId);
-            }
+        while ($this->slugExists($slug, $excludeId)) {
+            $slug = $originalSlug . '-' . $count++;
         }
 
         return $slug;
+    }
+
+    private function slugExists($slug, $excludeId = null)
+    {
+        $query = Product::where('slug', $slug);
+        if ($excludeId) {
+            $query->where('id', '!=', $excludeId);
+        }
+        return $query->exists();
     }
 
     private function generateUniqueSKU()
@@ -280,21 +160,5 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
         } while (Product::where('sku', $sku)->exists());
 
         return $sku;
-    }
-
-    private function generateVariationSKU($baseSKU)
-    {
-        $counter = 1;
-        do {
-            $sku = $baseSKU . '-V' . $counter;
-            $counter++;
-        } while (ProductVariation::where('sku', $sku)->exists());
-
-        return $sku;
-    }
-
-    public function boot()
-    {
-        $this->pushCriteria(app(RequestCriteria::class));
     }
 }

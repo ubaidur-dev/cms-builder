@@ -205,6 +205,23 @@ class CategoryRepositoryEloquent extends BaseRepository implements CategoryRepos
         });
     }
 
+    public function buildCategoryTree($categories, $parentId = null, $level = 0)
+    {
+        $tree = collect();
+
+        foreach ($categories as $category) {
+            if ($category->parent_id == $parentId) {
+                $category->level = $level;
+                $tree->push($category);
+
+                $children = $this->buildCategoryTree($categories, $category->id, $level + 1);
+                $tree = $tree->merge($children);
+            }
+        }
+
+        return $tree;
+    }
+
     /**
      * Boot up the repository, pushing criteria
      */

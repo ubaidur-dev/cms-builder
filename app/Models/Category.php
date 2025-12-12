@@ -60,6 +60,11 @@ class Category extends Model implements HasMedia
             ->useDisk('public');
     }
 
+    public function childrenRecursive()
+    {
+        return $this->children()->with('childrenRecursive')->orderBy('name', 'asc');
+    }
+
     /**
      * Get category image URL.
      */
