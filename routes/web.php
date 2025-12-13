@@ -7,7 +7,9 @@ use App\Http\Controllers\Admin\DataManagementController;
 use App\Http\Controllers\Admin\ListableSectionController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\VariationController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Front\FrontController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -82,6 +84,32 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::post('/bulk-action', [CategoryController::class, 'bulkAction'])->name('bulk.action');
             Route::post('/check-slug', [CategoryController::class, 'checkSlug'])->name('check.slug');
+        });
+
+        Route::prefix('products')->name('products.')->group(function () {
+            Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::get('/create', [ProductController::class, 'create'])->name('create');
+            Route::post('/', [ProductController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [ProductController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [ProductController::class, 'update'])->name('update');
+            Route::delete('/{id}', [ProductController::class, 'destroy'])->name('destroy');
+            Route::post('/bulk-action', [ProductController::class, 'bulkAction'])->name('bulk.action');
+        });
+
+        Route::prefix('variations')->name('variations.')->group(function () {
+            Route::get('/', [VariationController::class, 'index'])->name('index');
+            Route::get('/create', [VariationController::class, 'create'])->name('create');
+            Route::post('/', [VariationController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [VariationController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [VariationController::class, 'update'])->name('update');
+            Route::delete('/{id}', [VariationController::class, 'destroy'])->name('destroy');
+            Route::post('/bulk-action', [VariationController::class, 'bulkAction'])->name('bulk.action');
+
+            Route::post('/variations/get-options', [VariationController::class, 'getOptions'])->name('getOptions');
+
+            Route::post('/{variationId}/options', [VariationController::class, 'storeOption'])->name('options.store');
+            Route::put('/options/{optionId}', [VariationController::class, 'updateOption'])->name('options.update');
+            Route::delete('/options/{optionId}', [VariationController::class, 'destroyOption'])->name('options.destroy');
         });
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');

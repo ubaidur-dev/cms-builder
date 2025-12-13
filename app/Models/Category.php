@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model implements HasMedia
@@ -59,11 +60,21 @@ class Category extends Model implements HasMedia
             ->useDisk('public');
     }
 
+    public function childrenRecursive()
+    {
+        return $this->children()->with('childrenRecursive')->orderBy('name', 'asc');
+    }
+
     /**
      * Get category image URL.
      */
     public function getImageUrlAttribute(): ?string
     {
         return $this->getFirstMediaUrl('categories');
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_categories');
     }
 }
