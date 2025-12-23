@@ -535,12 +535,12 @@ class ExportLogController extends Controller
      */
     public function confirmImport(ImportLog $importLog)
     {
-        if ($importLog->status !== 'PENDING_PREVIEW') {
-            return redirect()->route('admin.export.logs.import.index')->with('error', 'Import process already started or finished.');
-        }
+//        if ($importLog->status !== 'PENDING_PREVIEW') {
+//            return redirect()->route('admin.export.logs.import.index')->with('error', 'Import process already started or finished.');
+//        }
 
-        //$this->importLogsData($importLog);
-        BackupImportProcessJob::dispatch($importLog);
+        $this->importLogsData($importLog);
+//        BackupImportProcessJob::dispatch($importLog);
 
         $importLog->update(['status' => 'QUEUED']);
 
@@ -558,7 +558,15 @@ class ExportLogController extends Controller
         $processedTables = 0;
 
         try {
-            $backupFiles = File::files($tempPath . '/data');
+            $cmsTablesSeq = ExportLog::EXPORT_TABLE_SEQUENCES;
+
+            $allFiles = collect(File::files($tempPath . '/data'))
+                ->keyBy(fn($file) => $file->getFilenameWithoutExtension());
+
+            $backupFiles = collect($cmsTablesSeq)
+                ->map(fn($tableName) => $allFiles->get($tableName))
+                ->filter();
+
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
             foreach ($backupFiles as $backupFile) {

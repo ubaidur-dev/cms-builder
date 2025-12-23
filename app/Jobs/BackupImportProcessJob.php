@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\ExportLog;
 use App\Models\ImportLog;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,7 +41,15 @@ class BackupImportProcessJob implements ShouldQueue
         $processedTables = 0;
 
         try {
-            $backupFiles = File::files($tempPath . '/data');
+            $cmsTablesSeq = ExportLog::EXPORT_TABLE_SEQUENCES;
+
+            $allFiles = collect(File::files($tempPath . '/data'))
+                ->keyBy(fn($file) => $file->getFilenameWithoutExtension());
+
+            $backupFiles = collect($cmsTablesSeq)
+                ->map(fn($tableName) => $allFiles->get($tableName))
+                ->filter();
+
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
             foreach ($backupFiles as $backupFile) {

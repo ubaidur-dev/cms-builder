@@ -12,6 +12,14 @@ class ExportLog extends Model
         'page_section_items' => ['field_data'],
     ];
 
+    const EXPORT_TABLE_SEQUENCES = [
+        'pages',
+        'page_sections',
+        'page_section_fields',
+        'page_section_items',
+        'field_data',
+    ];
+
     const EXPORT_TABLES = [
         'CMS Data (Core Content)' => [
             'pages' => 'Pages',
