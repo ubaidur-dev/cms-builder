@@ -91,7 +91,7 @@
                                 <select name="section_type" id="section_type" class="form-select">
                                     <option value="">-- Select Section Type --</option>
                                     <option value="content" {{ old('section_type') == 'content' ? 'selected' : '' }}>
-                                        Content Section
+
                                     </option>
                                     <option value="form" {{ old('section_type') == 'form' ? 'selected' : '' }}>
                                         Form Section

@@ -18,7 +18,6 @@ class CmsHelper
      */
     public static function getPageData($pageSlug, $sectionSlug = null, $fieldSlug = null): array
     {
-        self::getPageData($pageSlug, null, null, true);
         $query = Page::with([
             'sections',
             'sections.fields',
