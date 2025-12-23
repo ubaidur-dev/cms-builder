@@ -45,7 +45,7 @@
 
                                     <div class="form-check form-switch mt-3">
                                         <input class="form-check-input" name="is_cms" type="checkbox" id="is-cms" checked>
-                                        <label class="form-check-label" for="is-cms">Is this a CMS Page?</label>
+                                        <label class="form-check-label" for="is-cms">Feature Module</label>
                                     </div>
 
                                     <div class="mt-3" id="icon-selection-section" style="display: none;">
@@ -169,6 +169,7 @@
 @endsection
 
 @push('custom-script')
+    <script src="{{asset('admin/assets/js/page-builder.js')}}"></script>
 <script>
     $(document).ready(function () {
 

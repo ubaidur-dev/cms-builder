@@ -18,12 +18,19 @@ class CmsHelper
      */
     public static function getPageData($pageSlug, $sectionSlug = null, $fieldSlug = null): array
     {
+        self::getPageData($pageSlug, null, null, true);
         $query = Page::with([
             'sections',
             'sections.fields',
             'sections.fields.fieldData',
             'sections.items.fieldData.field'
-        ])->where('slug', $pageSlug);
+        ]);
+
+        if (is_array($pageSlug)) {
+            $query = $query->whereIn('slug', $pageSlug);
+        } else {
+            $query = $query->where('slug', $pageSlug);
+        }
 
         $query = $query->with(['sections' => function ($sectionQuery) use ($sectionSlug, $fieldSlug) {
 
