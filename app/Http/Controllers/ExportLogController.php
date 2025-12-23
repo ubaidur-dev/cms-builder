@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Jobs\BackupImportProcessJob;
 use App\Models\ExportLog;
 use App\Models\ImportLog;
+use App\Models\PageSection;
+use App\Models\PageSectionItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -88,12 +90,14 @@ class ExportLogController extends Controller
         $requiredDependencies = $this->getRequiredDependencies();
         $finalTableList = $selectedTables;
 
-        foreach ($selectedTables as $table) {
+        /*foreach ($selectedTables as $table) {
             if (isset($requiredDependencies[$table])) {
                 $finalTableList = array_merge($finalTableList, $requiredDependencies[$table]);
             }
         }
-        $finalTableList = array_unique($finalTableList);
+        $finalTableList = array_unique($finalTableList);*/
+//        dump($selectedTables);
+//        dd($finalTableList);
 
         // --- Data Export Setup (Temporary folder) ---
         $tempDirName = 'export_temp_' . time();
@@ -119,24 +123,82 @@ class ExportLogController extends Controller
         try {
             // --- Export Table Data ---
             foreach ($finalTableList as $tableName) {
+                // Agar table 'pages' hai, toh hum dependency tree build karenge
+                // Baaki tables ko skip kar sakte hain kyunki wo pages ke andar aa jayengi
+                if ($tableName !== 'pages') {
+                    // Agar aap chahte hain ke dependent tables alag se bhi export hon, toh isse rehne dein
+                    // Warna 'continue;' use karein agar sirf pages.json hi chahiye.
+                }
+
                 $records = [];
-                //dd($tableName);
-                DB::table($tableName)->orderBy('id')->chunk(1000, function ($rows) use (&$records) {
+                DB::table($tableName)->orderBy('id')->chunk(100, function ($rows) use (&$records, $tableName) {
                     foreach ($rows as $row) {
-                        $records[] = $row;
+                        $rowArray = (array)$row;
+
+                        // Check if this table has dependencies defined
+                        if ($tableName === 'pages') {
+                            // Fetch Sections for this Page
+                            $rowArray['page_sections'] = DB::table('page_sections')
+                                ->where('page_id', $row->id)
+                                ->get()
+                                ->map(function ($section) {
+                                    $sectionArray = (array)$section;
+
+                                    // Fetch Fields for this Section
+                                    $sectionArray['page_section_fields'] = DB::table('page_section_fields')
+                                        ->where('page_section_id', $section->id)
+                                        ->get()
+                                        ->map(function ($field) use ($section) {
+                                            $fieldArray = (array)$field;
+
+                                            if (!$section->is_listable) {
+                                                // Fetch Field Data
+                                                $fieldArray['field_data'] = DB::table('field_data')
+                                                    ->where('page_section_field_id', $field->id)
+                                                    ->get()
+                                                    ->toArray();
+                                            }
+
+                                            return $fieldArray;
+
+                                        })->toArray();
+
+                                    // Fetch Items for this Section
+                                    /*$fildDate = PageSection::where('id', $section->id)->first();
+                                    $items = PageSectionItem::with('fieldData')->where('page_section_id', $fildDate->id)->get();
+                                    dd($items);*/
+
+                                    $sectionArray['page_section_items'] = DB::table('page_section_items')
+                                        ->where('page_section_id', $section->id)
+                                        ->get()
+
+                                        ->map(function ($item) {
+                                            $itemArray = (array)$item;
+
+                                            // Fetch Field Data for Items
+                                            $itemArray['field_data'] = DB::table('field_data')
+                                                ->where('item_id', $item->id)
+                                                ->get()
+                                                ->toArray();
+
+                                            return $itemArray;
+                                        })->toArray();
+
+                                    return $sectionArray;
+                                })->toArray();
+                        }
+
+                        $records[] = $rowArray;
                     }
                 });
 
-                $recordCount = count($records);
                 $jsonFormat = [
                     'table_name' => $tableName,
                     'records' => $records,
-                    'records_exported' => $recordCount,
+                    'records_exported' => count($records),
                 ];
 
-                $jsonData = json_encode($jsonFormat, JSON_PRETTY_PRINT);
-
-                file_put_contents("{$dataPath}/{$tableName}.json", $jsonData);
+                file_put_contents("{$dataPath}/{$tableName}.json", json_encode($jsonFormat, JSON_PRETTY_PRINT));
             }
 
             // --- Handle Media ---

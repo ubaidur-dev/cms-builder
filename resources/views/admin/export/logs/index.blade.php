@@ -12,13 +12,13 @@
                 </div>
 
                 <div class="col-auto">
-                    <a href="{{ route('admin.export.logs.selective.create') }}" class="btn btn-primary" role="button">
-                        <i class="fas fa-file-export me-1"></i> Run New Export
+                    <a href="{{ route('admin.export.logs.import.create') }}" class="btn btn-falcon-default" role="button">
+                        <i class="fas fa-file-import me-1"></i> Import Existing Backup
                     </a>
                 </div>
                 <div class="col-auto">
-                    <a href="{{ route('admin.export.logs.import.create') }}" class="btn btn-primary" role="button">
-                        <i class="fas fa-file-import me-1"></i> Import Existing Backup
+                    <a href="{{ route('admin.export.logs.selective.create') }}" class="btn btn-success" role="button">
+                        <i class="fas fa-file-export me-1"></i> Run New Export
                     </a>
                 </div>
             </div>
