@@ -77,6 +77,7 @@
 @endsection
 
 @push('custom-script')
+    <script src="{{asset('admin/assets/js/page-builder.js')}}"></script>
     <script>
         $(document).ready(function() {
             const example1 = document.getElementById('accordionExample');
