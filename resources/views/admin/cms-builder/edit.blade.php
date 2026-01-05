@@ -1,5 +1,25 @@
 @extends('admin.layouts.app')
 @section('content')
+    <style>
+        html,
+        body {
+            height: 100%;
+        }
+
+        .module-scroll-card {
+            height: calc(100vh - 220px);
+            overflow-y: auto;
+        }
+
+        .field-palette-item {
+            cursor: grab;
+            background: #f8f9fa;
+        }
+
+        .fields-drop-zone.border-primary {
+            background: rgba(13, 110, 253, .05);
+        }
+    </style>
 
     @include('admin.layouts.partials.topbar')
     <div class="card mb-3">
@@ -22,46 +42,42 @@
         @method('PUT')
         <div class="row g-0">
             <div class="col-lg-8 pe-lg-2">
-                <div class="card mb-3 mb-lg-0">
+                <div class="card mb-3 mb-lg-0 module-scroll-card">
                     <div class="card-header">
                         <h5 class="mb-0">Module Sections</h5>
                     </div>
                     <div class="card-body bg-body-tertiary">
                         <div class="accordion" id="accordionExample">
-                            @foreach($page->sections as $sectionIndex => $section)
+                            @foreach ($page->sections as $sectionIndex => $section)
                                 <div class="accordion-item mb-2" id="section-{{ $section->id }}">
 
                                     <h2 class="accordion-header const-accordion tb-reltv"
                                         id="heading-section-{{ $section->id }}">
 
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                                data-bs-target="#section-{{ $section->id }}-collapse"
-                                                aria-expanded="true"
-                                                aria-controls="section-{{ $section->id }}-collapse">
+                                            data-bs-target="#section-{{ $section->id }}-collapse" aria-expanded="true"
+                                            aria-controls="section-{{ $section->id }}-collapse">
                                             Order: {{ $section->order }}
                                         </button>
                                         <div class="d-flex justify-content-between m-2">
                                             <input type="text" name="section[section-{{ $section->id }}][data][name]"
-                                                   class="form-control form-control-sm editable-field w-50 const-section-name font-13"
-                                                   value="{{ $section->section_name }}">
+                                                class="form-control form-control-sm editable-field w-50 const-section-name font-13"
+                                                value="{{ $section->section_name }}">
                                             <div class="btn-group ms-2">
                                                 <button class="btn btn-secondary btn-sm" type="button"
-                                                        title="Edit this section"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-placement="top"
-                                                        onclick="editSection('section-{{ $section->id }}')"><i
+                                                    title="Edit this section" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    onclick="editSection('section-{{ $section->id }}')"><i
                                                         class="far fa-edit"></i></button>
                                                 <button class="btn btn-success btn-sm" type="button"
-                                                        onclick="duplicateSection('section-{{ $section->id }}')"
-                                                        title="Duplicate Section"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-placement="top">
+                                                    onclick="duplicateSection('section-{{ $section->id }}')"
+                                                    title="Duplicate Section" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top">
                                                     <i class="far fa-copy"></i></button>
                                                 <button class="btn btn-danger btn-sm" type="button"
-                                                        title="Remove this section"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-placement="top"
-                                                        onclick="removeSection('section-{{ $section->id }}')"><i
+                                                    title="Remove this section" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    onclick="removeSection('section-{{ $section->id }}')"><i
                                                         class="fas fa-trash-alt"></i></button>
                                             </div>
                                         </div>
@@ -69,30 +85,30 @@
                                     </h2>
 
                                     <div class="accordion-collapse collapse " id="section-{{ $section->id }}-collapse"
-                                         aria-labelledby="heading-section-{{ $section->id }}"
-                                         data-bs-parent="#accordionExample">
+                                        aria-labelledby="heading-section-{{ $section->id }}"
+                                        data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][id]"
-                                                   class="const-section-id" value="section-{{ $section->id }}">
+                                                class="const-section-id" value="section-{{ $section->id }}">
 
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][order]"
-                                                   class="const-section-order" value="{{ $section->order }}">
+                                                class="const-section-order" value="{{ $section->order }}">
                                             <input type="hidden"
-                                                   name="section[section-{{ $section->id }}][data][section_type]"
-                                                   class="const-section-type" value="{{ $section->section_type }}">
+                                                name="section[section-{{ $section->id }}][data][section_type]"
+                                                class="const-section-type" value="{{ $section->section_type }}">
                                             <input type="hidden"
-                                                   name="section[section-{{ $section->id }}][data][is_listable]"
-                                                   class="const-section-listable" value="{{ $section->is_listable }}">
+                                                name="section[section-{{ $section->id }}][data][is_listable]"
+                                                class="const-section-listable" value="{{ $section->is_listable }}">
                                             <input type="hidden"
-                                                   name="section[section-{{ $section->id }}][data][related_section_id]"
-                                                   class="const-section-related_section_id"
-                                                   value="{{ $section->related_section_id }}">
+                                                name="section[section-{{ $section->id }}][data][related_section_id]"
+                                                class="const-section-related_section_id"
+                                                value="{{ $section->related_section_id }}">
                                             <input type="hidden"
-                                                   name="section[section-{{ $section->id }}][data][relation]"
-                                                   class="const-section-relation" value="{{ $section->relation }}">
+                                                name="section[section-{{ $section->id }}][data][relation]"
+                                                class="const-section-relation" value="{{ $section->relation }}">
                                             <p>
                                                 <strong>Selected Type:</strong>&nbsp;
-                                                {{$section->section_type === 'form' ? 'Form Section' : 'Content Section'}}
+                                                {{ $section->section_type === 'form' ? 'Form Section' : 'Content Section' }}
                                             </p>
 
                                             <p>
@@ -101,71 +117,73 @@
 
                                             <hr class="text-200">
 
-                                            <div class="row gx-2" id="fields-container-section-{{ $section->id }}">
-                                                @foreach($section->fields as $fieldIndex => $field)
-                                                    @php
-                                                        $fieldData = $field->fieldData;
-                                                    @endphp
-                                                    <input type="hidden"
-                                                           name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][id]"
-                                                           value="{{ $field->id ?? '' }}">
-                                                    <div class="col-12 mb-3 field-item"
-                                                         data-field-index="{{ $fieldIndex }}">
-                                                        {{-- <label class="form-label">{{ $field->field_name }}</label> --}}
-                                                        <div class="d-flex justify-content-between">
-                                                            <input type="text"
-                                                                   name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]"
-                                                                   class="form-control form-control-sm editable-field w-50 mb-2"
-                                                                   value="{{ $field->field_name }}">
-                                                            <div class="form-check form-switch mb-0 lh-1">
-                                                                <input class="form-check-input" type="checkbox"
-                                                                       id="field-multiple-{{ $fieldIndex }}-{{ $section->id }}"
-                                                                       name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]"
-                                                                       value="1"
-                                                                    {{ $field->is_multiple ? 'checked' : '' }}>
-                                                                <label class="form-check-label mb-0"
-                                                                       for="field-multiple-{{ $fieldIndex }}-{{ $section->id }}">
-                                                                    Multiple values
-                                                                </label>
+                                            <div class="fields-drop-zone" data-section-id="section-{{ $section->id }}">
 
-                                                                <button type="button"
+                                                <div class="row gx-2" id="fields-container-section-{{ $section->id }}">
+                                                    @foreach ($section->fields as $fieldIndex => $field)
+                                                        @php
+                                                            $fieldData = $field->fieldData;
+                                                        @endphp
+                                                        <input type="hidden"
+                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][id]"
+                                                            value="{{ $field->id ?? '' }}">
+                                                        <div class="col-12 mb-3 field-item"
+                                                            data-field-index="{{ $fieldIndex }}">
+                                                            {{-- <label class="form-label">{{ $field->field_name }}</label> --}}
+                                                            <div class="d-flex justify-content-between">
+                                                                <input type="text"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]"
+                                                                    class="form-control form-control-sm editable-field w-50 mb-2"
+                                                                    value="{{ $field->field_name }}">
+                                                                <div class="form-check form-switch mb-0 lh-1">
+                                                                    <input class="form-check-input" type="checkbox"
+                                                                        id="field-multiple-{{ $fieldIndex }}-{{ $section->id }}"
+                                                                        name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]"
+                                                                        value="1"
+                                                                        {{ $field->is_multiple ? 'checked' : '' }}>
+                                                                    <label class="form-check-label mb-0"
+                                                                        for="field-multiple-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                        Multiple values
+                                                                    </label>
+
+                                                                    <button type="button"
                                                                         class="btn btn-link text-danger btn-sm"
                                                                         onclick="removeField(this)" title="Remove Field"
-                                                                        data-bs-toggle="tooltip"
-                                                                        data-bs-placement="top">
-                                                                    <i class="fas fa-trash-alt"></i>
-                                                                </button>
+                                                                        data-bs-toggle="tooltip" data-bs-placement="top">
+                                                                        <i class="fas fa-trash-alt"></i>
+                                                                    </button>
+                                                                </div>
+
                                                             </div>
+                                                            {{-- <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}"> --}}
+                                                            <input type="hidden"
+                                                                name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]"
+                                                                value="{{ $field->field_type }}">
 
-                                                        </div>
-                                                        {{-- <input type="hidden" name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_name]" value="{{ $field->field_name }}"> --}}
-                                                        <input type="hidden"
-                                                               name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]"
-                                                               value="{{ $field->field_type }}">
-
-                                                        @if($field->field_type === 'input')
-                                                            <input class="form-control form-control-sm" type="text"
-                                                                   value="{{ $fieldData->value ?? '' }}"
-                                                                   name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
-                                                        @elseif($field->field_type === 'image')
-                                                            <input class="form-control form-control-sm" type="file"
-                                                                   name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
-                                                            @if($fieldData && $fieldData->value)
-                                                                <small
-                                                                    class="text-muted">Current: {{ $fieldData->value }}</small>
-                                                                <input type="hidden"
-                                                                       name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][current_value]"
-                                                                       value="{{ $fieldData->value }}">
+                                                            @if ($field->field_type === 'input')
+                                                                <input class="form-control form-control-sm" type="text"
+                                                                    value="{{ $fieldData->value ?? '' }}"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                            @elseif($field->field_type === 'image')
+                                                                <input class="form-control form-control-sm" type="file"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                                @if ($fieldData && $fieldData->value)
+                                                                    <small class="text-muted">Current:
+                                                                        {{ $fieldData->value }}</small>
+                                                                    <input type="hidden"
+                                                                        name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][current_value]"
+                                                                        value="{{ $fieldData->value }}">
+                                                                @endif
+                                                            @elseif($field->field_type === 'textarea')
+                                                                <textarea class="form-control form-control-sm" rows="3"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">{{ $fieldData->value ?? '' }}</textarea>
                                                             @endif
-                                                        @elseif($field->field_type === 'textarea')
-                                                            <textarea class="form-control form-control-sm" rows="3"
-                                                                      name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">{{ $fieldData->value ?? '' }}</textarea>
-                                                        @endif
-                                                    </div>
-                                                @endforeach
+                                                        </div>
+                                                    @endforeach
+                                                </div>
                                             </div>
                                             <button class="btn btn-secondary btn-sm mt-2" type="button"
-                                                    onclick="addFieldToSection('section-{{ $section->id }}')">
+                                                onclick="addFieldToSection('section-{{ $section->id }}')">
                                                 Add Field to Section
                                             </button>
                                         </div>
@@ -177,7 +195,7 @@
                 </div>
             </div>
             <div class="col-lg-4 ps-lg-2">
-                <div class="sticky-sidebar">
+                <div class="sticky-sidebar module-scroll-card">
                     <div class="card mb-3">
                         <div class="card-header bg-body-tertiary">
                             <h6 class="mb-0">Module Settings</h6>
@@ -186,25 +204,18 @@
                             <div class="row gx-2">
                                 <div class="col-12 mb-3">
                                     <label for="page-name" class="form-label">Module Name</label>
-                                    <input type="text"
-                                           class="form-control form-control-sm"
-                                           id="page-name"
-                                           name="page[name]"
-                                           value="{{ old('page.name', $page->name) }}"
-                                           placeholder="Enter Page Name">
+                                    <input type="text" class="form-control form-control-sm" id="page-name"
+                                        name="page[name]" value="{{ old('page.name', $page->name) }}"
+                                        placeholder="Enter Page Name">
 
                                     <div class="form-check form-switch mt-3">
-                                        <input class="form-check-input"
-                                               name="is_cms"
-                                               type="checkbox"
-                                               id="is-cms"
+                                        <input class="form-check-input" name="is_cms" type="checkbox" id="is-cms"
                                             {{ old('is_cms', $page->is_cms) ? 'checked' : '' }}>
                                         <label class="form-check-label" for="is-cms">Feature Module</label>
                                     </div>
 
-                                    <div class="mt-3"
-                                         id="icon-selection-section"
-                                         style="{{ $page->is_cms ? 'display:block;' : 'display:none;' }}">
+                                    <div class="mt-3" id="icon-selection-section"
+                                        style="{{ $page->is_cms ? 'display:block;' : 'display:none;' }}">
 
                                         <label class="form-label d-flex justify-content-between align-items-center">
                                             <span>Select Icon</span>
@@ -223,10 +234,8 @@
                                             </div>
                                         </div>
 
-                                        <input type="hidden"
-                                               name="icon"
-                                               id="selected-icon"
-                                               value="{{ old('icon', $page->icon) }}">
+                                        <input type="hidden" name="icon" id="selected-icon"
+                                            value="{{ old('icon', $page->icon) }}">
                                     </div>
 
                                 </div>
@@ -243,7 +252,7 @@
                                 <div class="col-12 mb-3">
                                     <label for="section-name" class="form-label">Section Name</label>
                                     <input type="text" class="form-control form-control-sm" id="section-name"
-                                           placeholder="Enter Section Name">
+                                        placeholder="Enter Section Name">
                                 </div>
                             </div>
                             <div class="mb-3">
@@ -261,13 +270,13 @@
                             <div class="col-12 mb-3">
                                 <label for="section-order" class="form-label">Section Order</label>
                                 <input type="number" class="form-control form-control-sm" id="section-order"
-                                       placeholder="Enter Section Order">
+                                    placeholder="Enter Section Order">
                             </div>
                             <div class="col-12 mb-3">
                                 {{-- <label class="form-label d-block">Is Listable</label> --}}
                                 <div class="form-check form-switch">
                                     <input class="form-check-input const-control-d-toggle" type="checkbox"
-                                           id="is-listable">
+                                        id="is-listable">
                                     <label class="form-check-label" for="is-listable">List view section</label>
                                 </div>
                             </div>
@@ -278,16 +287,15 @@
                                         <label for="related_page_id" class="form-label">Related Module Section</label>
                                         <select name="related_page_id" id="related_page_id" class="form-select">
                                             <option value="">-- Select Related Section --</option>
-                                            @foreach($relatedPages as $relatedPage)
-                                                <optgroup label="{{$relatedPage->name}}">
-                                                    @foreach($relatedPage->sectionList as $sectionId => $sectionName)
-                                                        <option value="{{$sectionId}}"
+                                            @foreach ($relatedPages as $relatedPage)
+                                                <optgroup label="{{ $relatedPage->name }}">
+                                                    @foreach ($relatedPage->sectionList as $sectionId => $sectionName)
+                                                        <option value="{{ $sectionId }}"
                                                             {{ old('related_section_id') == $sectionId ? 'selected' : '' }}>
-                                                            {{$sectionName}}
+                                                            {{ $sectionName }}
                                                         </option>
                                                     @endforeach
                                                 </optgroup>
-
                                             @endforeach
                                         </select>
                                     </div>
@@ -297,13 +305,13 @@
                                         <label for="relation_type" class="form-label">Relationship</label>
                                         <select name="relation_type" id="relation_type" class="form-select">
                                             <option value="">-- Select Relation Type --</option>
-                                            @foreach($pageRelations as $direction => $relations)
+                                            @foreach ($pageRelations as $direction => $relations)
                                                 <optgroup
                                                     label="{{ ucfirst($direction) }} ({{ $direction == 'child' ? 'Parent' : 'Child' }})">
-                                                    @foreach($relations as $relationKey => $eloquentMethod)
+                                                    @foreach ($relations as $relationKey => $eloquentMethod)
                                                         <option value="{{ $relationKey }}"
-                                                                {{ old('relation', $page->relation ?? '') == $relationKey ? 'selected' : '' }}
-                                                                data-direction="{{ $direction }}">
+                                                            {{ old('relation', $page->relation ?? '') == $relationKey ? 'selected' : '' }}
+                                                            data-direction="{{ $direction }}">
                                                             {{ str_replace('_', ' ', ucwords($relationKey)) }}
                                                         </option>
                                                     @endforeach
@@ -319,10 +327,10 @@
                                 <button class="btn btn-success btn-sm mt-3" id="add-section" type="button">Add Section
                                 </button>
                                 <button class="btn btn-danger btn-sm mt-3" id="cancel" type="button"
-                                        style="display: none">Cancel
+                                    style="display: none">Cancel
                                 </button>
                                 <button class="btn btn-success btn-sm mt-3" id="update-section" style="display: none"
-                                        type="button">Update Section
+                                    type="button">Update Section
                                 </button>
                             </div>
                         </div>
@@ -332,19 +340,32 @@
                             <h6 class="mb-0">Field Settings</h6>
                         </div>
                         <div class="card-body">
+                            <div class="d-flex gap-2">
+                                <div class="field-palette-item border p-2" draggable="true" data-field-type="input">
+                                    <strong>Input</strong>
+                                </div>
+
+                                <div class="field-palette-item border p-2" draggable="true" data-field-type="textarea">
+                                    <strong>Textarea</strong>
+                                </div>
+
+                                <div class="field-palette-item border p-2" draggable="true" data-field-type="image">
+                                    <strong>File</strong>
+                                </div>
+                            </div>
                             <div class="col-12 mb-3">
                                 <label for="field-name" class="form-label">Field Name</label>
                                 <input type="text" class="form-control form-control-sm" id="field-name"
-                                       placeholder="Field Name">
+                                    placeholder="Field Name">
                             </div>
-                            <div class="col-12 mb-3">
+                            {{-- <div class="col-12 mb-3">
                                 <label for="field-type" class="form-label">Select Field Type</label>
                                 <select class="form-select" id="field-type">
                                     <option value="input">Input Text</option>
                                     <option value="image">Image</option>
                                     <option value="textarea">Textarea</option>
                                 </select>
-                            </div>
+                            </div> --}}
                             {{-- <div class="col-12 mb-3">
                                 <div class="form-check form-switch mb-0 lh-1">
                                     <input class="form-check-input" type="checkbox" id="field-multiple">
@@ -366,30 +387,29 @@
                     </div>
                     <div class="col-auto">
                         <a href="{{ route('admin.cms-builder.pages.index') }}"
-                           class="btn btn-link text-secondary p-0 me-3 fw-medium">Discard</a>
+                            class="btn btn-link text-secondary p-0 me-3 fw-medium">Discard</a>
                         <button class="btn btn-primary" type="submit">Update Module</button>
                     </div>
                 </div>
             </div>
         </div>
     </form>
-
 @endsection
 
 @push('custom-script')
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
 
             const example1 = document.getElementById('accordionExample');
 
             let sectionCount = {{ $page->sections->count() }};
             let fieldCounters = {};
 
-            @foreach($page->sections as $section)
+            @foreach ($page->sections as $section)
                 fieldCounters['section-{{ $section->id }}'] = {{ $section->fields->count() }};
             @endforeach
 
-            $('#add-section').on('click', function () {
+            $('#add-section').on('click', function() {
                 const pageName = $('#page-name').val();
                 const sectionName = $('#section-name').val();
                 const sectionOrder = $('#section-order').val();
@@ -397,6 +417,7 @@
                 const relatedPageId = $('#related_page_id').val();
                 const relationType = $('#relation_type').val();
                 const isListable = $('#is-listable').is(':checked') ? 1 : 0;
+
 
                 if (!pageName || !sectionName || !sectionOrder || !sectionType) {
                     alert('Please fill in all section details before adding.');
@@ -450,38 +471,81 @@
                 reorderSectionsByOrder();
             });
 
-            window.addFieldToSection = function (sectionId) {
-                const fieldName = $('#field-name').val().trim();
-                const fieldType = $('#field-type').val();
-                const fieldMultiple = $('#field-multiple').is(':checked') ? 'on' : 'off';
+            // window.addFieldToSection = function(sectionId) {
+            //     const fieldName = $('#field-name').val().trim();
+            //     const fieldType = $('#field-type').val();
+            //     const fieldMultiple = $('#field-multiple').is(':checked') ? 'on' : 'off';
 
-                if (!fieldName || !fieldType) {
-                    alert('Please provide both field name and type.');
-                    return;
+            //     if (!fieldName || !fieldType) {
+            //         alert('Please provide both field name and type.');
+            //         return;
+            //     }
+
+            //     const fieldIndex = fieldCounters[sectionId] || 0;
+            //     fieldCounters[sectionId] = fieldIndex + 1;
+
+            //     const fieldHTML = generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex);
+            //     const fieldsContainer = $(`#fields-container-${sectionId}`);
+
+            //     const fieldItem = `
+        // <div class="d-flex justify-content-between">
+        //     <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
+
+        //         ${fieldHTML}
+        //         <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
+        //     </div>
+        //     </div>`;
+
+            //     fieldsContainer.append(fieldItem);
+
+            //     $('#field-name').val('');
+            //     $('#field-type').val('input');
+            //     $('#field-multiple').prop('checked', false);
+            // };
+
+            function addFieldToSection(sectionId, fieldType) {
+
+                const container = document.querySelector(
+                    '#fields-container-' + sectionId
+                );
+
+                const index = container.children.length;
+
+                let fieldHtml = `
+        <div class="col-12 mb-3 field-item">
+            <input type="text"
+                name="section[${sectionId}][fields][${index}][field_name]"
+                class="form-control form-control-sm mb-2"
+                placeholder="Field Name">
+
+            <input type="hidden"
+                name="section[${sectionId}][fields][${index}][field_type]"
+                value="${fieldType}">
+    `;
+
+                if (fieldType === 'input') {
+                    fieldHtml += `
+            <input class="form-control form-control-sm" type="text">
+        `;
                 }
 
-                const fieldIndex = fieldCounters[sectionId] || 0;
-                fieldCounters[sectionId] = fieldIndex + 1;
+                if (fieldType === 'textarea') {
+                    fieldHtml += `
+            <textarea class="form-control form-control-sm"></textarea>
+        `;
+                }
 
-                const fieldHTML = generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex);
-                const fieldsContainer = $(`#fields-container-${sectionId}`);
+                if (fieldType === 'image') {
+                    fieldHtml += `
+            <input class="form-control form-control-sm" type="file">
+        `;
+                }
 
-                const fieldItem = `
-            <div class="d-flex justify-content-between">
-                <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
+                fieldHtml += `</div>`;
 
-                    ${fieldHTML}
-                    <button type="button" class="btn btn-link text-danger btn-sm" onclick="removeField(this)">Remove Field</button>
-                </div>
-                </div>`
-                ;
+                container.insertAdjacentHTML('beforeend', fieldHtml);
+            }
 
-                fieldsContainer.append(fieldItem);
-
-                $('#field-name').val('');
-                $('#field-type').val('input');
-                $('#field-multiple').prop('checked', false);
-            };
 
             function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex) {
                 const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';
@@ -522,11 +586,11 @@
                 }
             }
 
-            window.removeField = function (button) {
+            window.removeField = function(button) {
                 $(button).closest('.col-12').remove();
             };
 
-            window.duplicateSection = function (sectionId) {
+            window.duplicateSection = function(sectionId) {
                 const originalSection = $(`#${sectionId}`);
 
                 const sectionName = originalSection.find('.const-section-name').val();
@@ -542,7 +606,7 @@
 
                 const sections = $('#accordionExample .accordion-item');
                 let maxOrder = 0;
-                sections.each(function () {
+                sections.each(function() {
                     const order = parseInt($(this).find('.const-section-order').val(), 10);
                     if (order > maxOrder) maxOrder = order;
                 });
@@ -553,19 +617,22 @@
                 let fieldsHTML = '';
                 const fieldItems = fieldsContainer.find('.field-item');
                 if (fieldItems.length > 0) {
-                    fieldItems.each(function () {
+                    fieldItems.each(function() {
                         const fieldIndex = fieldCounters[newSectionId];
                         fieldCounters[newSectionId]++;
 
                         const fieldNameInput = $(this).find('input[name*="[field_name]"]');
-                        const fieldName = fieldNameInput.val() || fieldNameInput.attr('placeholder') || 'Field';
+                        const fieldName = fieldNameInput.val() || fieldNameInput.attr('placeholder') ||
+                            'Field';
                         const fieldType = $(this).find('input[name*="[field_type]"]').val() || 'input';
-                        const fieldMultiple = $(this).find('input[name*="[is_multiple]"]').is(':checked') ? 'on' : 'off';
+                        const fieldMultiple = $(this).find('input[name*="[is_multiple]"]').is(
+                            ':checked') ? 'on' : 'off';
                         const fieldValue = $(this).find('input[type="text"], textarea').val() || '';
 
                         const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';
 
-                        fieldsHTML += `
+                        fieldsHTML +=
+                            `
                     <div class="col-12 mb-3 field-item" data-field-index="${fieldIndex}">
                         <div class="d-flex justify-content-between">
                             <input type="text" name="section[${newSectionId}][fields][${fieldIndex}][field_name]" class='form-control-sm no-border' value="${fieldName}">
@@ -578,11 +645,14 @@
                         <input type="hidden" name="section[${newSectionId}][fields][${fieldIndex}][field_type]" value="${fieldType}">`;
 
                         if (fieldType === 'input') {
-                            fieldsHTML += `<input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]" value="${fieldValue}">`;
+                            fieldsHTML +=
+                                `<input class="form-control form-control-sm" type="text" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]" value="${fieldValue}">`;
                         } else if (fieldType === 'textarea') {
-                            fieldsHTML += `<textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]">${fieldValue}</textarea>`;
+                            fieldsHTML +=
+                                `<textarea class="form-control form-control-sm" rows="3" placeholder="${fieldName}" name="section[${newSectionId}][fields][${fieldIndex}][value]">${fieldValue}</textarea>`;
                         } else if (fieldType === 'image') {
-                            fieldsHTML += `<input class="form-control form-control-sm" type="file" name="section[${newSectionId}][fields][${fieldIndex}][value]">`;
+                            fieldsHTML +=
+                                `<input class="form-control form-control-sm" type="file" name="section[${newSectionId}][fields][${fieldIndex}][value]">`;
                         }
 
                         fieldsHTML += `
@@ -628,7 +698,7 @@
                 reorderSectionsByOrder();
             };
 
-            $(document).on('click', '#cancel', function () {
+            $(document).on('click', '#cancel', function() {
                 $('#section-name').val('');
                 $('#section-order').val('');
                 $('#section_type').val('');
@@ -642,7 +712,7 @@
                 $('.const-section-relation-group').toggleClass('d-none')
             });
 
-            window.editSection = function (sectionId) {
+            window.editSection = function(sectionId) {
                 const sectionElement = $(`#${sectionId}`);
                 const sectionName = sectionElement.find('.const-section-name').val();
                 const sectionOrder = sectionElement.find('.const-section-order').val();
@@ -671,13 +741,13 @@
                 }
             };
 
-            window.removeSection = function (sectionId) {
+            window.removeSection = function(sectionId) {
                 $(`#${sectionId}`).remove();
                 delete fieldCounters[sectionId];
                 reorderSectionsByOrder();
             };
 
-            $(document).on('click', '#update-section', function () {
+            $(document).on('click', '#update-section', function() {
                 const sectionNameUpdated = $('#section-name').val();
                 const sectionTypeUpdated = $('#section_type').val();
                 const sectionOrderUpdated = $('#section-order').val();
@@ -696,12 +766,15 @@
 
                 console.log(relatedPageId, relationType)
 
-                sectionElement.find('.accordion-button').text(`${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
+                sectionElement.find('.accordion-button').text(
+                    `${sectionNameUpdated} - Order: ${sectionOrderUpdated}`);
 
                 const sectionTypeText = sectionTypeUpdated === 'form' ? 'Form Section' : 'Content Section';
                 const listableText = sectionIsListableUpdated ? 'Yes' : 'No';
-                sectionElement.find('p strong').parent().html(`<strong>Selected Type:</strong> ${sectionTypeText}`);
-                sectionElement.find('.accordion-body').find('p').eq(1).html(`<strong>Listable:</strong> ${listableText}`);
+                sectionElement.find('p strong').parent().html(
+                    `<strong>Selected Type:</strong> ${sectionTypeText}`);
+                sectionElement.find('.accordion-body').find('p').eq(1).html(
+                    `<strong>Listable:</strong> ${listableText}`);
 
                 $('#update-section-id').val('');
                 $('#update-section-name').text('');
@@ -723,7 +796,7 @@
             function reorderSectionsByOrder() {
                 const sections = $('#accordionExample .accordion-item');
 
-                sections.sort(function (a, b) {
+                sections.sort(function(a, b) {
                     const orderA = parseInt($(a).find('.const-section-order').val(), 10);
                     const orderB = parseInt($(b).find('.const-section-order').val(), 10);
                     return orderA - orderB;
@@ -731,7 +804,7 @@
 
                 $('#accordionExample').html(sections);
 
-                $('#accordionExample .accordion-item').each(function (index) {
+                $('#accordionExample .accordion-item').each(function(index) {
                     const btn = $(this).find('.accordion-button');
                     const name = $(this).find('.const-section-name').val();
                     const orderInput = $(this).find('.const-section-order');
@@ -745,7 +818,7 @@
                 handle: '.accordion-header',
                 ghostClass: 'blue-background-class',
 
-                onEnd: function (evt) {
+                onEnd: function(evt) {
                     const sections = document.querySelectorAll('#accordionExample .accordion-item');
 
                     sections.forEach((section, index) => {
@@ -757,6 +830,41 @@
                     });
                 }
             });
+
+            document.querySelectorAll('.field-palette-item').forEach(item => {
+                item.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData(
+                        'fieldType',
+                        this.dataset.fieldType
+                    );
+                });
+            });
+
+            document.querySelectorAll('.fields-drop-zone').forEach(zone => {
+
+                zone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('drag-active');
+                });
+
+                zone.addEventListener('dragleave', function() {
+                    this.classList.remove('drag-active');
+                });
+
+                zone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-active');
+
+                    const fieldType = e.dataTransfer.getData('fieldType');
+                    const sectionId = this.dataset.sectionId;
+
+                    addFieldToSection(sectionId, fieldType);
+                });
+
+            });
+
+
+
         });
     </script>
 @endpush
