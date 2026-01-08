@@ -201,6 +201,7 @@ class PageController extends Controller
                             'field_name' => $fieldData['field_name'],
                             'field_type' => $fieldData['field_type'],
                             'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
                         ]);
 
                         $submittedFieldIds[] = $fieldId;
@@ -212,6 +213,7 @@ class PageController extends Controller
                             'field_name' => $fieldData['field_name'],
                             'field_type' => $fieldData['field_type'],
                             'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
                         ]);
 
                         $submittedFieldIds[] = $newField->id;
@@ -239,6 +241,8 @@ class PageController extends Controller
                         'field_name' => $fieldData['field_name'],
                         'field_type' => $fieldData['field_type'],
                         'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
+
                     ]);
 
                     $existingField->fieldData->update([
@@ -254,6 +258,7 @@ class PageController extends Controller
                         'field_name' => $fieldData['field_name'],
                         'field_type' => $fieldData['field_type'],
                         'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
                     ]);
 
                     FieldData::create([

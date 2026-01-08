@@ -19,6 +19,30 @@
         .fields-drop-zone.border-primary {
             background: rgba(13, 110, 253, .05);
         }
+
+        .drag-fields-zone {
+            border: 2px dashed #ced4da;
+            color: #6c757d;
+            padding: 30px;
+            text-align: center;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .drag-fields-zone:hover {
+            background-color: #f1f3f5;
+            border-color: #adb5bd;
+            color: #495057;
+        }
+
+        .drag-fields-zone.drag-over {
+            background-color: #e9ecef;
+            border-color: #0d6efd;
+            color: #0d6efd;
+        }
     </style>
 
     @include('admin.layouts.partials.topbar')
@@ -115,9 +139,9 @@
                                                 <strong>Listable:</strong> {{ $section->is_listable ? 'Yes' : 'No' }}
                                             </p>
 
-                                            <hr class="text-200">
-
                                             <div class="fields-drop-zone" data-section-id="section-{{ $section->id }}">
+
+                                                <hr class="text-200">
 
                                                 <div class="row gx-2" id="fields-container-section-{{ $section->id }}">
                                                     @foreach ($section->fields as $fieldIndex => $field)
@@ -181,11 +205,16 @@
                                                         </div>
                                                     @endforeach
                                                 </div>
+                                                <div class="drag-fields-zone mt-3"
+                                                    data-section-id="section-{{ $section->id }}">
+                                                    <i class="fas fa-plus-circle me-1"></i>
+                                                    Drag & Drop fields here
+                                                </div>
                                             </div>
-                                            <button class="btn btn-secondary btn-sm mt-2" type="button"
+                                            {{-- <button class="btn btn-secondary btn-sm mt-2" type="button"
                                                 onclick="addFieldToSection('section-{{ $section->id }}')">
                                                 Add Field to Section
-                                            </button>
+                                            </button> --}}
                                         </div>
                                     </div>
                                 </div>
@@ -340,39 +369,28 @@
                             <h6 class="mb-0">Field Settings</h6>
                         </div>
                         <div class="card-body">
-                            <div class="d-flex gap-2">
-                                <div class="field-palette-item border p-2" draggable="true" data-field-type="input">
-                                    <strong>Input</strong>
+                            <div class="d-flex justify-content-around gap-3">
+                                <div class="field-palette-item border border-2 rounded
+                                    px-3 py-2 text-center fw-semibold text-secondary
+                                    bg-light cursor-pointer"
+                                    draggable="true" data-field-type="input">
+                                    Input
                                 </div>
 
-                                <div class="field-palette-item border p-2" draggable="true" data-field-type="textarea">
-                                    <strong>Textarea</strong>
+                                <div class="field-palette-item border border-2 rounded
+                                    px-3 py-2 text-center fw-semibold text-secondary
+                                    bg-light cursor-pointer"
+                                    draggable="true" data-field-type="textarea">
+                                    Textarea
                                 </div>
 
-                                <div class="field-palette-item border p-2" draggable="true" data-field-type="image">
-                                    <strong>File</strong>
+                                <div class="field-palette-item border border-2 rounded
+                                    px-3 py-2 text-center fw-semibold text-secondary
+                                    bg-light cursor-pointer"
+                                    draggable="true" data-field-type="image">
+                                    File
                                 </div>
                             </div>
-                            <div class="col-12 mb-3">
-                                <label for="field-name" class="form-label">Field Name</label>
-                                <input type="text" class="form-control form-control-sm" id="field-name"
-                                    placeholder="Field Name">
-                            </div>
-                            {{-- <div class="col-12 mb-3">
-                                <label for="field-type" class="form-label">Select Field Type</label>
-                                <select class="form-select" id="field-type">
-                                    <option value="input">Input Text</option>
-                                    <option value="image">Image</option>
-                                    <option value="textarea">Textarea</option>
-                                </select>
-                            </div> --}}
-                            {{-- <div class="col-12 mb-3">
-                                <div class="form-check form-switch mb-0 lh-1">
-                                    <input class="form-check-input" type="checkbox" id="field-multiple">
-                                    <label class="form-check-label mb-0" for="field-multiple">Multiple values
-                                    </label>
-                                </div>
-                            </div> --}}
                         </div>
                     </div>
                 </div>
@@ -505,46 +523,78 @@
 
             function addFieldToSection(sectionId, fieldType) {
 
-                const container = document.querySelector(
-                    '#fields-container-' + sectionId
-                );
+                const container = document.querySelector('#fields-container-' + sectionId);
+                const index = container.querySelectorAll('.field-item').length;
 
-                const index = container.children.length;
+                const requiredId = `field-required-${sectionId}-${index}`;
+                const multipleId = `field-multiple-${sectionId}-${index}`;
 
                 let fieldHtml = `
-        <div class="col-12 mb-3 field-item">
-            <input type="text"
-                name="section[${sectionId}][fields][${index}][field_name]"
-                class="form-control form-control-sm mb-2"
-                placeholder="Field Name">
+                    <div class="col-12 mb-3 field-item" data-field-index="${index}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <input type="text"
+                                name="section[${sectionId}][fields][${index}][field_name]"
+                                class="form-control form-control-sm editable-field w-50 mb-2"
+                                placeholder="Add Field Name">
 
-            <input type="hidden"
-                name="section[${sectionId}][fields][${index}][field_type]"
-                value="${fieldType}">
-    `;
+                            <div class="d-flex align-items-center gap-3">
+
+                                <!-- Required -->
+                                <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        id="${requiredId}"
+                                        name="section[${sectionId}][fields][${index}][is_required]"
+                                        value="1">
+                                    <label class="form-check-label mb-0" for="${requiredId}">
+                                        Required
+                                    </label>
+                                </div>
+
+                                <!-- Multiple -->
+                                <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        id="${multipleId}"
+                                        name="section[${sectionId}][fields][${index}][is_multiple]"
+                                        value="1">
+                                    <label class="form-check-label mb-0" for="${multipleId}">
+                                        Multiple values
+                                    </label>
+                                </div>
+
+                                <!-- Delete -->
+                                <button type="button"
+                                    class="btn btn-link text-danger btn-sm p-0"
+                                    onclick="removeField(this)">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <input type="hidden"
+                            name="section[${sectionId}][fields][${index}][field_type]"
+                            value="${fieldType}">
+                `;
 
                 if (fieldType === 'input') {
-                    fieldHtml += `
-            <input class="form-control form-control-sm" type="text">
-        `;
+                    fieldHtml += `<input class="form-control form-control-sm mt-2" placeholder="Text" type="text">`;
                 }
 
                 if (fieldType === 'textarea') {
-                    fieldHtml += `
-            <textarea class="form-control form-control-sm"></textarea>
-        `;
+                    fieldHtml += `<textarea class="form-control form-control-sm mt-2" placeholder="Textarea" rows="3"></textarea>`;
                 }
 
                 if (fieldType === 'image') {
-                    fieldHtml += `
-            <input class="form-control form-control-sm" type="file">
-        `;
+                    fieldHtml += `<input class="form-control form-control-sm mt-2" type="file">`;
                 }
 
                 fieldHtml += `</div>`;
 
                 container.insertAdjacentHTML('beforeend', fieldHtml);
             }
+
 
 
             function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex) {
