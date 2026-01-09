@@ -13,7 +13,7 @@
 @stack('custom-modals')
 
 @if (session()->has('success'))
-    <div style="position: fixed; top: 1rem;right: 1rem; z-index: 9999999 !important;">
+    <div style="position: fixed;top: 1rem;right: 1rem;z-index: 9999999 !important;">
         <div class="toast fade" id="liveToast" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="toast-header bg-success text-white">
                 <strong class="me-auto">Success</strong>
@@ -56,6 +56,7 @@
 <script src="{{asset('admin/vendors/fullcalendar/index.global.min.js')}}"></script>
 <script src="{{asset('admin/vendors/flatpickr/flatpickr.min.js')}}"></script>
 <script src="{{asset('admin/vendors/dayjs/dayjs.min.js')}}"></script>
+<script src="{{asset('admin/assets/js/page-builder.js')}}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="{{asset('admin/vendors/fontawesome/all.min.js')}}"></script>
 <script src="{{asset('admin/vendors/lodash/lodash.min.js')}}"></script>
@@ -67,10 +68,8 @@
 <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
-<script type="text/javascript" charset="utf8"
-        src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" charset="utf8"
-        src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
 <script src="{{asset('admin/assets/js/common.js')}}"></script>
 
@@ -78,24 +77,24 @@
 
 @if (session()->has('success'))
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             var toastEl = document.getElementById('liveToast');
             var toast = new bootstrap.Toast(toastEl);
-            toast.show();
+            toast.show(); // ✅ automatically show toast
         });
     </script>
 @endif
 
 @if (session()->has('error'))
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             var toastEl = document.getElementById('liveToast');
             var toast = new bootstrap.Toast(toastEl);
-            toast.show();
+            toast.show(); // ✅ automatically show toast
         });
     </script>
-    @endif
+@endif
 
-    </body>
+</body>
 
-    </html>
+</html>

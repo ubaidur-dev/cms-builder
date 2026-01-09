@@ -375,41 +375,12 @@
                                 </div>
                             </a>
                         </li>
-                    </ul>
-                </li>
 
-                <li class="nav-item">
-                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
-                        <div class="col-auto navbar-vertical-label">Settings</div>
-                        <div class="col ps-0">
-                            <hr class="mb-0 navbar-vertical-divider">
-                        </div>
-                    </div>
-
-                    <a class="nav-link dropdown-indicator" href="#export-menu" role="button" data-bs-toggle="collapse"
-                       aria-expanded="{{ request()->is('admin/export/logs*') || request()->is('admin/export/logs*') ? 'true' : 'false' }}"
-                       aria-controls="export-menu">
-                        <div class="d-flex align-items-center">
-                            <span class="nav-link-icon"><span class="fas fa-file-export"></span></span>
-                            <span class="nav-link-text ps-1">Export</span>
-                        </div>
-                    </a>
-
-                    <ul class="nav collapse {{ request()->is('admin/export/logs*') || request()->is('admin/export/logs*') ? 'show' : '' }}"
-                        id="export-menu">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/export/logs*') ? 'active' : '' }}"
-                               href="{{ route('admin.export.logs.index') }}">
+                            <a class="nav-link {{ request()->is('admin/data-management*') ? 'active' : '' }}"
+                            href="{{ route('admin.data-management.index') }}">
                                 <div class="d-flex align-items-center">
-                                    <span class="nav-link-text ps-1">Export Logs</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/export/logs/import-logs') ? 'active' : '' }}"
-                               href="{{ route('admin.export.logs.import.index') }}">
-                                <div class="d-flex align-items-center">
-                                    <span class="nav-link-text ps-1">Import Logs</span>
+                                    <span class="nav-link-text ps-1">Data Management</span>
                                 </div>
                             </a>
                         </li>

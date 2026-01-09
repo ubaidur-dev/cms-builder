@@ -45,7 +45,7 @@
 
                                     <div class="form-check form-switch mt-3">
                                         <input class="form-check-input" name="is_cms" type="checkbox" id="is-cms" checked>
-                                        <label class="form-check-label" for="is-cms">Feature Module</label>
+                                        <label class="form-check-label" for="is-cms">Is this a CMS Page?</label>
                                     </div>
 
                                     <div class="mt-3" id="icon-selection-section" style="display: none;">
@@ -91,7 +91,7 @@
                                 <select name="section_type" id="section_type" class="form-select">
                                     <option value="">-- Select Section Type --</option>
                                     <option value="content" {{ old('section_type') == 'content' ? 'selected' : '' }}>
-
+                                        Content Section
                                     </option>
                                     <option value="form" {{ old('section_type') == 'form' ? 'selected' : '' }}>
                                         Form Section
@@ -169,7 +169,6 @@
 @endsection
 
 @push('custom-script')
-    <script src="{{asset('admin/assets/js/page-builder.js')}}"></script>
 <script>
     $(document).ready(function () {
 
