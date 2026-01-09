@@ -84,10 +84,17 @@
                                                 <strong>Selected Type:</strong>&nbsp;
                                                 {{ $section->section_type === 'form' ? 'Form Section' : 'Content Section' }}
                                             </p>
-                                            <p>
-                                                <strong>Listable:</strong> {{ $section->is_listable ? 'Yes' : 'No' }}
-                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <p class="mb-0">
+                                                    <strong>Listable:</strong> {{ $section->is_listable ? 'Yes' : 'No' }}
+                                                </p>
 
+                                                @if ($section->is_listable)
+                                                    <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $section->id]) }}" class="btn btn-sm btn-primary">
+                                                        Add Items
+                                                    </a>
+                                                @endif
+                                            </div>
                                             <div class="fields-drop-zone" data-section-id="section-{{ $section->id }}">
                                                 <hr class="text-200">
                                                 <div class="row gx-2" id="fields-container-section-{{ $section->id }}">

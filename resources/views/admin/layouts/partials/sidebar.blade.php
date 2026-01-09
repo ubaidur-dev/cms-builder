@@ -45,42 +45,44 @@
                 </li>
 
                 {{-- Page Builder --}}
-                <li class="nav-item">
-                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
-                        <div class="col-auto navbar-vertical-label">Page Builder
+                @if (Auth::user()->hasRole('developer'))
+                    <li class="nav-item">
+                        <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                            <div class="col-auto navbar-vertical-label">Page Builder
+                            </div>
+                            <div class="col ps-0">
+                                <hr class="mb-0 navbar-vertical-divider">
+                            </div>
                         </div>
-                        <div class="col ps-0">
-                            <hr class="mb-0 navbar-vertical-divider">
-                        </div>
-                    </div>
-                    <!-- parent pages-->
-                    <a class="nav-link dropdown-indicator " href="#email" role="button" data-bs-toggle="collapse"
-                       aria-expanded="false" aria-controls="email">
-                        <div class="d-flex align-items-center"><span class="nav-link-icon"><span
-                                    class="fas fa-envelope-open"></span></span><span class="nav-link-text ps-1">Page
-                                Builder</span>
-                        </div>
-                    </a>
-                    <ul class="nav collapse " id="email">
-                        <li class="nav-item">
-                            <a class="nav-link " href="{{ route('admin.cms-builder.pages.index') }}">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Pages</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="app/email/email-detail.html">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Email
-                                        detail</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="app/email/compose.html">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Compose</span>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                        <!-- parent pages-->
+                        <a class="nav-link dropdown-indicator " href="#email" role="button" data-bs-toggle="collapse"
+                        aria-expanded="false" aria-controls="email">
+                            <div class="d-flex align-items-center"><span class="nav-link-icon"><span
+                                        class="fas fa-envelope-open"></span></span><span class="nav-link-text ps-1">Page
+                                    Builder</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse " id="email">
+                            <li class="nav-item">
+                                <a class="nav-link " href="{{ route('admin.cms-builder.pages.index') }}">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Pages</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="app/email/email-detail.html">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Email
+                                            detail</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="app/email/compose.html">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Compose</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                @endif
 
                 {{-- Website CMS --}}
                 <li class="nav-item">

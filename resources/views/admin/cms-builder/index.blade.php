@@ -47,12 +47,17 @@
                                 <td>
                                     <div class="btn-group">
                                         <a href="{{ route('admin.cms-builder.pages.edit', $page->id) }}"
-                                           class="btn btn-warning btn-sm" style="margin-right: 5px">Edit</a>
+                                           class="btn btn-warning btn-sm"> <i class="fas fa-edit me-1"></i>Edit</a>
+                                        @if ($page->is_cms == 0)
+                                            <a href="{{ route('admin.cms-builder.page.view', $page->id) }}" class="btn btn-dark btn-sm">
+                                                <i class="fas fa-edit me-1"></i> Edit Content
+                                            </a>
+                                        @endif
                                         <form action="{{ route('admin.cms-builder.pages.destroy', $page->id) }}"
                                               method="POST" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"
+                                            <button type="submit" class="btn btn-danger btn-sm" style="border-top-left-radius: 0; border-bottom-left-radius: 0;"
                                                     onclick="return confirm('Are you sure you want to delete this page?')">
                                                 Delete
                                             </button>
