@@ -23,7 +23,13 @@ class CmsHelper
             'sections.fields',
             'sections.fields.fieldData',
             'sections.items.fieldData.field'
-        ])->where('slug', $pageSlug);
+        ]);
+
+        if (is_array($pageSlug)) {
+            $query = $query->whereIn('slug', $pageSlug);
+        } else {
+            $query = $query->where('slug', $pageSlug);
+        }
 
         $query = $query->with(['sections' => function ($sectionQuery) use ($sectionSlug, $fieldSlug) {
 
