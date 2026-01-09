@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CmsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -105,7 +106,8 @@ class PageController extends Controller
             }
         }
 
-        return redirect()->route('admin.cms-builder.pages.index')->with('success', 'Page created successfully!');
+        $action = $request->action;
+        return CmsHelper::returnPage($action, 'admin.cms-builder.pages.edit', 'admin.cms-builder.pages.index', 'Page created successfully!', true, $page->id);
     }
 
     /**
@@ -294,7 +296,8 @@ class PageController extends Controller
         $sectionsToDelete = array_diff($existingSectionIds, $receivedSectionIds);
         PageSection::whereIn('id', $sectionsToDelete)->delete();
 
-        return redirect()->route('admin.cms-builder.pages.index')->with('success', 'Page updated successfully!');
+        $action = $request->action;
+        return CmsHelper::returnPage($action, 'admin.cms-builder.pages.edit', 'admin.cms-builder.pages.index', 'Page updated successfully!', true, $page->id);
     }
 
     /**

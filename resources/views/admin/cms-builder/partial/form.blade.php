@@ -359,9 +359,12 @@
                 </div>
                 <div class="col-auto">
                     <a href="{{ route('admin.cms-builder.pages.index') }}"
-                        class="btn btn-link text-secondary p-0 me-3 fw-medium">Discard</a>
-                    <button class="btn btn-primary" type="submit">
-                        {{ $submitButtonText ?? 'Save Module' }}
+                        class="btn btn-dark">Discard</a>
+                    <button class="btn btn-primary" type="submit" name="action" value="save_close">
+                        Save and Close
+                    </button>
+                    <button class="btn btn-primary" type="submit" name="action" value="save">
+                        Save
                     </button>
                 </div>
             </div>

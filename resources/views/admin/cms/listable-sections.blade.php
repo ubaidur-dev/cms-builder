@@ -17,7 +17,7 @@
                     @endif
                     @if(Auth::user()->hasRole('developer'))
                         <a href="{{ route('admin.cms-builder.pages.edit', $page->id) }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left me-1"></i> Edit this Page
+                            <i class="fas fa-cog me-1"></i> {{ $page->name }} Settings
                         </a>
                     @endif
                 </div>
