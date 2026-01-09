@@ -149,8 +149,10 @@
                     initSortable();
                 }
 
+                let newOrder = findOrderNumber();
+
                 $('#section-name').val('');
-                $('#section-order').val('');
+                $('#section-order').val(newOrder);
                 $('#section_type').val('');
                 $('#is-listable').prop('checked', false);
 
@@ -497,6 +499,8 @@
                 $(`#${sectionId}`).remove();
                 delete fieldCounters[sectionId];
                 reorderSectionsByOrder();
+                let newOrder = findOrderNumber();
+                $('#section-order').val(newOrder);
             };
 
             $(document).on('click', '#update-section', function() {
@@ -528,10 +532,12 @@
                 sectionElement.find('.accordion-body').find('p').eq(1).html(
                     `<strong>Listable:</strong> ${listableText}`);
 
+                let newOrder = findOrderNumber();
+
                 $('#update-section-id').val('');
                 $('#update-section-name').text('');
                 $('#section-name').val('');
-                $('#section-order').val('');
+                $('#section-order').val(newOrder);
                 $('#section_type').val('');
                 $('#related_page_id').val('');
                 $('#relation_type').val('');
@@ -544,6 +550,11 @@
                 reorderSectionsByOrder();
                 $('.const-section-relation-group').toggleClass('d-none')
             });
+
+            function findOrderNumber() {
+                const totalOrders = $('#accordionExample .accordion-item').length;
+                return totalOrders + 1;
+            }
 
             function reorderSectionsByOrder() {
                 const sections = $('#accordionExample .accordion-item');

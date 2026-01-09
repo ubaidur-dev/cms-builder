@@ -260,7 +260,7 @@
                         <div class="col-12 mb-3">
                             <label for="section-order" class="form-label">Section Order</label>
                             <input type="number" class="form-control form-control-sm" id="section-order"
-                                placeholder="Enter Section Order">
+                                placeholder="Enter Section Order" readonly value="{{ isset($page) ? ($page->sections->count() + 1) : 1 }}">
                         </div>
                         <div class="col-12 mb-3">
                             <div class="form-check form-switch">
