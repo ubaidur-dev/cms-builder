@@ -80,6 +80,8 @@
     <script>
         $(document).ready(function() {
             const example1 = document.getElementById('accordionExample');
+            const html = document.getElementById('page-html');
+            html.classList.add('navbar-vertical-collapsed');
 
             let sectionCount = {{ $page->sections->count() }};
             let fieldCounters = {};
@@ -234,7 +236,7 @@
                 const multipleId = `field-multiple-${sectionId}-${index}`;
 
                 let fieldHtml = `
-                    <div class="col-12 mb-3 field-item" data-field-index="${index}">
+                    <div class="col-12 mb-3 field-item card p-4 mb-4" data-field-index="${index}">
                         <div class="d-flex justify-content-between align-items-start">
                             <input type="text"
                                 name="section[${sectionId}][fields][${index}][field_name]"
@@ -285,19 +287,19 @@
                 if (fieldType === 'input') {
                     fieldHtml += `<input class="form-control form-control-sm mt-2"
                         name="section[${sectionId}][fields][${index}][value]"
-                        placeholder="Text" type="text">`;
+                        placeholder="Text" type="text" disabled>`;
                 }
 
                 if (fieldType === 'textarea') {
                     fieldHtml += `<textarea class="form-control form-control-sm mt-2"
                         name="section[${sectionId}][fields][${index}][value]"
-                        placeholder="Textarea" rows="3"></textarea>`;
+                        placeholder="Textarea" rows="3" disabled></textarea>`;
                 }
 
                 if (fieldType === 'image') {
                     fieldHtml += `<input class="form-control form-control-sm mt-2"
                         name="section[${sectionId}][fields][${index}][value]"
-                        type="file">`;
+                        type="file" disabled>`;
                 }
 
                 fieldHtml += `</div>`;
