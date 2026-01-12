@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-bs-theme="light" lang="en-US" dir="ltr">
+<html data-bs-theme="light" lang="en-US" dir="ltr" id="page-html">
 
 <head>
     <meta charset="utf-8">

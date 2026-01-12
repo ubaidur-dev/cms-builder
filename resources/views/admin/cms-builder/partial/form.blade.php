@@ -1,6 +1,6 @@
 <form action="{{ $action }}" method="POST" enctype="multipart/form-data">
     @csrf
-    @if($method === 'PUT')
+    @if ($method === 'PUT')
         @method('PUT')
     @endif
 
@@ -17,7 +17,7 @@
                             $fieldCounters = [];
                         @endphp
 
-                        @if(isset($page) && $page->sections->count() > 0)
+                        @if (isset($page) && $page->sections->count() > 0)
                             @foreach ($page->sections as $sectionIndex => $section)
                                 @php
                                     $sectionCount++;
@@ -32,28 +32,37 @@
                                             Order: {{ $section->order }}
                                         </button>
                                         <div class="d-flex justify-content-between m-2">
-                                            <input type="text" name="section[section-{{ $section->id }}][data][name]"
+                                            <input type="text"
+                                                name="section[section-{{ $section->id }}][data][name]"
                                                 class="form-control form-control-sm editable-field w-50 const-section-name font-13"
                                                 value="{{ $section->section_name }}">
-                                            <div class="btn-group ms-2">
-                                                <button class="btn btn-secondary btn-sm" type="button"
-                                                    title="Edit this section" data-bs-toggle="tooltip"
-                                                    data-bs-placement="top"
-                                                    onclick="editSection('section-{{ $section->id }}')">
-                                                    <i class="far fa-edit"></i>
-                                                </button>
-                                                <button class="btn btn-success btn-sm" type="button"
-                                                    onclick="duplicateSection('section-{{ $section->id }}')"
-                                                    title="Duplicate Section" data-bs-toggle="tooltip"
-                                                    data-bs-placement="top">
-                                                    <i class="far fa-copy"></i>
-                                                </button>
-                                                <button class="btn btn-danger btn-sm" type="button"
-                                                    title="Remove this section" data-bs-toggle="tooltip"
-                                                    data-bs-placement="top"
-                                                    onclick="removeSection('section-{{ $section->id }}')">
-                                                    <i class="fas fa-trash-alt"></i>
-                                                </button>
+                                            <div>
+                                                @if ($section->is_listable)
+                                                    <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $section->id]) }}"
+                                                        class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-plus me-1"></i> Add {{ $page->name }} Items
+                                                    </a>
+                                                @endif
+                                                <div class="btn-group ms-2">
+                                                    <button class="btn btn-secondary btn-sm" type="button"
+                                                        title="Edit this section" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        onclick="editSection('section-{{ $section->id }}')">
+                                                        <i class="far fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-success btn-sm" type="button"
+                                                        onclick="duplicateSection('section-{{ $section->id }}')"
+                                                        title="Duplicate Section" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top">
+                                                        <i class="far fa-copy"></i>
+                                                    </button>
+                                                    <button class="btn btn-danger btn-sm" type="button"
+                                                        title="Remove this section" data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        onclick="removeSection('section-{{ $section->id }}')">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </h2>
@@ -64,7 +73,8 @@
                                         <div class="accordion-body">
                                             <input type="hidden" name="section[section-{{ $section->id }}][data][id]"
                                                 class="const-section-id" value="section-{{ $section->id }}">
-                                            <input type="hidden" name="section[section-{{ $section->id }}][data][order]"
+                                            <input type="hidden"
+                                                name="section[section-{{ $section->id }}][data][order]"
                                                 class="const-section-order" value="{{ $section->order }}">
                                             <input type="hidden"
                                                 name="section[section-{{ $section->id }}][data][section_type]"
@@ -80,24 +90,25 @@
                                                 name="section[section-{{ $section->id }}][data][relation]"
                                                 class="const-section-relation" value="{{ $section->relation }}">
 
-                                            <p>
-                                                <strong>Selected Type:</strong>&nbsp;
-                                                {{ $section->section_type === 'form' ? 'Form Section' : 'Content Section' }}
-                                            </p>
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <p class="mb-0">
-                                                    <strong>Listable:</strong> {{ $section->is_listable ? 'Yes' : 'No' }}
+                                            <div class="card p-4 alert alert-primary">
+                                                <p>
+                                                    <strong>Selected Type:</strong>&nbsp;
+                                                    {{ $section->section_type === 'form' ? 'Form Section' : 'Content Section' }}
                                                 </p>
-
-                                                @if ($section->is_listable)
-                                                    <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $section->id]) }}" class="btn btn-sm btn-primary">
-                                                        Add Items
-                                                    </a>
-                                                @endif
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <p class="mb-0">
+                                                        <strong>Listable:</strong>
+                                                        <span class="badge rounded-pill badge-subtle-danger">
+                                                            {{ $section->is_listable ? 'Yes' : 'No' }}
+                                                        </span>
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div class="fields-drop-zone" data-section-id="section-{{ $section->id }}">
+                                            <div class="fields-drop-zone"
+                                                data-section-id="section-{{ $section->id }}">
                                                 <hr class="text-200">
-                                                <div class="row gx-2" id="fields-container-section-{{ $section->id }}">
+                                                <div class="row gx-2"
+                                                    id="fields-container-section-{{ $section->id }}">
                                                     @foreach ($section->fields as $fieldIndex => $field)
                                                         @php
                                                             $fieldData = $field->fieldData ?? null;
@@ -105,7 +116,7 @@
                                                         <input type="hidden"
                                                             name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][id]"
                                                             value="{{ $field->id ?? '' }}">
-                                                        <div class="col-12 mb-3 field-item"
+                                                        <div class="col-12 mb-3 field-item card p-4 mb-4"
                                                             data-field-index="{{ $fieldIndex }}">
                                                             <div class="d-flex justify-content-between">
                                                                 <input type="text"
@@ -113,52 +124,59 @@
                                                                     class="form-control form-control-sm editable-field w-50 mb-2"
                                                                     value="{{ $field->field_name }}">
                                                                 <div class="d-flex align-items-center gap-3">
-                                                                        <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
-                                                                            <input class="form-check-input"
-                                                                                type="checkbox"
-                                                                                id="field-required-{{ $fieldIndex }}-{{ $section->id }}"
-                                                                                name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_required]"
-                                                                                value="1"
-                                                                                {{ $field->is_required ? 'checked' : '' }}>
-                                                                            <label class="form-check-label mb-0"
-                                                                                for="field-required-{{ $fieldIndex }}-{{ $section->id }}">
-                                                                                Required
-                                                                            </label>
-                                                                        </div>
-
-                                                                        <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
-                                                                            <input class="form-check-input" type="checkbox"
-                                                                                id="field-multiple-{{ $fieldIndex }}-{{ $section->id }}"
-                                                                                name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]"
-                                                                                value="1"
-                                                                                {{ $field->is_multiple ? 'checked' : '' }}>
-                                                                            <label class="form-check-label mb-0"
-                                                                                for="field-multiple-{{ $fieldIndex }}-{{ $section->id }}">
-                                                                                Multiple values
-                                                                            </label>
-                                                                        </div>
-
-                                                                        <button type="button"
-                                                                            class="btn btn-link text-danger btn-sm p-0"
-                                                                            onclick="removeField(this)"
-                                                                            title="Remove Field"
-                                                                            data-bs-toggle="tooltip"
-                                                                            data-bs-placement="top">
-                                                                            <i class="fas fa-trash-alt"></i>
-                                                                        </button>
+                                                                    <div
+                                                                        class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                                                        <input class="form-check-input"
+                                                                            type="checkbox"
+                                                                            id="field-required-{{ $fieldIndex }}-{{ $section->id }}"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_required]"
+                                                                            value="1"
+                                                                            {{ $field->is_required ? 'checked' : '' }}>
+                                                                        <label class="form-check-label mb-0"
+                                                                            for="field-required-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                            Required
+                                                                        </label>
                                                                     </div>
+
+                                                                    <div
+                                                                        class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                                                        <input class="form-check-input"
+                                                                            type="checkbox"
+                                                                            id="field-multiple-{{ $fieldIndex }}-{{ $section->id }}"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_multiple]"
+                                                                            value="1"
+                                                                            {{ $field->is_multiple ? 'checked' : '' }}>
+                                                                        <label class="form-check-label mb-0"
+                                                                            for="field-multiple-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                            Multiple values
+                                                                        </label>
+                                                                    </div>
+
+                                                                    <button type="button"
+                                                                        class="btn btn-link text-danger btn-sm p-0"
+                                                                        onclick="removeField(this)"
+                                                                        title="Remove Field" data-bs-toggle="tooltip"
+                                                                        data-bs-placement="top">
+                                                                        <i class="fas fa-trash-alt"></i>
+                                                                    </button>
+                                                                </div>
                                                             </div>
                                                             <input type="hidden"
                                                                 name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][field_type]"
                                                                 value="{{ $field->field_type }}">
 
                                                             @if ($field->field_type === 'input')
-                                                                <input class="form-control form-control-sm" type="text"
-                                                                    value="{{ $fieldData->value ?? '' }}"
-                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                                <input class="form-control form-control-sm"
+                                                                    type="text"
+                                                                    value=""
+                                                                    placeholder="Text"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]"
+                                                                    disabled>
                                                             @elseif($field->field_type === 'image')
-                                                                <input class="form-control form-control-sm" type="file"
-                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">
+                                                                <input class="form-control form-control-sm"
+                                                                    type="file"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]"
+                                                                    disabled>
                                                                 @if ($fieldData && $fieldData->value)
                                                                     <small class="text-muted">Current:
                                                                         {{ $fieldData->value }}</small>
@@ -167,8 +185,8 @@
                                                                         value="{{ $fieldData->value }}">
                                                                 @endif
                                                             @elseif($field->field_type === 'textarea')
-                                                                <textarea class="form-control form-control-sm" rows="3"
-                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]">{{ $fieldData->value ?? '' }}</textarea>
+                                                                <textarea class="form-control form-control-sm" rows="3" placeholder="Textarea"
+                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]" disabled></textarea>
                                                             @endif
                                                         </div>
                                                     @endforeach
@@ -209,7 +227,7 @@
                                 </div>
 
                                 <div class="mt-3" id="icon-selection-section"
-                                    style="{{ ($page->is_cms ?? false) ? 'display:block;' : 'display:none;' }}">
+                                    style="{{ $page->is_cms ?? false ? 'display:block;' : 'display:none;' }}">
                                     <label class="form-label d-flex justify-content-between align-items-center">
                                         <span>Select Icon</span>
                                         <small class="text-muted">Scroll horizontally to see more icons →</small>
@@ -260,7 +278,8 @@
                         <div class="col-12 mb-3">
                             <label for="section-order" class="form-label">Section Order</label>
                             <input type="number" class="form-control form-control-sm" id="section-order"
-                                placeholder="Enter Section Order" readonly value="{{ isset($page) ? ($page->sections->count() + 1) : 1 }}">
+                                placeholder="Enter Section Order" readonly
+                                value="{{ isset($page) ? $page->sections->count() + 1 : 1 }}">
                         </div>
                         <div class="col-12 mb-3">
                             <div class="form-check form-switch">
@@ -358,8 +377,7 @@
                     <h5 class="mb-2 mb-md-0">You're almost done!</h5>
                 </div>
                 <div class="col-auto">
-                    <a href="{{ route('admin.cms-builder.pages.index') }}"
-                        class="btn btn-dark">Discard</a>
+                    <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-dark">Discard</a>
                     <button class="btn btn-primary" type="submit" name="action" value="save_close">
                         Save and Close
                     </button>
