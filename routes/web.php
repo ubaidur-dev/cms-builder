@@ -73,6 +73,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('modules/{page}/sections/{section}/items/bulk-delete', [ListableSectionController::class, 'bulkDelete'])->name('bulk-delete');
         });
 
+        Route::resource('data-management', DataManagementController::class)->except(['show']);
+
+
         Route::prefix('categories')->name('categories.')->group(function () {
             Route::get('/', [CategoryController::class, 'index'])->name('index');
             Route::get('/create', [CategoryController::class, 'create'])->name('create');
