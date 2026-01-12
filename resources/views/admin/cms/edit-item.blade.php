@@ -11,7 +11,7 @@
                     <p class="text-muted mb-0">Page: {{ $page->name }}</p>
                 </div>
                 <div class="col-auto">
-                    <a href="{{ route('admin.cms-builder.pages.listable-sections.index', $page->id) }}"
+                    <a href="{{ route('admin.cms-builder.pages.listable-sections.index', $page->id). '?section_id=' . $section->id }}"
                        class="btn btn-secondary">
                         <i class="fas fa-arrow-left me-1"></i> Back to Items
                     </a>

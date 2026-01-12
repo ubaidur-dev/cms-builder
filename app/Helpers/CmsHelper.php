@@ -104,4 +104,27 @@ class CmsHelper
             })
             ->toArray();
     }
+
+    public static function returnPage($action, $currentRouteName = null, $nextRouteName = null, $message = 'Saved successfully', $withInput = false, $pageId = null)
+    {
+        switch ($action) {
+            case 'save':
+            $redirect = redirect()->route($currentRouteName, $pageId)->with('success', $message);
+                break;
+
+            case 'save_close':
+                $redirect = redirect()->route($nextRouteName, $pageId)->with('success', $message);
+                break;
+
+            default:
+                $redirect = redirect()->back()->with('error', 'Action not recognized');
+                break;
+        }
+
+        if ($withInput) {
+            $redirect = $redirect->withInput();
+        }
+
+        return $redirect;
+    }
 }

@@ -45,42 +45,44 @@
                 </li>
 
                 {{-- Page Builder --}}
-                <li class="nav-item">
-                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
-                        <div class="col-auto navbar-vertical-label">Page Builder
+                @if (Auth::user()->hasRole('developer'))
+                    <li class="nav-item">
+                        <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                            <div class="col-auto navbar-vertical-label">Page Builder
+                            </div>
+                            <div class="col ps-0">
+                                <hr class="mb-0 navbar-vertical-divider">
+                            </div>
                         </div>
-                        <div class="col ps-0">
-                            <hr class="mb-0 navbar-vertical-divider">
-                        </div>
-                    </div>
-                    <!-- parent pages-->
-                    <a class="nav-link dropdown-indicator " href="#email" role="button" data-bs-toggle="collapse"
-                       aria-expanded="false" aria-controls="email">
-                        <div class="d-flex align-items-center"><span class="nav-link-icon"><span
-                                    class="fas fa-envelope-open"></span></span><span class="nav-link-text ps-1">Page
-                                Builder</span>
-                        </div>
-                    </a>
-                    <ul class="nav collapse " id="email">
-                        <li class="nav-item">
-                            <a class="nav-link " href="{{ route('admin.cms-builder.pages.index') }}">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Pages</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="app/email/email-detail.html">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Email
-                                        detail</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="app/email/compose.html">
-                                <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Compose</span>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                        <!-- parent pages-->
+                        <a class="nav-link dropdown-indicator " href="#email" role="button" data-bs-toggle="collapse"
+                        aria-expanded="false" aria-controls="email">
+                            <div class="d-flex align-items-center"><span class="nav-link-icon"><span
+                                        class="fas fa-envelope-open"></span></span><span class="nav-link-text ps-1">Page
+                                    Builder</span>
+                            </div>
+                        </a>
+                        <ul class="nav collapse " id="email">
+                            <li class="nav-item">
+                                <a class="nav-link " href="{{ route('admin.cms-builder.pages.index') }}">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Pages</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="app/email/email-detail.html">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Email
+                                            detail</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="app/email/compose.html">
+                                    <div class="d-flex align-items-center"><span class="nav-link-text ps-1">Compose</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                @endif
 
                 {{-- Website CMS --}}
                 <li class="nav-item">
@@ -375,12 +377,41 @@
                                 </div>
                             </a>
                         </li>
+                    </ul>
+                </li>
 
+                <li class="nav-item">
+                    <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                        <div class="col-auto navbar-vertical-label">Settings</div>
+                        <div class="col ps-0">
+                            <hr class="mb-0 navbar-vertical-divider">
+                        </div>
+                    </div>
+
+                    <a class="nav-link dropdown-indicator" href="#export-menu" role="button" data-bs-toggle="collapse"
+                       aria-expanded="{{ request()->is('admin/export/logs*') || request()->is('admin/export/logs*') ? 'true' : 'false' }}"
+                       aria-controls="export-menu">
+                        <div class="d-flex align-items-center">
+                            <span class="nav-link-icon"><span class="fas fa-file-export"></span></span>
+                            <span class="nav-link-text ps-1">Import & Export</span>
+                        </div>
+                    </a>
+
+                    <ul class="nav collapse {{ request()->is('admin/export/logs*') || request()->is('admin/export/logs*') ? 'show' : '' }}"
+                        id="export-menu">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/data-management*') ? 'active' : '' }}"
-                            href="{{ route('admin.data-management.index') }}">
+                            <a class="nav-link {{ request()->is('admin/export/logs*') ? 'active' : '' }}"
+                               href="{{ route('admin.export.logs.index') }}">
                                 <div class="d-flex align-items-center">
-                                    <span class="nav-link-text ps-1">Data Management</span>
+                                    <span class="nav-link-text ps-1">Export Logs</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('admin/export/logs/import-logs') ? 'active' : '' }}"
+                               href="{{ route('admin.export.logs.import.index') }}">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-text ps-1">Import Logs</span>
                                 </div>
                             </a>
                         </li>

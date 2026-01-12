@@ -9,11 +9,13 @@
             <div class="col-md">
                 <h5 class="mb-2 mb-md-0">{{ $page->name }}</h5>
             </div>
-            <div class="col-auto">
-                <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Back to Pages
-                </a>
-            </div>
+            @if ($page)
+                <div class="col-auto">
+                    <a href="{{ route('admin.cms-builder.pages.listable-sections.index', $page->id) }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 </div>

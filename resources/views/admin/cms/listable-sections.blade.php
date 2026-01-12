@@ -14,8 +14,10 @@
                         <a href="{{ route('admin.cms-builder.page.view', $page->id) }}" class="btn btn-primary">
                             <i class="fas fa-edit me-1"></i> Edit Page Content
                         </a>
-                        <a href="{{ route('admin.cms-builder.pages.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left me-1"></i> Back to Pages
+                    @endif
+                    @if(Auth::user()->hasRole('developer'))
+                        <a href="{{ route('admin.cms-builder.pages.edit', $page->id) }}" class="btn btn-secondary">
+                            <i class="fas fa-cog me-1"></i> {{ $page->name }} Settings
                         </a>
                     @endif
                 </div>
