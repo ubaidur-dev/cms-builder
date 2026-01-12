@@ -332,15 +332,15 @@
 
                         <div class="col-12 text-end">
                             <button class="btn btn-success btn-sm mt-3" id="add-section" type="button">
-                                Add Section
+                                <i class="fas fa-plus me-1"></i> Add Section
                             </button>
                             <button class="btn btn-danger btn-sm mt-3" id="cancel" type="button"
                                 style="display: none">
-                                Cancel
+                                <i class="fas fa-window-close me-1"></i> Cancel
                             </button>
                             <button class="btn btn-success btn-sm mt-3" id="update-section" style="display: none"
                                 type="button">
-                                Update Section
+                                <i class="fas fa-save me-1"></i> Update Section
                             </button>
                         </div>
                     </div>

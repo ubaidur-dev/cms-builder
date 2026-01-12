@@ -9,7 +9,7 @@
                     <h5 class="mb-2 mb-md-0">Pages List</h5>
                 </div>
                 <div class="col-auto">
-                    <a href="{{ route('admin.cms-builder.pages.create') }}" class="btn btn-primary" role="button">Add New Page</a>
+                    <a href="{{ route('admin.cms-builder.pages.create') }}" class="btn btn-primary" role="button"><i class="fas fa-plus me-1"></i> Add New Page</a>
                 </div>
             </div>
         </div>
