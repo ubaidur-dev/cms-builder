@@ -16,21 +16,18 @@ use ZipArchive;
 
 class ExportLogController extends Controller
 {
+    private $currentImportLog;
     /**
      * Display a listing of the export logs.
      * Mapped to: GET /admin/export/logs
      */
     public function index()
     {
-        // Fetch all export logs, sorted by the latest export date.
-        // Hum saare export logs ko fetch kar rahe hain, latest time ke hisaab se sort karke.
 
         $exportLogs = ExportLog::with('user')
-            ->latest('exported_at') // Sort by the time the export was performed (sabse naya upar aayega)
-            ->paginate(15); // Use pagination for large data sets (agar logs zyada hue toh)
+            ->latest('exported_at')
+            ->paginate(15);
 
-        // Pass the fetched data to the log listing view.
-        // Yeh data hum 'admin.export.logs.index' Blade view ko bhej rahe hain.
         return view('admin.export.logs.index', compact('exportLogs'));
     }
 
@@ -87,17 +84,7 @@ class ExportLogController extends Controller
         $mediaHandling = $request->input('media_handling');
 
         // --- Dependency Resolution (Finalizing the list) ---
-        $requiredDependencies = $this->getRequiredDependencies();
         $finalTableList = $selectedTables;
-
-        /*foreach ($selectedTables as $table) {
-            if (isset($requiredDependencies[$table])) {
-                $finalTableList = array_merge($finalTableList, $requiredDependencies[$table]);
-            }
-        }
-        $finalTableList = array_unique($finalTableList);*/
-//        dump($selectedTables);
-//        dd($finalTableList);
 
         // --- Data Export Setup (Temporary folder) ---
         $tempDirName = 'export_temp_' . time();
@@ -123,12 +110,6 @@ class ExportLogController extends Controller
         try {
             // --- Export Table Data ---
             foreach ($finalTableList as $tableName) {
-                // Agar table 'pages' hai, toh hum dependency tree build karenge
-                // Baaki tables ko skip kar sakte hain kyunki wo pages ke andar aa jayengi
-                if ($tableName !== 'pages') {
-                    // Agar aap chahte hain ke dependent tables alag se bhi export hon, toh isse rehne dein
-                    // Warna 'continue;' use karein agar sirf pages.json hi chahiye.
-                }
 
                 $records = [];
                 DB::table($tableName)->orderBy('id')->chunk(100, function ($rows) use (&$records, $tableName) {
@@ -155,7 +136,7 @@ class ExportLogController extends Controller
                                                 $fieldArray['field_data'] = DB::table('field_data')
                                                     ->where('page_section_field_id', $field->id)
                                                     ->get()
-                                                    ->map(function($data) {
+                                                    ->map(function ($data) {
                                                         $dataArray = (array)$data;
                                                         // REWRITE URL TO ZIP PATH
                                                         if (str_contains($dataArray['value'], '/storage/')) {
@@ -177,7 +158,7 @@ class ExportLogController extends Controller
                                             $itemArray['field_data'] = DB::table('field_data')
                                                 ->where('item_id', $item->id)
                                                 ->get()
-                                                ->map(function($data) {
+                                                ->map(function ($data) {
                                                     $dataArray = (array)$data;
                                                     // REWRITE URL TO ZIP PATH
                                                     if (str_contains($dataArray['value'], '/storage/')) {
@@ -205,28 +186,6 @@ class ExportLogController extends Controller
 
                 file_put_contents("{$dataPath}/{$tableName}.json", json_encode($jsonFormat, JSON_PRETTY_PRINT));
             }
-
-            // --- Handle Media ---
-            /*if ($mediaHandling === 'files') {
-                $mediaRecords = DB::table('media')
-                    ->whereIn('model_type', $this->getModelMappings($finalTableList))
-                    ->get();
-
-                foreach ($mediaRecords as $media) {
-                    $sourceSubPath = "{$media->id}/{$media->file_name}";
-                    $sourceAbsolutePath = storage_path("app/public/{$sourceSubPath}");
-
-                    if (File::exists($sourceAbsolutePath)) {
-                        $destPath = "{$mediaPath}/{$media->id}";
-                        if (!is_dir($destPath)) {
-                            mkdir($destPath, 0777, true);
-                        }
-
-                        File::copy($sourceAbsolutePath, "{$destPath}/{$media->file_name}");
-                    }
-                }
-                //file_put_contents("{$tempPath}/media/README.txt", 'Media files directory.');
-            }*/
 
             // --- Handle Media ---
             if ($mediaHandling === 'files') {
@@ -545,7 +504,7 @@ class ExportLogController extends Controller
     {
         $request->validate([
             'backup_file' => 'required|file|mimes:zip|max:102400',
-            'overwrite_media' => 'nullable|boolean',
+            'overwrite_records' => 'nullable|boolean',
         ]);
 
         $file = $request->file('backup_file');
@@ -587,7 +546,7 @@ class ExportLogController extends Controller
                 'status' => 'PENDING_PREVIEW',
                 'temp_file_path' => $diskPathForDB,
                 'uploaded_at' => now(),
-                'overwrite_media' => $request->boolean('overwrite_media'),
+                'overwrite_records' => $request->boolean('overwrite_records'),
                 'note' => $request->input('note'),
             ]);
 
@@ -666,13 +625,13 @@ class ExportLogController extends Controller
      * @param ImportLog $importLog The import log instance to be processed.
      * @return \Illuminate\Http\RedirectResponse The response to redirect the user with a status message.
      */
-    public function confirmImport(ImportLog $importLog)
+    public function confirmImport(Request $request , ImportLog $importLog)
     {
 //        if ($importLog->status !== 'PENDING_PREVIEW') {
 //            return redirect()->route('admin.export.logs.import.index')->with('error', 'Import process already started or finished.');
 //        }
-
-        $this->importLogsData($importLog);
+        $dataOnly = $request->has('data_only');
+        $this->importLogsData($importLog, $dataOnly);
 //        BackupImportProcessJob::dispatch($importLog);
 
         $importLog->update(['status' => 'QUEUED']);
@@ -681,18 +640,23 @@ class ExportLogController extends Controller
             ->with('success', "Import process started successfully in the background (Log ID: {$importLog->id}). Check the Import Logs for status updates.");
     }
 
-    public function importLogsData(ImportLog $importLog)
+    public function importLogsData(ImportLog $importLog, $dataOnly = false)
     {
-        //$importLog = $this->importLog;
+        $this->currentImportLog = $importLog;
         $importLog->update(['status' => 'PROCESSING']);
         $tempPath = storage_path('app/private/' . $importLog->temp_file_path);
 
-        $errorLogs = [];
-        $processedTables = 0;
+        // Initialize summary
+        $importSummary = [
+            'tables' => [],
+            'media_stats' => [],
+            'errors' => []
+        ];
 
+        $mapping = [];
+        DB::beginTransaction();
         try {
             $cmsTablesSeq = ExportLog::EXPORT_TABLE_SEQUENCES;
-
             $allFiles = collect(File::files($tempPath . '/data'))
                 ->keyBy(fn($file) => $file->getFilenameWithoutExtension());
 
@@ -711,227 +675,167 @@ class ExportLogController extends Controller
                     $records = $fileData['records'] ?? $fileData;
 
                     if (is_array($records) && !empty($records)) {
-                        // individual process row-wise track
-                        $this->insertRecord($tableName, $records, $tempPath);
-                        $processedTables++;
+                        // Pass $importSummary by reference
+                        $this->insertRecord($tableName, $records, $tempPath, $mapping, $dataOnly, $importSummary);
                     }
                 } catch (\Exception $e) {
-                    // Table level error
-                    $errorLogs[] = [
-                        'table' => $tableName,
-                        'error' => 'Critical Table Error: ' . $e->getMessage(),
-                        'type' => 'table_error'
-                    ];
+                    $importSummary['errors'][] = "Table $tableName: " . $e->getMessage();
                 }
-
             }
 
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-            // Status aur Error Message
-            $finalStatus = count($errorLogs) > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED';
-
+            // Save detailed summary to the log
             $importLog->update([
-                'status' => $finalStatus,
+                'status' => count($importSummary['errors']) > 0 ? 'COMPLETED_WITH_ERRORS' : 'COMPLETED',
                 'completed_at' => now(),
-                'error_message' => count($errorLogs) > 0 ? json_encode($errorLogs) : null,
-                'note' => $importLog->note . " | Processed: $processedTables tables, Errors: " . count($errorLogs)
+                'error_message' => count($importSummary['errors']) > 0 ? json_encode($importSummary['errors']) : null,
+                'extras' => [
+                    'stats' => $importSummary['tables'],
+                    'media_stats' => $importSummary['media_stats'],
+                    'media_processed' => array_sum($importSummary['media_stats'])
+                ],
+                'note' => "Imported " . count($importSummary['tables']) . " tables and " . array_sum($importSummary['media_stats']) . " media files."
             ]);
-
+            DB::commit();
         } catch (\Exception $e) {
-            // Global system failure logic
-            $importLog->update([
-                'status' => 'FAILED',
-                'error_message' => json_encode([['global_error' => $e->getMessage(), 'line' => $e->getLine()]])
-            ]);
+            DB::rollBack();
+            $importLog->update(['status' => 'FAILED', 'error_message' => $e->getMessage()]);
             throw $e;
         }
     }
 
-//    private function insertRecord($tableName, $records)
-//    {
-//        foreach ($records as $index => $record) {
-//            //try {
-//            $validColumns = \Schema::getColumnListing($tableName);
-//            $columnsToInsert = array_diff($validColumns, ['id']);
-//
-//            $keys2 = array_keys($record);
-//
-//            $all_unique = array_merge(
-//                array_diff($columnsToInsert, $keys2),
-//                array_diff($keys2, $columnsToInsert)
-//            );
-//
-//            $this->checkNextTable($columnsToInsert, $record);
-//            dd($all_unique, $record);
-//
-//            if (array_key_exists($tableName, ExportLog::CMS_TABLE_DEPENDENCIES)) {
-//                if ($record == ExportLog::EXPORT_TABLE_SEQUENCES['pages']) {
-//                    $this->insertRecord($tableName, $records);
-//                }
-//            }
-//
-//            // Dynamic Unique Keys Identify
-//            $uniqueIdentifier = null;
-//            if (in_array('slug', $validColumns)) $uniqueIdentifier = ['slug'];
-//            elseif (in_array('email', $validColumns)) $uniqueIdentifier = ['email'];
-//            elseif (in_array('name', $validColumns)) $uniqueIdentifier = ['name'];
-//
-//
-//            if (!is_array($record)) continue;
-//
-//            $filteredData = array_intersect_key($record, array_flip($columnsToInsert));
-//
-//            if ($uniqueIdentifier) {
-//                // UPDATE unique key (Upsert)
-//                DB::table($tableName)->upsert([$filteredData], $uniqueIdentifier, $columnsToInsert);
-//            } else {
-//                // INSERT unique key and ignore duplicates
-//                DB::table($tableName)->insertOrIgnore($filteredData);
-//            }
-//
-//            /*} catch (\Exception $e) {
-//                // Specific row level error collection
-//                $errorLogs[] = [
-//                    'table' => $tableName,
-//                    'row_index' => $index + 1,
-//                    'error' => $e->getMessage(),
-//                    'data' => array_slice($record, 0, 4), // first 4 fields for preview
-//                    'type' => 'row_error'
-//                ];
-//            }*/
-//        }
-//    }
 
-    /*private function insertRecord($tableName, $records)
+
+
+    private function insertRecord($tableName, $records, $tempPath, &$mapping = [], $dataOnly, &$importSummary)
     {
+        $shouldOverwrite = $this->currentImportLog->overwrite_records;
+
         foreach ($records as $record) {
             if (!is_array($record)) continue;
 
+            $oldId = $record['id'] ?? null;
             $validColumns = \Schema::getColumnListing($tableName);
             $attributes = [];
             $nestedData = [];
 
+            // Prepare attributes and handle foreign key mapping
             foreach ($record as $key => $value) {
                 if (in_array($key, $validColumns)) {
-                    $attributes[$key] = $value;
+                    $attributes[$key] = (str_ends_with($key, '_id') && isset($mapping[$key][$value]))
+                        ? $mapping[$key][$value]
+                        : $value;
                 } elseif (is_array($value)) {
                     $nestedData[$key] = $value;
                 }
             }
-
             unset($attributes['id']);
+
+            // Determine if we are updating or inserting
             $uniqueIdentifier = $this->getUniqueIdentifier($tableName, $validColumns);
+            $existingId = $this->findExistingRecordId($tableName, $attributes, $uniqueIdentifier, $oldId);
 
-            $matchCase = [];
-            if ($uniqueIdentifier && isset($record[$uniqueIdentifier])) {
-                $matchCase = [$uniqueIdentifier => $record[$uniqueIdentifier]];
-            }
-
-            if (!empty($matchCase)) {
-                DB::table($tableName)->updateOrInsert($matchCase, $attributes);
-                $parentId = DB::table($tableName)->where($matchCase)->value('id');
+            if ($existingId) {
+                if (!$shouldOverwrite) continue; // Ignore if overwrite is off
+                $newId = $this->handleUpdate($tableName, $existingId, $attributes);
             } else {
-                $parentId = DB::table($tableName)->insertGetId($attributes);
+                $newId = $this->handleInsert($tableName, $attributes);
             }
 
-            foreach ($nestedData as $childTable => $childRecords) {
-                if (\Schema::hasTable($childTable)) {
+            // Track Stats & Update Mapping
+            $importSummary['tables'][$tableName] = ($importSummary['tables'][$tableName] ?? 0) + 1;
+            if ($oldId && $newId) {
+                $mapping[\Str::singular($tableName) . '_id'][$oldId] = $newId;
+            }
 
-                    // --- DYNAMIC FK RESOLUTION START ---
-                    $foreignKey = null;
+            // Media and Recursion (Same as before)
+            $this->processRecordMedia($tableName, $newId, $attributes, $tempPath, $dataOnly, $importSummary);
+            $this->processNestedData($tableName, $newId, $nestedData, $tempPath, $mapping, $dataOnly, $importSummary);
+        }
+    }
 
-                    // Pattern 1: Full singular name (page_section_field_id)
-                    $fullSingular = \Str::singular($tableName) . '_id';
+    /**
+     * Handles logic for existing records
+     */
+    private function handleUpdate($tableName, $existingId, $attributes)
+    {
+        if ($tableName === 'pages') {
+            $sectionIds = DB::table('page_sections')->where('page_id', $existingId)->pluck('id');
+            $fieldDataIds = DB::table('field_data')
+                ->whereIn('page_section_field_id', function($query) use ($sectionIds) {
+                    $query->select('id')->from('page_section_fields')->whereIn('page_section_id', $sectionIds);
+                })->pluck('id');
 
-                    // Pattern 2: Suffix singular name (page_section_items -> item_id)
-                    $parts = explode('_', $tableName);
-                    $shortSingular = \Str::singular(end($parts)) . '_id';
+            foreach ($fieldDataIds as $fdId) {
+                $model = \App\Models\FieldData::find($fdId);
+                if ($model) {
+                    $model->clearMediaCollection('section-items');
+                    $model->clearMediaCollection('content_images');
+                }
+            }
 
-                    if (\Schema::hasColumn($childTable, $fullSingular)) {
-                        $foreignKey = $fullSingular;
-                    } elseif (\Schema::hasColumn($childTable, $shortSingular)) {
-                        $foreignKey = $shortSingular;
-                    }
-                    // --- DYNAMIC FK RESOLUTION END ---
+            // 3. Delete the records from our CMS tables
+            DB::table('field_data')->whereIn('id', $fieldDataIds)->delete();
+            DB::table('page_sections')->where('page_id', $existingId)->delete();
+            DB::table('pages')->where('id', $existingId)->delete();
 
-                    if ($foreignKey) {
-                        $preparedChildren = collect($childRecords)->map(function ($child) use ($foreignKey, $parentId) {
-                            // Crucial: Only inject the parent ID into the correct FK column
-                            $child[$foreignKey] = $parentId;
-                            return $child;
-                        })->toArray();
+            // 4. Re-insert the Page (The recursive process will re-add the new media)
+            return DB::table('pages')->insertGetId($attributes);
+        }
 
-                        $this->insertRecord($childTable, $preparedChildren);
-                    }
+        DB::table($tableName)->where('id', $existingId)->update($attributes);
+        return $existingId;
+    }
+
+    /**
+     * Handles logic for brand new records
+     */
+    private function handleInsert($tableName, $attributes)
+    {
+        return DB::table($tableName)->insertGetId($attributes);
+    }
+
+    /**
+     * Helper to find existing records based on unique identifiers or old IDs
+     */
+    private function findExistingRecordId($tableName, $attributes, $uniqueIdentifier, $oldId)
+    {
+        if ($uniqueIdentifier && isset($attributes[$uniqueIdentifier])) {
+            return DB::table($tableName)->where($uniqueIdentifier, $attributes[$uniqueIdentifier])->value('id');
+        }
+
+        // Fallback to checking if the original ID exists in our DB (optional)
+        if ($oldId) {
+            return DB::table($tableName)->where('id', $oldId)->value('id');
+        }
+
+        return null;
+    }
+    private function processRecordMedia($tableName, $newId, $attributes, $tempPath, $dataOnly, &$importSummary)
+    {
+        if (!$dataOnly && $newId && $tableName === 'field_data') {
+            if (isset($attributes['value']) && str_starts_with($attributes['value'], 'media/')) {
+                $modelClass = $this->processSpatieMedia($newId, $attributes['value'], $tempPath);
+                if ($modelClass) {
+                    $importSummary['media_stats'][$modelClass] = ($importSummary['media_stats'][$modelClass] ?? 0) + 1;
                 }
             }
         }
-    }*/
+    }
 
-    private function insertRecord($tableName, $records, $tempPath, &$mapping = [])
+    private function processNestedData($tableName, $newId, $nestedData, $tempPath, &$mapping, $dataOnly, &$importSummary)
     {
-        foreach ($records as $record) {
-            if (!is_array($record)) continue;
+        foreach ($nestedData as $childTable => $childRecords) {
+            if (\Schema::hasTable($childTable)) {
+                $foreignKey = $this->resolveForeignKey($tableName, $childTable);
+                if ($foreignKey && $newId) {
+                    $preparedChildren = collect($childRecords)->map(function ($child) use ($foreignKey, $newId) {
+                        $child[$foreignKey] = $newId;
+                        return $child;
+                    })->toArray();
 
-            $oldId = $record['id'] ?? null; // Store the original ID from JSON
-            $validColumns = \Schema::getColumnListing($tableName);
-            $attributes = [];
-            $nestedData = [];
-
-            foreach ($record as $key => $value) {
-                if (in_array($key, $validColumns)) {
-                    // IMPORTANT: If this is a FK column, translate it using our map
-                    if (str_ends_with($key, '_id') && isset($mapping[$key][$value])) {
-                        $attributes[$key] = $mapping[$key][$value];
-                    } else {
-                        $attributes[$key] = $value;
-                    }
-                } elseif (is_array($value)) {
-                    $nestedData[$key] = $value;
-                }
-            }
-
-            unset($attributes['id']);
-            $uniqueIdentifier = $this->getUniqueIdentifier($tableName, $validColumns);
-
-            $matchCase = [];
-            if ($uniqueIdentifier && isset($attributes[$uniqueIdentifier])) {
-                $matchCase = [$uniqueIdentifier => $attributes[$uniqueIdentifier]];
-            }
-
-            // STEP 1: Save/Update Record
-            if (!empty($matchCase)) {
-                DB::table($tableName)->updateOrInsert($matchCase, $attributes);
-                $newId = DB::table($tableName)->where($matchCase)->value('id');
-            } else {
-                $newId = DB::table($tableName)->insertGetId($attributes);
-            }
-
-            // STEP 2: Update Mapping (Old ID -> New ID)
-            if ($oldId) {
-                $mapTableKey = \Str::singular($tableName) . '_id';
-                $mapping[$mapTableKey][$oldId] = $newId;
-            }
-
-            // STEP 3: Handle Spatie Media
-            if ($tableName === 'field_data' && isset($attributes['value']) && str_starts_with($attributes['value'], 'media/')) {
-                $this->processSpatieMedia($newId, $attributes['value'], $tempPath);
-            }
-
-            // STEP 4: Handle Recursion
-            foreach ($nestedData as $childTable => $childRecords) {
-                if (\Schema::hasTable($childTable)) {
-                    $foreignKey = $this->resolveForeignKey($tableName, $childTable);
-
-                    if ($foreignKey) {
-                        $preparedChildren = collect($childRecords)->map(function ($child) use ($foreignKey, $newId) {
-                            $child[$foreignKey] = $newId;
-                            return $child;
-                        })->toArray();
-
-                        $this->insertRecord($childTable, $preparedChildren, $tempPath, $mapping);
-                    }
+                    $this->insertRecord($childTable, $preparedChildren, $tempPath, $mapping, $dataOnly, $importSummary);
                 }
             }
         }
@@ -949,16 +853,13 @@ class ExportLogController extends Controller
             $model = null;
             $collection = 'content_images';
 
-            // CASE 1: It's an item image (kids.png style)
-            // Attached to FieldData (model_id: 115)
+
             if ($fieldDataRecord->item_id) {
                 $model = \App\Models\FieldData::find($fieldDataId);
-                $collection = 'section-items'; // Matches your media table snapshot
-            }
-
-            else {
+                $collection = 'section-items';
+            } else {
                 $model = \App\Models\PageSectionField::find($fieldDataRecord->page_section_field_id);
-                $collection = 'page-images'; // Matches your media table snapshot
+                $collection = 'page-images';
             }
 
             if ($model) {
@@ -971,6 +872,7 @@ class ExportLogController extends Controller
                 DB::table('field_data')
                     ->where('id', $fieldDataId)
                     ->update(['value' => asset($media->getUrl())]);
+                return class_basename($model);
             }
         } catch (\Exception $e) {
             \Log::error("Media Import Error: " . $e->getMessage());
@@ -1005,14 +907,16 @@ class ExportLogController extends Controller
 
         return null;
     }
+
     /**
      * Dynamically guess a unique identifier for upserting
      */
     private function getUniqueIdentifier($tableName, $columns)
     {
+        if ($tableName === 'field_data') return null; // Force new insertion after the parent-level delete
+
         if (in_array('slug', $columns)) return 'slug';
-        if (in_array('email', $columns)) return 'email';
-        if (in_array('field_name', $columns)) return 'field_name'; // For page_section_fields
+        if (in_array('field_name', $columns)) return 'field_name';
         return null;
     }
 
@@ -1060,5 +964,46 @@ class ExportLogController extends Controller
         BackupImportProcessJob::dispatch($importLog);
 
         return back()->with('success', 'Import job has been re-queued.');
+    }
+
+    public function detailImport(ImportLog $importLog)
+    {
+        $tempDataPath = storage_path("app/private/{$importLog->temp_file_path}/data");
+
+        $tableFiles = [];
+        $totalRecords = 0;
+        $pagesData = [];
+
+        if (File::exists($tempDataPath)) {
+            $files = File::files($tempDataPath);
+
+            foreach ($files as $file) {
+                if ($file->getExtension() === 'json') {
+                    $content = json_decode(File::get($file->getRealPath()), true);
+                    $records = $content['records'] ?? $content;
+                    $count = is_array($records) ? count($records) : 0;
+
+                    $tableName = $file->getFilenameWithoutExtension();
+
+                    $tableFiles[] = [
+                        'table' => $tableName,
+                        'count' => $count,
+                        'file'  => $file->getFilename()
+                    ];
+
+                    $totalRecords += $count;
+
+                    // Keep pages data specifically if needed for deep preview
+                    if ($tableName === 'pages') {
+                        $pagesData = $records;
+                    }
+                }
+            }
+        }
+
+        // Sort tables alphabetically
+        usort($tableFiles, fn($a, $b) => strcmp($a['table'], $b['table']));
+
+        return view('admin.export.logs.details', compact('importLog', 'tableFiles', 'totalRecords', 'pagesData'));
     }
 }
