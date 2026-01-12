@@ -23,7 +23,7 @@
                                     $sectionCount++;
                                     $fieldCounters['section-' . $section->id] = $section->fields->count();
                                 @endphp
-                                <div class="accordion-item mb-2" id="section-{{ $section->id }}">
+                                <div class="accordion-item mb-2 card" id="section-{{ $section->id }}">
                                     <h2 class="accordion-header const-accordion tb-reltv"
                                         id="heading-section-{{ $section->id }}">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
@@ -98,7 +98,7 @@
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <p class="mb-0">
                                                         <strong>Listable:</strong>
-                                                        <span class="badge rounded-pill badge-subtle-danger">
+                                                        <span class="badge rounded-pill badge-subtle-warning">
                                                             {{ $section->is_listable ? 'Yes' : 'No' }}
                                                         </span>
                                                     </p>

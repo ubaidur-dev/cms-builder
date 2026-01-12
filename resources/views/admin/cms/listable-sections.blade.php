@@ -313,14 +313,14 @@
                 }
             );
 
-            $('#bulk-upload-btn').click(function () {
-                const section_id = $(this).data('id')
-                const headers = $(this).data('headers');
-                $('#bulk-upload-modal').find('#importForm input[name="section_id"]').val(section_id)
-                $('#bulk-upload-modal').modal('show')
-
-                $('#downloadSampleBtn').data('headers', headers);
-            })
+            // $('#bulk-upload-btn').click(function () {
+            //     const section_id = $(this).data('id')
+            //     const headers = $(this).data('headers');
+            //     $('#bulk-upload-modal').find('#importForm input[name="section_id"]').val(section_id)
+            //     $('#bulk-upload-modal').modal('show')
+            //
+            //     $('#downloadSampleBtn').data('headers', headers);
+            // })
 
             // Function to generate dummy data
             function generateDummyData(headers, rowCount = 5) {
@@ -384,12 +384,12 @@
                 $('#samplePreviewContainer').html(tableHtml);
 
                 // Save dummy data for CSV download
-                $('#downloadCsvBtn').data('headers', headers);
-                $('#downloadCsvBtn').data('dummyData', dummyData);
+                $('#downloadSampleBtn').data('headers', headers);
+                $('#downloadSampleBtn').data('dummyData', dummyData);
             });
 
 // Download CSV when button clicked
-            $('#downloadCsvBtn').click(function() {
+            $('#downloadSampleBtn').click(function() {
                 const headers = $(this).data('headers');
                 const data = $(this).data('dummyData');
 

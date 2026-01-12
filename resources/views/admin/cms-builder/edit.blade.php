@@ -116,7 +116,7 @@
                 fieldCounters[sectionAccordionId] = 0;
 
                 const sectionAccordion = `
-                <div class="accordion-item mb-2" id="${sectionAccordionId}">
+                <div class="accordion-item mb-2 card" id="${sectionAccordionId}">
                     <h2 class="accordion-header const-accordion tb-reltv" id="heading-${sectionAccordionId}">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                             data-bs-target="#${sectionAccordionId}-collapse" aria-expanded="true" aria-controls="${sectionAccordionId}-collapse">
@@ -397,13 +397,13 @@
                         fieldsHTML += `
                             <div class="col-12 mb-3 field-item card p-4 mb-4" data-field-index="${fieldIndex}">
                                 <div class="d-flex justify-content-between">
-                                    <input type="text" 
+                                    <input type="text"
                                         name="section[${newSectionId}][fields][${fieldIndex}][field_name]"
                                         class="form-control form-control-sm editable-field w-50 mb-2"
                                         value="${fieldName}">
                                     <div class="d-flex align-items-center gap-3">
                                         <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
-                                            <input class="form-check-input" 
+                                            <input class="form-check-input"
                                                 type="checkbox"
                                                 id="field-required-${fieldIndex}-${newSectionId}"
                                                 name="section[${newSectionId}][fields][${fieldIndex}][is_required]"
@@ -414,7 +414,7 @@
                                             </label>
                                         </div>
                                         <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
-                                            <input class="form-check-input" 
+                                            <input class="form-check-input"
                                                 type="checkbox"
                                                 id="field-multiple-${fieldIndex}-${newSectionId}"
                                                 name="section[${newSectionId}][fields][${fieldIndex}][is_multiple]"
@@ -424,23 +424,23 @@
                                                 Multiple values
                                             </label>
                                         </div>
-                                        <button type="button" 
+                                        <button type="button"
                                             class="btn btn-link text-danger btn-sm p-0"
                                             onclick="removeField(this)"
-                                            title="Remove Field" 
+                                            title="Remove Field"
                                             data-bs-toggle="tooltip"
                                             data-bs-placement="top">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
                                     </div>
                                 </div>
-                                <input type="hidden" 
+                                <input type="hidden"
                                     name="section[${newSectionId}][fields][${fieldIndex}][field_type]"
                                     value="${fieldType}">`;
 
                         if (fieldType === 'input') {
                             fieldsHTML += `
-                                <input class="form-control form-control-sm" 
+                                <input class="form-control form-control-sm"
                                     type="text"
                                     value=""
                                     placeholder="Text"
@@ -448,23 +448,23 @@
                                     disabled>`;
                         } else if (fieldType === 'image') {
                             fieldsHTML += `
-                                <input class="form-control form-control-sm" 
+                                <input class="form-control form-control-sm"
                                     type="file"
                                     name="section[${newSectionId}][fields][${fieldIndex}][value]"
                                     disabled>`;
                             if (fieldDataValue) {
                                 fieldsHTML += `
                                 <small class="text-muted">Current: ${fieldDataValue}</small>
-                                <input type="hidden" 
+                                <input type="hidden"
                                     name="section[${newSectionId}][fields][${fieldIndex}][current_value]"
                                     value="${fieldDataValue}">`;
                             }
                         } else if (fieldType === 'textarea') {
                             fieldsHTML += `
-                            <textarea class="form-control form-control-sm" 
-                                rows="3" 
+                            <textarea class="form-control form-control-sm"
+                                rows="3"
                                 placeholder="Textarea"
-                                name="section[${newSectionId}][fields][${fieldIndex}][value]" 
+                                name="section[${newSectionId}][fields][${fieldIndex}][value]"
                                 disabled></textarea>`;
                         }
 
@@ -474,7 +474,7 @@
                 }
 
                 const newSectionHTML = `
-                <div class="accordion-item mb-2" id="${newSectionId}">
+                <div class="accordion-item mb-2 card" id="${newSectionId}">
                     <h2 class="accordion-header const-accordion tb-reltv" id="heading-${newSectionId}">
                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                             data-bs-target="#${newSectionId}-collapse" aria-expanded="false"
@@ -520,21 +520,21 @@
                         aria-labelledby="heading-${newSectionId}"
                         data-bs-parent="#accordionExample">
                         <div class="accordion-body">
-                            <input type="hidden" 
+                            <input type="hidden"
                                 name="section[${newSectionId}][data][id]"
-                                class="const-section-id" 
+                                class="const-section-id"
                                 value="${newSectionId}">
                             <input type="hidden"
                                 name="section[${newSectionId}][data][order]"
-                                class="const-section-order" 
+                                class="const-section-order"
                                 value="${newSectionOrder}">
                             <input type="hidden"
                                 name="section[${newSectionId}][data][section_type]"
-                                class="const-section-type" 
+                                class="const-section-type"
                                 value="${sectionType}">
                             <input type="hidden"
                                 name="section[${newSectionId}][data][is_listable]"
-                                class="const-section-listable" 
+                                class="const-section-listable"
                                 value="${isListable}">
                             <input type="hidden"
                                 name="section[${newSectionId}][data][related_section_id]"
@@ -542,7 +542,7 @@
                                 value="${relatedSectionId}">
                             <input type="hidden"
                                 name="section[${newSectionId}][data][relation]"
-                                class="const-section-relation" 
+                                class="const-section-relation"
                                 value="${relation}">
                             <div class="card p-4 alert alert-primary">
                                 <p>
