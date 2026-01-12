@@ -64,7 +64,7 @@
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Creation actions">
 
                                     <button class="btn btn-outline-primary" type="button" data-id="{{$listableSection->id}}"
-                                            id="bulk-upload-btn">
+                                            id="bulk-upload-btn" data-headers='@json($listableSection->fields->pluck("field_name"))'>
                                         <i class="fas fa-upload"></i> Bulk Upload
                                     </button>
 
@@ -211,7 +211,7 @@
 
 @push('custom-modals')
     <div class="modal fade" id="bulk-upload-modal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 900px">
             <div class="modal-content position-relative">
                 <div class="position-absolute top-0 end-0 mt-2 me-2 z-1">
                     <button class="btn-close btn btn-sm btn-circle d-flex flex-center transition-base"
@@ -231,6 +231,13 @@
                                 <input class="form-control form-control-sm" type="file" name="module_file"
                                        id="module_file" required>
                             </div>
+                            <div class="mb-3">
+                                <button type="button" id="downloadSampleBtn" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-download me-1"></i> Download Sample
+                                </button>
+                            </div>
+                            <div id="samplePreviewContainer" class="mt-3"></div>
+
                         </div>
                     </div>
 
@@ -308,9 +315,96 @@
 
             $('#bulk-upload-btn').click(function () {
                 const section_id = $(this).data('id')
+                const headers = $(this).data('headers');
                 $('#bulk-upload-modal').find('#importForm input[name="section_id"]').val(section_id)
                 $('#bulk-upload-modal').modal('show')
+
+                $('#downloadSampleBtn').data('headers', headers);
             })
+
+            // Function to generate dummy data
+            function generateDummyData(headers, rowCount = 5) {
+                const data = [];
+                for (let i = 0; i < rowCount; i++) {
+                    const row = headers.map(header => {
+                        if (/image/i.test(header)) {
+                            return 'https://via.placeholder.com/150x100.png?text=Image';
+                        } else if (/textarea/i.test(header)) {
+                            return 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+                        } else {
+                            return `Lorem ${i + 1}`;
+                        }
+                    });
+                    data.push(row);
+                }
+                return data;
+            }
+
+// Function to build HTML table
+            function buildPreviewTable(headers, data) {
+                let html = '<table class="table table-bordered table-sm"><thead><tr>';
+                headers.forEach(header => {
+                    html += `<th>${header}</th>`;
+                });
+                html += '</tr></thead><tbody>';
+
+                data.forEach(row => {
+                    html += '<tr>';
+                    row.forEach(cell => {
+                        html += `<td>${cell}</td>`;
+                    });
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table>';
+                return html;
+            }
+
+// Function to generate CSV content
+            function generateCSV(headers, data) {
+                let csvContent = '';
+                csvContent += headers.join(',') + '\n';
+                data.forEach(row => {
+                    csvContent += row.join(',') + '\n';
+                });
+                return csvContent;
+            }
+
+// When Bulk Upload modal opens
+            $('#bulk-upload-btn').click(function () {
+                const section_id = $(this).data('id');
+                const headers = $(this).data('headers'); // array of headers
+
+                $('#bulk-upload-modal').find('#importForm input[name="section_id"]').val(section_id);
+                $('#bulk-upload-modal').modal('show');
+
+                // Generate dummy data and show preview immediately
+                const dummyData = generateDummyData(headers);
+                const tableHtml = buildPreviewTable(headers, dummyData);
+                $('#samplePreviewContainer').html(tableHtml);
+
+                // Save dummy data for CSV download
+                $('#downloadCsvBtn').data('headers', headers);
+                $('#downloadCsvBtn').data('dummyData', dummyData);
+            });
+
+// Download CSV when button clicked
+            $('#downloadCsvBtn').click(function() {
+                const headers = $(this).data('headers');
+                const data = $(this).data('dummyData');
+
+                const csvContent = generateCSV(headers, data);
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'sample.csv');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            });
 
             $('#importForm').on('submit', function (e) {
                 e.preventDefault();
