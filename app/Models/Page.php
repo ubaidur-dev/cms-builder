@@ -10,7 +10,7 @@ class Page extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'is_cms', 'icon'];
+    protected $fillable = ['name', 'slug', 'is_cms', 'icon', 'meta_title', 'meta_description'];
 
     public function sections()
     {

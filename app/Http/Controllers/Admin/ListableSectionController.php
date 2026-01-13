@@ -49,6 +49,8 @@ class ListableSectionController extends Controller
             $item = PageSectionItem::create([
                 'page_section_id' => $section->id,
                 'order' => $maxOrder + 1,
+                'meta_title' => $request->meta_title,
+                'meta_description' => $request->meta_description,
             ]);
 
             foreach ($request->fields ?? [] as $fieldId => $value) {
@@ -95,6 +97,11 @@ class ListableSectionController extends Controller
     {
         try {
             DB::beginTransaction();
+
+            $item->update([
+                'meta_title' => $request->meta_title,
+                'meta_description' => $request->meta_description,
+            ]);
 
             foreach ($request->fields ?? [] as $fieldId => $value) {
                 $field = $section->fields->where('id', $fieldId)->first();

@@ -1,6 +1,5 @@
 @extends('admin.layouts.app')
 @section('content')
-
     @include('admin.layouts.partials.topbar')
 
     <div class="card mb-3">
@@ -11,8 +10,8 @@
                     <p class="text-muted mb-0">Page: {{ $page->name }}</p>
                 </div>
                 <div class="col-auto">
-                    <a href="{{ route('admin.cms-builder.pages.listable-sections.index', $page->id). '?section_id=' . $section->id }}"
-                       class="btn btn-secondary">
+                    <a href="{{ route('admin.cms-builder.pages.listable-sections.index', $page->id) . '?section_id=' . $section->id }}"
+                        class="btn btn-secondary">
                         <i class="fas fa-arrow-left me-1"></i> Back to Items
                     </a>
                 </div>
@@ -21,7 +20,7 @@
     </div>
 
     <form action="{{ route('admin.cms-builder.pages.sections.items.update', [$page->id, $section->id, $item->id]) }}"
-          method="POST" enctype="multipart/form-data">
+        method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -31,7 +30,21 @@
             </div>
             <div class="card-body">
                 <div class="row g-3">
-                    @foreach($section->fields as $field)
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Meta Title</label>
+                            <input type="text" class="form-control" name="meta_title" value="{{ $item->meta_title ?? '' }}"
+                                placeholder="Enter Meta Title" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Meta Description</label>
+                            <input type="text" class="form-control" name="meta_description"
+                                value="{{ $item->meta_description ?? '' }}" placeholder="Enter Meta Description">
+                        </div>
+                    </div>
+                    @foreach ($section->fields as $field)
                         <div class="col-12">
                             <div class="mb-3">
                                 <label class="form-label fw-bold">{{ $field->field_name }}</label>
@@ -41,42 +54,35 @@
                                     $currentValue = $fieldData ? $fieldData->value : '';
                                 @endphp
 
-                                @if($field->field_type === 'input')
+                                @if ($field->field_type === 'input')
                                     <input type="text"
-                                           class="form-control @error('fields.' . $field->id) is-invalid @enderror"
-                                           name="fields[{{ $field->id }}]"
-                                           value="{{ old('fields.' . $field->id, $currentValue) }}"
-                                           placeholder="Enter {{ $field->field_name }}"
-                                           required>
-
+                                        class="form-control @error('fields.' . $field->id) is-invalid @enderror"
+                                        name="fields[{{ $field->id }}]"
+                                        value="{{ old('fields.' . $field->id, $currentValue) }}"
+                                        placeholder="Enter {{ $field->field_name }}" required>
                                 @elseif($field->field_type === 'textarea')
-                                    <textarea class="form-control summernote @error('fields.' . $field->id) is-invalid @enderror"
-                                              rows="5"
-                                              name="fields[{{ $field->id }}]"
-                                              placeholder="Enter {{ $field->field_name }}"
-                                              required>{{ old('fields.' . $field->id, $currentValue) }}</textarea>
-
+                                    <textarea class="form-control summernote @error('fields.' . $field->id) is-invalid @enderror" rows="5"
+                                        name="fields[{{ $field->id }}]" placeholder="Enter {{ $field->field_name }}" required>{{ old('fields.' . $field->id, $currentValue) }}</textarea>
                                 @elseif($field->field_type === 'image')
                                     <div class="row align-items-center">
                                         <div class="col-md-6">
                                             <input type="file"
-                                                   class="form-control @error('fields.' . $field->id) is-invalid @enderror"
-                                                   name="fields[{{ $field->id }}]"
-                                                   accept="image/*">
+                                                class="form-control @error('fields.' . $field->id) is-invalid @enderror"
+                                                name="fields[{{ $field->id }}]" accept="image/*">
                                             <small class="form-text text-muted">
                                                 Leave empty to keep current image.
                                             </small>
                                         </div>
-                                        @if($currentValue)
+                                        @if ($currentValue)
                                             <div class="col-md-6">
                                                 <div class="current-image">
                                                     <small class="text-muted d-block mb-1">Current Image:</small>
                                                     <img src="{{ $item->getFirstMediaUrl('section-items') ?? '' }}"
-                                                         alt="{{ $field->field_name }}"
-                                                         class="img-thumbnail"
-                                                         style="max-height: 100px;">
+                                                        alt="{{ $field->field_name }}" class="img-thumbnail"
+                                                        style="max-height: 100px;">
                                                     <div class="mt-2">
-                                                        <a href="{{ $item->getFirstMediaUrl('section-items') ?? '' }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                        <a href="{{ $item->getFirstMediaUrl('section-items') ?? '' }}"
+                                                            target="_blank" class="btn btn-sm btn-outline-primary">
                                                             <i class="fas fa-external-link-alt me-1"></i> View Full Size
                                                         </a>
                                                     </div>
@@ -87,7 +93,7 @@
                                 @endif
 
                                 @error('fields.' . $field->id)
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -115,7 +121,6 @@
             </div>
         </div>
     </form>
-
 @endsection
 
 @push('custom-script')

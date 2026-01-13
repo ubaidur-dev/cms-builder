@@ -336,7 +336,7 @@
                             </button>
                             <button class="btn btn-danger btn-sm mt-3" id="cancel" type="button"
                                 style="display: none">
-                                <i class="fas fa-window-close me-1"></i> Cancel
+                                <i class="fas fa-times me-1"></i> Cancel
                             </button>
                             <button class="btn btn-success btn-sm mt-3" id="update-section" style="display: none"
                                 type="button">

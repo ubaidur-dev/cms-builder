@@ -14,6 +14,8 @@ class PageSectionItem extends Model implements HasMedia
     protected $fillable = [
         'page_section_id',
         'order',
+        'meta_title',
+        'meta_description',
     ];
 
     public function section()
