@@ -37,6 +37,17 @@
                 @foreach($section->fields as $field)
                 <div class="col-12">
                     <div class="mb-3 field-wrapper">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Meta Title</label>
+                                <input type="text" class="form-control" name="meta_title" value="{{ $page->meta_title ?? $page->name }}" placeholder="Enter Meta Title">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Meta Description</label>
+                                <input type="text" class="form-control" name="meta_description" value="{{ $page->meta_description ?? '' }}" placeholder="Enter Meta Description">
+                            </div>
+                        </div>
+
                         <label class="form-label fw-bold">{{ $field->field_name }}</label>
 
                         @php

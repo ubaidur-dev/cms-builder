@@ -22,6 +22,16 @@ class CmsPageController extends Controller
     public function updatePageData(Request $request, Page $page)
     {
         try {
+            $request->validate([
+                'meta_title' => 'nullable|string|max:255',
+                'meta_description' => 'nullable|string|max:255',
+            ]);
+
+            $page->update([
+                'meta_title' => $request->meta_title,
+                'meta_description' => $request->meta_description,
+            ]);
+
             foreach ($request->fields ?? [] as $fieldId => $value) {
                 $field = PageSectionField::find($fieldId);
 
