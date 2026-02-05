@@ -42,6 +42,12 @@
                             <i class="fas fa-images me-1"></i> Logo Settings
                         </button>
                     </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button"
+                            role="tab" aria-controls="login" aria-selected="false">
+                            <i class="fas fa-user-lock me-1"></i> Login Settings
+                        </button>
+                    </li>
                 </ul>
             </div>
 
@@ -278,6 +284,28 @@
                             @php $footerLogo = \App\Models\Setting::where('key','footer_logo')->first(); @endphp
                             @if ($footerLogo && $footerLogo->getFirstMediaUrl('logos'))
                                 <img src="{{ $footerLogo->getFirstMediaUrl('logos') }}" class="img-thumbnail mt-2"
+                                    style="max-height:80px;">
+                            @endif
+                        </div>
+
+                    </div>
+
+                    <div class="tab-pane fade" id="login" role="tabpanel" aria-labelledby="login-tab"
+                        tabindex="0">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Login Form Title</label>
+                            <input type="text" class="form-control" name="login_title" placeholder="Enter Login Title"
+                            value="{{ \App\Models\Setting::getValue('login_title', 'website') }}"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Login Form Image</label>
+                            <input type="file" class="form-control" name="login_image" accept="image/*">
+                            @php $loginImage = \App\Models\Setting::where('key','login_image')->first(); @endphp
+                            @if ($loginImage && $loginImage->getFirstMediaUrl('logos'))
+                                <img src="{{ $loginImage->getFirstMediaUrl('logos') }}" class="img-thumbnail mt-2"
                                     style="max-height:80px;">
                             @endif
                         </div>

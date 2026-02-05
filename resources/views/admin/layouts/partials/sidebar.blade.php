@@ -371,7 +371,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->is('admin/profile-settings*') ? 'active' : '' }}">
+                            <a class="nav-link {{ request()->is('admin/profile-settings*') ? 'active' : '' }}"
+                                href="{{ route('admin.settings.profile') }}">
                                 <div class="d-flex align-items-center">
                                     <span class="nav-link-text ps-1">Profile Settings</span>
                                 </div>
