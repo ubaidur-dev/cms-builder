@@ -10,8 +10,7 @@
     <!-- ===============================================-->
     <!--    Document Title-->
     <!-- ===============================================-->
-    <title>Dashboard &amp; Web App Template</title>
-
+    <title>{{ config('app.name') }}</title>
 
     <!-- ===============================================-->
     <!--    Favicons-->
@@ -70,9 +69,22 @@
             container.classList.add('container-fluid');
           }
         </script>
+
+        @php
+          $loginTitle = \App\Models\Setting::where('key','login_title')->first();
+
+          $loginImage = \App\Models\Setting::where('key','login_image')->first();
+
+
+          if($loginImage && $loginImage->getFirstMediaUrl('logos')){
+            $loginBgUrl = $loginImage->getFirstMediaUrl('logos');
+          } else {
+            $loginBgUrl = asset('admin/assets/img/generic/14.jpg');
+          }
+        @endphp
         <div class="row min-vh-100 bg-100">
           <div class="col-6 d-none d-lg-block position-relative">
-            <div class="bg-holder" style="background-image:url({{asset('admin/assets/img/generic/14.jpg')}});background-position: 50% 20%;">
+            <div class="bg-holder" style="background-image: url('{{ $loginBgUrl }}'); background-position: 50% 20%;">
             </div>
             <!--/.bg-holder-->
 
@@ -81,7 +93,7 @@
             <div class="row justify-content-center g-0">
               <div class="col-lg-9 col-xl-8 col-xxl-6">
                 <div class="card">
-                  <div class="card-header bg-circle-shape bg-shape text-center p-2"><a class="font-sans-serif fw-bolder fs-5 z-1 position-relative link-light" href="#" data-bs-theme="light">falcon</a></div>
+                  <div class="card-header bg-circle-shape bg-shape text-center p-2"><a class="font-sans-serif fw-bolder fs-5 z-1 position-relative link-light" href="#" data-bs-theme="light">{{ $loginTitle->value }}</a></div>
                   <div class="card-body p-4">
                     <div class="row flex-between-center">
                       <div class="col-auto">

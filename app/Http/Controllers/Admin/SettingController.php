@@ -44,6 +44,8 @@ class SettingController extends Controller
             $this->updateOrCreateSetting('facebook_url', $request->facebook_url, 'social');
             $this->updateOrCreateSetting('instagram_url', $request->instagram_url, 'social');
 
+            $this->updateOrCreateSetting('login_title', $request->login_title, 'website');
+
             if ($request->hasFile('dashboard_logo')) {
                 $setting = Setting::where('key', 'dashboard_logo')->first();
                 if (!$setting) {
@@ -69,6 +71,15 @@ class SettingController extends Controller
                 }
                 $setting->clearMediaCollection('logos');
                 $setting->addMediaFromRequest('footer_logo')->toMediaCollection('logos');
+            }
+
+            if ($request->hasFile('login_image')) {
+                $setting = Setting::where('key', 'login_image')->first();
+                if (!$setting) {
+                    $setting = Setting::create(['key' => 'login_image', 'group' => 'website']);
+                }
+                $setting->clearMediaCollection('logos');
+                $setting->addMediaFromRequest('login_image')->toMediaCollection('logos');
             }
 
             return back()->with('success', 'Settings updated successfully!');
