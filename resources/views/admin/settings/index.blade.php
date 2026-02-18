@@ -19,9 +19,9 @@
             <div class="card-header bg-light">
                 <ul class="nav nav-tabs card-header-tabs" id="settingsTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard"
-                            type="button" role="tab" aria-controls="dashboard" aria-selected="true">
-                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button"
+                            role="tab" aria-controls="login" aria-selected="false">
+                            <i class="fas fa-user-lock me-1"></i> Admin Settings
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -42,12 +42,6 @@
                             <i class="fas fa-images me-1"></i> Logo Settings
                         </button>
                     </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button"
-                            role="tab" aria-controls="login" aria-selected="false">
-                            <i class="fas fa-user-lock me-1"></i> Login Settings
-                        </button>
-                    </li>
                 </ul>
             </div>
 
@@ -56,31 +50,16 @@
                     <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab"
                         tabindex="0">
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Dashboard Title</label>
-                            <input type="text" class="form-control" name="dashboard_title"
-                                value="{{ \App\Models\Setting::getValue('dashboard_title', 'Dashboard') }}">
-                        </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Dashboard Logo</label>
-                            <input type="file" class="form-control" name="dashboard_logo" accept="image/*">
-                            @php $dashboardLogo = \App\Models\Setting::where('key','dashboard_logo')->first(); @endphp
-                            @if ($dashboardLogo && $dashboardLogo->getFirstMediaUrl('logos'))
-                                <img src="{{ $dashboardLogo->getFirstMediaUrl('logos') }}" class="img-thumbnail mt-2"
-                                    style="max-height:80px;">
-                            @endif
-                        </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Sidebar Background Color</label>
-                            <input type="color" class="form-control form-control-color" name="sidebar_bg_color"
-                                value="{{ \App\Models\Setting::getValue('sidebar_bg_color', '#2c7be5') }}">
-                        </div>
+                        
+
+                        
 
                     </div>
 
-                    <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab" tabindex="0">
+                    <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab"
+                        tabindex="0">
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Footer Title</label>
@@ -278,27 +257,12 @@
                             @endif
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Footer Logo</label>
-                            <input type="file" class="form-control" name="footer_logo" accept="image/*">
-                            @php $footerLogo = \App\Models\Setting::where('key','footer_logo')->first(); @endphp
-                            @if ($footerLogo && $footerLogo->getFirstMediaUrl('logos'))
-                                <img src="{{ $footerLogo->getFirstMediaUrl('logos') }}" class="img-thumbnail mt-2"
-                                    style="max-height:80px;">
-                            @endif
-                        </div>
 
                     </div>
 
                     <div class="tab-pane fade" id="login" role="tabpanel" aria-labelledby="login-tab"
                         tabindex="0">
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Login Form Title</label>
-                            <input type="text" class="form-control" name="login_title" placeholder="Enter Login Title"
-                            value="{{ \App\Models\Setting::getValue('login_title', 'website') }}"
-                            >
-                        </div>
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Login Form Image</label>
@@ -309,7 +273,26 @@
                                     style="max-height:80px;">
                             @endif
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dashboard Title</label>
+                            <input type="text" class="form-control" name="dashboard_title"
+                                value="{{ \App\Models\Setting::getValue('dashboard_title', 'Dashboard') }}">
+                        </div>
 
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dashboard Logo</label>
+                            <input type="file" class="form-control" name="dashboard_logo" accept="image/*">
+                            @php $dashboardLogo = \App\Models\Setting::where('key','dashboard_logo')->first(); @endphp
+                            @if ($dashboardLogo && $dashboardLogo->getFirstMediaUrl('logos'))
+                                <img src="{{ $dashboardLogo->getFirstMediaUrl('logos') }}" class="img-thumbnail mt-2"
+                                    style="max-height:80px;">
+                            @endif
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Sidebar Background Color</label>
+                            <input type="color" class="form-control form-control-color" name="sidebar_bg_color"
+                                value="{{ \App\Models\Setting::getValue('sidebar_bg_color', '#2c7be5') }}">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -389,7 +372,7 @@
                     if (stripeSandboxHelpText) {
                         stripeSandboxHelpText.style.opacity = '0.6';
                     }
-                    
+
                     if (stripeSandboxMode.checked) {
                         stripeSandboxMode.checked = false;
                         isStripeSandbox = false;
@@ -442,7 +425,7 @@
                     if (paypalSandboxHelpText) {
                         paypalSandboxHelpText.style.opacity = '0.6';
                     }
-                    
+
                     if (paypalSandboxMode.checked) {
                         paypalSandboxMode.checked = false;
                         isPayPalSandbox = false;
@@ -505,7 +488,7 @@
                             isValid = false;
                             errorMessages.push(
                                 'Stripe Private Test Key is required when Stripe Sandbox Mode is enabled'
-                                );
+                            );
                         }
                     } else {
                         const liveKey = document.querySelector('input[name="stripe_live_secret_key"]');
@@ -536,13 +519,13 @@
                             isValid = false;
                             errorMessages.push(
                                 'PayPal Sandbox Client ID is required when PayPal Sandbox Mode is enabled'
-                                );
+                            );
                         }
                         if (!sandboxSecret.value.trim()) {
                             isValid = false;
                             errorMessages.push(
                                 'PayPal Sandbox Client Secret is required when PayPal Sandbox Mode is enabled'
-                                );
+                            );
                         }
                     } else {
                         const liveClientId = document.querySelector('input[name="paypal_client_id"]');
@@ -557,7 +540,7 @@
                             isValid = false;
                             errorMessages.push(
                                 'PayPal Live Client Secret is required when PayPal Live Mode is enabled'
-                                );
+                            );
                         }
                     }
                 }
