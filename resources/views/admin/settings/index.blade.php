@@ -19,8 +19,8 @@
             <div class="card-header bg-light">
                 <ul class="nav nav-tabs card-header-tabs" id="settingsTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button"
-                            role="tab" aria-controls="login" aria-selected="false">
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login"
+                            type="button" role="tab" aria-controls="login" aria-selected="false">
                             <i class="fas fa-user-lock me-1"></i> Admin Settings
                         </button>
                     </li>
@@ -52,14 +52,13 @@
 
 
 
-                        
 
-                        
+
+
 
                     </div>
 
-                    <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab"
-                        tabindex="0">
+                    <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab" tabindex="0">
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Footer Title</label>
@@ -113,65 +112,65 @@
                     <div class="tab-pane fade" id="payment" role="tabpanel" aria-labelledby="payment-tab"
                         tabindex="0">
 
-                        <!-- Stripe Settings Section -->
                         <div class="card border mb-4">
                             <div class="card-header bg-light">
                                 <h6 class="mb-0"><i class="fas fa-cc-stripe me-2"></i>Stripe Settings</h6>
                             </div>
                             <div class="card-body">
+                                @php
+                                    $s_test_k = \App\Models\Setting::getValue('stripe_test_key');
+                                    $s_test_p = \App\Models\Setting::getValue('stripe_private_test_key');
+                                    $s_live_k = \App\Models\Setting::getValue('stripe_live_secret_key');
+                                    $s_live_p = \App\Models\Setting::getValue('stripe_private_live_key');
+
+                                    $stripeEnabled = \App\Models\Setting::getValue('stripe_enabled') == 'on';
+                                    $stripeSandbox = \App\Models\Setting::getValue('stripe_sandbox_mode') == 'on';
+
+                                    $showStripeSandbox = $stripeEnabled && ($stripeSandbox || !empty($s_test_k));
+                                    $showStripeLive = $stripeEnabled && (!$stripeSandbox && !empty($s_live_k));
+                                @endphp
+
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" name="stripe_enabled" value="on"
-                                        id="stripeEnabled"
-                                        {{ \App\Models\Setting::getValue('stripe_enabled') == 'on' ? 'checked' : '' }}>
+                                        id="stripeEnabled" {{ $stripeEnabled ? 'checked' : '' }}>
                                     <label class="form-check-label fw-semibold">Enable Stripe Payment Method</label>
                                 </div>
 
                                 <div class="form-check form-switch mb-4">
                                     <input class="form-check-input" type="checkbox" name="stripe_sandbox_mode"
-                                        value="on" id="stripeSandboxMode"
-                                        {{ \App\Models\Setting::getValue('stripe_sandbox_mode') == 'on' ? 'checked' : '' }}
-                                        {{ \App\Models\Setting::getValue('stripe_enabled') != 'on' ? 'disabled' : '' }}>
+                                        value="on" id="stripeSandboxMode" {{ $stripeSandbox ? 'checked' : '' }}
+                                        {{ !$stripeEnabled ? 'disabled' : '' }}>
                                     <label class="form-check-label fw-semibold">Enable Stripe Sandbox Mode</label>
-                                    <small class="form-text text-muted d-block">When enabled, test keys will be used for
-                                        payments</small>
                                 </div>
 
-                                <div id="stripeSandboxFields">
+                                <div id="stripeSandboxFields"
+                                    style="display: {{ $showStripeSandbox ? 'block' : 'none' }};">
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Stripe Test Key <span
                                                 class="text-danger">*</span></label>
                                         <input type="text" class="form-control stripe-field" name="stripe_test_key"
-                                            value="{{ \App\Models\Setting::getValue('stripe_test_key') }}"
-                                            {{ \App\Models\Setting::getValue('stripe_enabled') == 'on' && \App\Models\Setting::getValue('stripe_sandbox_mode') == 'on' ? 'required' : '' }}>
+                                            value="{{ $s_test_k }}">
                                     </div>
-
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Stripe Private Test Key <span
                                                 class="text-danger">*</span></label>
-                                        <input type="password" class="form-control stripe-field"
-                                            name="stripe_private_test_key"
-                                            value="{{ \App\Models\Setting::getValue('stripe_private_test_key') }}"
-                                            {{ \App\Models\Setting::getValue('stripe_enabled') == 'on' && \App\Models\Setting::getValue('stripe_sandbox_mode') == 'on' ? 'required' : '' }}>
+                                        <input type="text" class="form-control stripe-field"
+                                            name="stripe_private_test_key" value="{{ $s_test_p }}">
                                     </div>
                                 </div>
 
-                                <div id="stripeLiveFields">
+                                <div id="stripeLiveFields" style="display: {{ $showStripeLive ? 'block' : 'none' }};">
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Stripe Live Secret Key <span
                                                 class="text-danger">*</span></label>
                                         <input type="text" class="form-control stripe-field"
-                                            name="stripe_live_secret_key"
-                                            value="{{ \App\Models\Setting::getValue('stripe_live_secret_key') }}"
-                                            {{ \App\Models\Setting::getValue('stripe_enabled') == 'on' && \App\Models\Setting::getValue('stripe_sandbox_mode') != 'on' ? 'required' : '' }}>
+                                            name="stripe_live_secret_key" value="{{ $s_live_k }}">
                                     </div>
-
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">Stripe Private Live Key <span
                                                 class="text-danger">*</span></label>
-                                        <input type="password" class="form-control stripe-field"
-                                            name="stripe_private_live_key"
-                                            value="{{ \App\Models\Setting::getValue('stripe_private_live_key') }}"
-                                            {{ \App\Models\Setting::getValue('stripe_enabled') == 'on' && \App\Models\Setting::getValue('stripe_sandbox_mode') != 'on' ? 'required' : '' }}>
+                                        <input type="text" class="form-control stripe-field"
+                                            name="stripe_private_live_key" value="{{ $s_live_p }}">
                                     </div>
                                 </div>
                             </div>
@@ -182,68 +181,65 @@
                                 <h6 class="mb-0"><i class="fab fa-paypal me-2"></i>PayPal Settings</h6>
                             </div>
                             <div class="card-body">
+                                @php
+                                    $p_test_id = \App\Models\Setting::getValue('paypal_sandbox_client_id');
+                                    $p_test_sec = \App\Models\Setting::getValue('paypal_sandbox_client_secret');
+                                    $p_live_id = \App\Models\Setting::getValue('paypal_client_id');
+                                    $p_live_sec = \App\Models\Setting::getValue('paypal_client_secret');
+
+                                    $paypalEnabled = \App\Models\Setting::getValue('paypal_enabled') == 'on';
+                                    $paypalSandbox = \App\Models\Setting::getValue('paypal_sandbox_mode') == 'on';
+
+                                    $showPaypalSandbox = $paypalEnabled && ($paypalSandbox || !empty($p_test_id));
+                                    $showPaypalLive = $paypalEnabled && (!$paypalSandbox && !empty($p_live_id));
+                                @endphp
+
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" name="paypal_enabled" value="on"
-                                        id="paypalEnabled"
-                                        {{ \App\Models\Setting::getValue('paypal_enabled') == 'on' ? 'checked' : '' }}>
+                                        id="paypalEnabled" {{ $paypalEnabled ? 'checked' : '' }}>
                                     <label class="form-check-label fw-semibold">Enable PayPal Payment Method</label>
                                 </div>
 
                                 <div class="form-check form-switch mb-4">
                                     <input class="form-check-input" type="checkbox" name="paypal_sandbox_mode"
-                                        value="on" id="paypalSandboxMode"
-                                        {{ \App\Models\Setting::getValue('paypal_sandbox_mode') == 'on' ? 'checked' : '' }}
-                                        {{ \App\Models\Setting::getValue('paypal_enabled') != 'on' ? 'disabled' : '' }}>
+                                        value="on" id="paypalSandboxMode" {{ $paypalSandbox ? 'checked' : '' }}
+                                        {{ !$paypalEnabled ? 'disabled' : '' }}>
                                     <label class="form-check-label fw-semibold">Enable PayPal Sandbox Mode</label>
-                                    <small class="form-text text-muted d-block">When enabled, sandbox credentials will be
-                                        used for payments</small>
                                 </div>
 
-                                <div id="paypalSandboxFields">
+                                <div id="paypalSandboxFields"
+                                    style="display: {{ $showPaypalSandbox ? 'block' : 'none' }};">
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">PayPal Sandbox Client ID <span
                                                 class="text-danger">*</span></label>
                                         <input type="text" class="form-control paypal-field"
-                                            name="paypal_sandbox_client_id"
-                                            value="{{ \App\Models\Setting::getValue('paypal_sandbox_client_id') }}"
-                                            {{ \App\Models\Setting::getValue('paypal_enabled') == 'on' && \App\Models\Setting::getValue('paypal_sandbox_mode') == 'on' ? 'required' : '' }}>
-                                        <small class="form-text text-muted">For testing purposes only</small>
+                                            name="paypal_sandbox_client_id" value="{{ $p_test_id }}">
                                     </div>
-
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">PayPal Sandbox Client Secret <span
                                                 class="text-danger">*</span></label>
-                                        <input type="password" class="form-control paypal-field"
-                                            name="paypal_sandbox_client_secret"
-                                            value="{{ \App\Models\Setting::getValue('paypal_sandbox_client_secret') }}"
-                                            {{ \App\Models\Setting::getValue('paypal_enabled') == 'on' && \App\Models\Setting::getValue('paypal_sandbox_mode') == 'on' ? 'required' : '' }}>
-                                        <small class="form-text text-muted">For testing purposes only</small>
+                                        <input type="text" class="form-control paypal-field"
+                                            name="paypal_sandbox_client_secret" value="{{ $p_test_sec }}">
                                     </div>
                                 </div>
 
-                                <div id="paypalLiveFields">
+                                <div id="paypalLiveFields" style="display: {{ $showPaypalLive ? 'block' : 'none' }};">
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">PayPal Live Client ID <span
                                                 class="text-danger">*</span></label>
                                         <input type="text" class="form-control paypal-field" name="paypal_client_id"
-                                            value="{{ \App\Models\Setting::getValue('paypal_client_id') }}"
-                                            {{ \App\Models\Setting::getValue('paypal_enabled') == 'on' && \App\Models\Setting::getValue('paypal_sandbox_mode') != 'on' ? 'required' : '' }}>
+                                            value="{{ $p_live_id }}">
                                     </div>
-
                                     <div class="mb-3">
                                         <label class="form-label fw-semibold">PayPal Live Client Secret <span
                                                 class="text-danger">*</span></label>
-                                        <input type="password" class="form-control paypal-field"
-                                            name="paypal_client_secret"
-                                            value="{{ \App\Models\Setting::getValue('paypal_client_secret') }}"
-                                            {{ \App\Models\Setting::getValue('paypal_enabled') == 'on' && \App\Models\Setting::getValue('paypal_sandbox_mode') != 'on' ? 'required' : '' }}>
+                                        <input type="text" class="form-control paypal-field"
+                                            name="paypal_client_secret" value="{{ $p_live_sec }}">
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
-
                     <div class="tab-pane fade" id="logo" role="tabpanel" aria-labelledby="logo-tab"
                         tabindex="0">
 
@@ -337,135 +333,81 @@
     </style>
 
     <script>
+        
         document.addEventListener('DOMContentLoaded', function() {
             const stripeEnabled = document.getElementById('stripeEnabled');
             const stripeSandboxMode = document.getElementById('stripeSandboxMode');
             const stripeSandboxFields = document.getElementById('stripeSandboxFields');
             const stripeLiveFields = document.getElementById('stripeLiveFields');
             const stripeFields = document.querySelectorAll('.stripe-field');
-            const stripeSandboxLabel = stripeSandboxMode.closest('.form-check').querySelector('.form-check-label');
-            const stripeSandboxHelpText = stripeSandboxMode.closest('.form-check').querySelector('.form-text');
 
             const paypalEnabled = document.getElementById('paypalEnabled');
             const paypalSandboxMode = document.getElementById('paypalSandboxMode');
             const paypalSandboxFields = document.getElementById('paypalSandboxFields');
             const paypalLiveFields = document.getElementById('paypalLiveFields');
             const paypalFields = document.querySelectorAll('.paypal-field');
-            const paypalSandboxLabel = paypalSandboxMode.closest('.form-check').querySelector('.form-check-label');
-            const paypalSandboxHelpText = paypalSandboxMode.closest('.form-check').querySelector('.form-text');
 
             function toggleFields() {
-                const isStripeEnabled = stripeEnabled.checked;
-                const isStripeSandbox = stripeSandboxMode.checked;
+                const hasStripeTestKey = document.getElementsByName('stripe_test_key')[0].value.trim() !== '';
+                const hasStripeLiveKey = document.getElementsByName('stripe_live_secret_key')[0].value.trim() !==
+                '';
 
-                if (isStripeEnabled) {
-                    stripeSandboxMode.disabled = false;
-                    stripeSandboxMode.closest('.form-check').classList.remove('disabled-toggle');
-                    stripeSandboxLabel.classList.remove('disabled-toggle-label');
-                    if (stripeSandboxHelpText) {
-                        stripeSandboxHelpText.style.opacity = '1';
-                    }
-                } else {
-                    stripeSandboxMode.disabled = true;
-                    stripeSandboxMode.closest('.form-check').classList.add('disabled-toggle');
-                    stripeSandboxLabel.classList.add('disabled-toggle-label');
-                    if (stripeSandboxHelpText) {
-                        stripeSandboxHelpText.style.opacity = '0.6';
-                    }
-
-                    if (stripeSandboxMode.checked) {
-                        stripeSandboxMode.checked = false;
-                        isStripeSandbox = false;
-                    }
+                if (hasStripeTestKey || hasStripeLiveKey) {
+                    stripeEnabled.checked = true;
+                    if (hasStripeTestKey && !hasStripeLiveKey) stripeSandboxMode.checked = true;
                 }
 
+                const isStripeEnabled = stripeEnabled.checked;
+                const isStripeSandbox = stripeSandboxMode.checked;
+                stripeSandboxMode.disabled = !isStripeEnabled;
+
                 if (isStripeEnabled) {
-                    if (isStripeSandbox) {
-                        stripeSandboxFields.style.display = 'block';
-                        stripeLiveFields.style.display = 'none';
-                    } else {
-                        stripeSandboxFields.style.display = 'none';
-                        stripeLiveFields.style.display = 'block';
-                    }
+                    stripeSandboxFields.style.display = isStripeSandbox ? 'block' : 'none';
+                    stripeLiveFields.style.display = isStripeSandbox ? 'none' : 'block';
                 } else {
                     stripeSandboxFields.style.display = 'none';
                     stripeLiveFields.style.display = 'none';
                 }
 
                 stripeFields.forEach(field => {
-                    if (isStripeEnabled) {
-                        if ((isStripeSandbox && field.name.includes('test')) ||
-                            (!isStripeSandbox && field.name.includes('live'))) {
-                            field.required = true;
-                            field.closest('.mb-3').style.opacity = '1';
-                        } else {
-                            field.required = false;
-                            field.closest('.mb-3').style.opacity = '0.5';
-                        }
-                    } else {
-                        field.required = false;
-                        field.closest('.mb-3').style.opacity = '0.5';
-                    }
+                    const isRelevant = isStripeEnabled && (isStripeSandbox ? field.name.includes('test') :
+                        field.name.includes('live'));
+                    field.required = isRelevant;
+                    field.closest('.mb-3').style.opacity = isRelevant ? '1' : '0.5';
                 });
+
+                const hasPaypalTestKey = document.getElementsByName('paypal_sandbox_client_id')[0].value.trim() !==
+                    '';
+                const hasPaypalLiveKey = document.getElementsByName('paypal_client_id')[0].value.trim() !== '';
+
+                if (hasPaypalTestKey || hasPaypalLiveKey) {
+                    paypalEnabled.checked = true;
+                    if (hasPaypalTestKey && !hasPaypalLiveKey) paypalSandboxMode.checked = true;
+                }
 
                 const isPayPalEnabled = paypalEnabled.checked;
                 const isPayPalSandbox = paypalSandboxMode.checked;
+                paypalSandboxMode.disabled = !isPayPalEnabled;
 
                 if (isPayPalEnabled) {
-                    paypalSandboxMode.disabled = false;
-                    paypalSandboxMode.closest('.form-check').classList.remove('disabled-toggle');
-                    paypalSandboxLabel.classList.remove('disabled-toggle-label');
-                    if (paypalSandboxHelpText) {
-                        paypalSandboxHelpText.style.opacity = '1';
-                    }
-                } else {
-                    paypalSandboxMode.disabled = true;
-                    paypalSandboxMode.closest('.form-check').classList.add('disabled-toggle');
-                    paypalSandboxLabel.classList.add('disabled-toggle-label');
-                    if (paypalSandboxHelpText) {
-                        paypalSandboxHelpText.style.opacity = '0.6';
-                    }
-
-                    if (paypalSandboxMode.checked) {
-                        paypalSandboxMode.checked = false;
-                        isPayPalSandbox = false;
-                    }
-                }
-
-                if (isPayPalEnabled) {
-                    if (isPayPalSandbox) {
-                        paypalSandboxFields.style.display = 'block';
-                        paypalLiveFields.style.display = 'none';
-                    } else {
-                        paypalSandboxFields.style.display = 'none';
-                        paypalLiveFields.style.display = 'block';
-                    }
+                    paypalSandboxFields.style.display = isPayPalSandbox ? 'block' : 'none';
+                    paypalLiveFields.style.display = isPayPalSandbox ? 'none' : 'block';
                 } else {
                     paypalSandboxFields.style.display = 'none';
                     paypalLiveFields.style.display = 'none';
                 }
 
                 paypalFields.forEach(field => {
-                    if (isPayPalEnabled) {
-                        if ((isPayPalSandbox && field.name.includes('sandbox')) ||
-                            (!isPayPalSandbox && !field.name.includes('sandbox'))) {
-                            field.required = true;
-                            field.closest('.mb-3').style.opacity = '1';
-                        } else {
-                            field.required = false;
-                            field.closest('.mb-3').style.opacity = '0.5';
-                        }
-                    } else {
-                        field.required = false;
-                        field.closest('.mb-3').style.opacity = '0.5';
-                    }
+                    const isRelevant = isPayPalEnabled && (isPayPalSandbox ? field.name.includes(
+                        'sandbox') : !field.name.includes('sandbox'));
+                    field.required = isRelevant;
+                    field.closest('.mb-3').style.opacity = isRelevant ? '1' : '0.5';
                 });
             }
 
-            stripeEnabled.addEventListener('change', toggleFields);
-            stripeSandboxMode.addEventListener('change', toggleFields);
-            paypalEnabled.addEventListener('change', toggleFields);
-            paypalSandboxMode.addEventListener('change', toggleFields);
+            [stripeEnabled, stripeSandboxMode, paypalEnabled, paypalSandboxMode].forEach(el => {
+                el.addEventListener('change', toggleFields);
+            });
 
             toggleFields();
 
@@ -473,82 +415,7 @@
                 let isValid = true;
                 const errorMessages = [];
 
-                if (stripeEnabled.checked) {
-                    if (stripeSandboxMode.checked) {
-                        const testKey = document.querySelector('input[name="stripe_test_key"]');
-                        const privateTestKey = document.querySelector(
-                            'input[name="stripe_private_test_key"]');
-
-                        if (!testKey.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'Stripe Test Key is required when Stripe Sandbox Mode is enabled');
-                        }
-                        if (!privateTestKey.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'Stripe Private Test Key is required when Stripe Sandbox Mode is enabled'
-                            );
-                        }
-                    } else {
-                        const liveKey = document.querySelector('input[name="stripe_live_secret_key"]');
-                        const privateLiveKey = document.querySelector(
-                            'input[name="stripe_private_live_key"]');
-
-                        if (!liveKey.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'Stripe Live Secret Key is required when Stripe Live Mode is enabled');
-                        }
-                        if (!privateLiveKey.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'Stripe Private Live Key is required when Stripe Live Mode is enabled');
-                        }
-                    }
-                }
-
-                if (paypalEnabled.checked) {
-                    if (paypalSandboxMode.checked) {
-                        const sandboxClientId = document.querySelector(
-                            'input[name="paypal_sandbox_client_id"]');
-                        const sandboxSecret = document.querySelector(
-                            'input[name="paypal_sandbox_client_secret"]');
-
-                        if (!sandboxClientId.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'PayPal Sandbox Client ID is required when PayPal Sandbox Mode is enabled'
-                            );
-                        }
-                        if (!sandboxSecret.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'PayPal Sandbox Client Secret is required when PayPal Sandbox Mode is enabled'
-                            );
-                        }
-                    } else {
-                        const liveClientId = document.querySelector('input[name="paypal_client_id"]');
-                        const liveSecret = document.querySelector('input[name="paypal_client_secret"]');
-
-                        if (!liveClientId.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'PayPal Live Client ID is required when PayPal Live Mode is enabled');
-                        }
-                        if (!liveSecret.value.trim()) {
-                            isValid = false;
-                            errorMessages.push(
-                                'PayPal Live Client Secret is required when PayPal Live Mode is enabled'
-                            );
-                        }
-                    }
-                }
-
-                if (!isValid) {
-                    e.preventDefault();
-                    alert('Please fix the following errors:\n\n' + errorMessages.join('\n'));
-                }
+                    
             });
         });
     </script>
