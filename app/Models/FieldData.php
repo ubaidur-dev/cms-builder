@@ -13,7 +13,7 @@ class FieldData extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia, HasDefaultMediaConversions;
 
-    protected $fillable = ['page_section_field_id', 'value', 'item_id'];
+    protected $fillable = ['page_section_field_id', 'value', 'item_id', 'alt_text'];
 
     public function field()
     {

@@ -33,8 +33,8 @@
                     <div class="col-6">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Meta Title</label>
-                            <input type="text" class="form-control" name="meta_title" value="{{ $item->meta_title ?? '' }}"
-                                placeholder="Enter Meta Title" required>
+                            <input type="text" class="form-control" name="meta_title"
+                                value="{{ $item->meta_title ?? '' }}" placeholder="Enter Meta Title" required>
                         </div>
                     </div>
                     <div class="col-6">
@@ -72,6 +72,14 @@
                                             <small class="form-text text-muted">
                                                 Leave empty to keep current image.
                                             </small>
+                                            @if (isset($fieldData->id))
+                                                <input type="hidden" name="field_data_ids[{{ $field->id }}]"
+                                                    value="{{ $fieldData->id }}">
+                                            @endif
+                                            <input type="text"
+                                                class="form-control mt-2 @error('fields.' . $field->id . '.alt') is-invalid @enderror"
+                                                name="alt[{{ $field->id }}]" placeholder="Enter image alt text"
+                                                value="{{ old('alt.' . $field->id, $fieldData->alt_text ?? '') }}" />
                                         </div>
                                         @if ($currentValue)
                                             <div class="col-md-6">
