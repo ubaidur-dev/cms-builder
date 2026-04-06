@@ -55,12 +55,14 @@ class ListableSectionController extends Controller
 
             foreach ($request->fields ?? [] as $fieldId => $value) {
                 $field = $section->fields->where('id', $fieldId)->first();
+                $altText = $request->input("alt.$fieldId");
 
                 if ($field) {
                     $fieldData = FieldData::create([
                         'page_section_field_id' => $fieldId,
                         'value' => $value,
                         'item_id' => $item->id,
+                        'alt_text' => $altText,
                     ]);
 
                     if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
@@ -128,6 +130,7 @@ class ListableSectionController extends Controller
                             'page_section_field_id' => $fieldId,
                             'value' => $value,
                             'item_id' => $item->id,
+                            'alt_text' => $request->input("alt.$fieldId"),
                         ]);
 
                         if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
@@ -138,6 +141,20 @@ class ListableSectionController extends Controller
                             $fieldData->value = $fieldData->getFirstMediaUrl('section-items');
                             $fieldData->save();
                         }
+                    }
+                }
+            }
+
+            if ($request->has('field_data_ids')) {
+                foreach ($request->field_data_ids as $index => $id) {
+                    $fieldDataRecord = FieldData::find($id);
+
+                    if ($fieldDataRecord) {
+                        $newAltText = $request->input("alt.{$index}");
+
+                        $fieldDataRecord->update([
+                            'alt_text' => $newAltText
+                        ]);
                     }
                 }
             }
