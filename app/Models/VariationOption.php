@@ -12,7 +12,6 @@ class VariationOption extends Model
         'variation_id',
         'value',
         'slug',
-        'color',
         'image',
         'sort_order',
         'is_active',

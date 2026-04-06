@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+{{-- @extends('admin.layouts.app')
 @section('content')
 
 @include('admin.layouts.partials.topbar')
@@ -95,7 +95,7 @@
                             @foreach(old('options') as $index => $option)
                             <div class="option-row mb-3 p-3 border rounded">
                                 <div class="row g-2">
-                                    <div class="col-md-5">
+                                    <div class="col-md-10">
                                         <label class="form-label">Option Value <span class="text-danger">*</span></label>
                                         <input type="text"
                                                class="form-control"
@@ -103,14 +103,6 @@
                                                value="{{ $option['value'] ?? '' }}"
                                                placeholder="e.g., Small, Red, Cotton"
                                                required>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <label class="form-label">Color Code</label>
-                                        <input type="color"
-                                               class="form-control form-control-color"
-                                               name="options[{{ $index }}][color]"
-                                               value="{{ $option['color'] ?? '#000000' }}"
-                                               title="Choose color">
                                     </div>
                                     <div class="col-md-2">
                                         <label class="form-label">&nbsp;</label>
@@ -124,7 +116,7 @@
                         @else
                         <div class="option-row mb-3 p-3 border rounded">
                             <div class="row g-2">
-                                <div class="col-md-5">
+                                <div class="col-md-10">
                                     <label class="form-label">Option Value <span class="text-danger">*</span></label>
                                     <input type="text"
                                            class="form-control"
@@ -132,14 +124,6 @@
                                            value=""
                                            placeholder="e.g., Small, Red, Cotton"
                                            required>
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">Color Code</label>
-                                    <input type="color"
-                                           class="form-control form-control-color"
-                                           name="options[0][color]"
-                                           value="#000000"
-                                           title="Choose color">
                                 </div>
                                 <div class="col-md-2">
                                     <label class="form-label">&nbsp;</label>
@@ -219,7 +203,7 @@
             const newRow = `
                 <div class="option-row mb-3 p-3 border rounded">
                     <div class="row g-2">
-                        <div class="col-md-5">
+                        <div class="col-md-10">
                             <label class="form-label">Option Value <span class="text-danger">*</span></label>
                             <input type="text"
                                    class="form-control"
@@ -227,14 +211,6 @@
                                    value=""
                                    placeholder="e.g., Small, Red, Cotton"
                                    required>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label">Color Code</label>
-                            <input type="color"
-                                   class="form-control form-control-color"
-                                   name="options[${optionCount}][color]"
-                                   value="#000000"
-                                   title="Choose color">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label">&nbsp;</label>
@@ -273,4 +249,33 @@
         });
     });
 </script>
+@endpush --}}
+
+@extends('admin.layouts.app')
+@section('content')
+
+@include('admin.layouts.partials.topbar')
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row flex-between-center">
+            <div class="col-md">
+                <h5 class="mb-2 mb-md-0">Create New Variation</h5>
+                <p class="text-muted mb-0">Add a new product variation type</p>
+            </div>
+            <div class="col-auto">
+                <a href="{{ route('admin.variations.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Variations
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@include('admin.variations.partials.form')
+
+@endsection
+
+@push('custom-script')
+@include('admin.variations.partials.form-script')
 @endpush
