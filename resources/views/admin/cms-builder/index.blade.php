@@ -106,7 +106,8 @@
         </div>
     </div>
 
-    <div class="modal fade" id="codeModal{{ $page->id }}" tabindex="-1">
+    @if (isset($page->id))
+        <div class="modal fade" id="codeModal{{ $page->id }}" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
 
@@ -146,6 +147,7 @@
             </div>
         </div>
     </div>
+    @endif
 
 @endsection
 
