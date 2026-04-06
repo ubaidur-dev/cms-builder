@@ -111,10 +111,12 @@ class RoleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Role $role)
+    public function destroy($id)
     {
+        $role = \App\Models\Role::findOrFail($id);
+
         try {
-            if ($role->users()->count() > 0) {
+            if ($role->users()->count()) { 
                 return redirect()->route('admin.roles.index')
                     ->with('error', 'Cannot delete role. There are users assigned to this role.');
             }

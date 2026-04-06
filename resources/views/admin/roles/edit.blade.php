@@ -62,7 +62,7 @@
                     </div>
                 </div>
 
-                <div class="col-12">
+                {{-- <div class="col-12">
                     <div class="mb-3">
                         <label class="form-label fw-bold">
                             Assign Permissions <span class="text-danger">*</span>
@@ -101,6 +101,60 @@
                         <small class="form-text text-muted">
                             Select one or more permissions. You can search by permission name.
                         </small>
+                    </div>
+                </div> --}}
+                <div class="col-12">
+                    <label class="form-label fw-bold mb-3">
+                        Assign Permissions <span class="text-danger">*</span>
+                    </label>
+                
+                    <div class="card p-4 @error('permissions') border-danger @enderror shadow-sm">
+                        <div class="row">
+                            @php
+                                $oldPermissions = old('permissions', isset($role) ? $role->permissions->pluck('id')->toArray() : []);
+                            @endphp
+                
+                            @foreach($permissions->groupBy(function($item) {
+                                $parts = explode('.', $item->name);
+                                return $parts[0] ?? 'general';
+                            }) as $group => $groupPermissions)
+                                
+                                <div class="col-md-4 mb-4 permission-group">
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                        <h6 class="text-primary fw-bold mb-0 text-uppercase small">
+                                            <i class="fas fa-folder-open me-1"></i> {{ $group }}
+                                        </h6>
+                                        <label class="btn btn-xs btn-light-primary py-0 px-2 m-0 small border cursor-pointer" 
+                                               style="font-size: 10px; cursor: pointer;">
+                                            <input type="checkbox" class="d-none group-checker" data-group-target="{{ $group }}">
+                                            Select All
+                                        </label>
+                                    </div>
+                
+                                    <div class="permission-list" style="max-height: 250px; overflow-y: auto;">
+                                        @foreach($groupPermissions as $permission)
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input permission-checkbox-{{ $group }} checkbox-item" 
+                                                       type="checkbox" 
+                                                       name="permissions[]" 
+                                                       value="{{ $permission->id }}" 
+                                                       id="perm-{{ $permission->id }}"
+                                                       {{ in_array($permission->id, $oldPermissions) ? 'checked' : '' }}>
+                                                <label class="form-check-label small cursor-pointer" for="perm-{{ $permission->id }}">
+                                                    {{ ucwords(str_replace(['.', '_', $group], [' ', ' ', ''], $permission->name)) }}
+                                                </label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                
+                        @error('permissions')
+                            <div class="text-danger small mt-2">
+                                <i class="fas fa-exclamation-circle me-1"></i> {{ $message }}
+                            </div>
+                        @enderror
                     </div>
                 </div>
 
@@ -222,6 +276,14 @@
         $('#permissions-select').on('change', function() {
             $(this).removeClass('is-invalid');
             $(this).next('.invalid-feedback').remove();
+        });
+
+        document.querySelectorAll('.group-checker').forEach(checker => {
+            checker.addEventListener('change', function() {
+                const group = this.getAttribute('data-group-target');
+                const checkboxes = document.querySelectorAll('.permission-checkbox-' + group);
+                checkboxes.forEach(cb => cb.checked = this.checked);
+            });
         });
     });
 </script>

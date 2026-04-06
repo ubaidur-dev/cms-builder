@@ -63,44 +63,36 @@
                         @enderror
                     </div>
                 </div>
-
-                <div class="col-12">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">
-                            Assign Permissions <span class="text-danger">*</span>
-                        </label>
-                        
-                        @error('permissions')
-                        <div class="alert alert-danger">{{ $message }}</div>
-                        @enderror
-                        
-                        <select class="form-select @error('permissions') is-invalid @enderror" 
-                                name="permissions[]" 
-                                id="permissions-select" 
-                                multiple="multiple" 
-                                required>
-                            @foreach($permissions->groupBy(function($item) {
-                                $parts = explode('.', $item->name);
-                                return $parts[0] ?? 'general';
-                            }) as $group => $groupPermissions)
-                                <optgroup label="{{ ucfirst($group) }}">
-                                    @foreach($groupPermissions as $permission)
-                                        <option value="{{ $permission->id }}" 
-                                                {{ in_array($permission->id, old('permissions', [])) ? 'selected' : '' }}>
-                                            {{ $permission->name }}
-                                        </option>
-                                    @endforeach
-                                </optgroup>
-                            @endforeach
-                        </select>
-                        @error('permissions')
-                        <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
-                        <small class="form-text text-muted">
-                            Select one or more permissions. You can search by permission name.
-                        </small>
+            </div>
+        </div>
+        <div class="card p-3 @error('permissions') border-danger @enderror">
+            <div class="row">
+                @foreach($permissions->groupBy(function($item) {
+                    $parts = explode('.', $item->name);
+                    return $parts[0] ?? 'general';
+                }) as $group => $groupPermissions)
+                    <div class="col-md-4 mb-4 permission-group">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-2">
+                            <h6 class="text-primary mb-0">{{ ucfirst($group) }}</h6>
+                            <a href="javascript:void(0)" 
+                               class="text-muted small select-all" 
+                               data-group="{{ $group }}">Select All</a>
+                        </div>
+                        @foreach($groupPermissions as $permission)
+                            <div class="form-check">
+                                <input class="form-check-input permission-checkbox-{{ $group }}" 
+                                       type="checkbox" 
+                                       name="permissions[]" 
+                                       value="{{ $permission->id }}" 
+                                       id="perm-{{ $permission->id }}"
+                                       {{ in_array($permission->id, old('permissions', [])) ? 'checked' : '' }}>
+                                <label class="form-check-label" for="perm-{{ $permission->id }}">
+                                    {{ str_replace($group . '.', '', $permission->name) }}
+                                </label>
+                            </div>
+                        @endforeach
                     </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -130,39 +122,6 @@
 @push('custom-script')
 <script>
     $(document).ready(function() {
-        $('#permissions-select').select2({
-            theme: 'bootstrap-5',
-            placeholder: 'Select permissions...',
-            allowClear: true,
-            width: '100%',
-            closeOnSelect: false,
-            templateResult: formatPermission,
-            templateSelection: formatPermissionSelection
-        });
-
-        function formatPermission(permission) {
-            if (!permission.id) {
-                return permission.text;
-            }
-            
-            var $permission = $(
-                '<div class="permission-item">' + 
-                    '<span>' + permission.text + '</span>' +
-                '</div>'
-            );
-            return $permission;
-        }
-
-        function formatPermissionSelection(permission) {
-            if (!permission.id) {
-                return permission.text;
-            }
-            
-            var text = permission.text;
-            text = text.split('›').pop() || text;
-            return text.trim();
-        }
-
         $('input[name="name"]').on('blur', function() {
             let value = $(this).val().trim().toLowerCase();
             value = value.replace(/\s+/g, '_');
@@ -171,18 +130,34 @@
         });
 
         $('form').on('submit', function(e) {
-            const permissions = $('#permissions-select').val();
-            if (!permissions || permissions.length === 0) {
+            const checkedCount = $('input[name="permissions[]"]:checked').length;
+            
+            if (checkedCount === 0) {
                 e.preventDefault();
-                $('#permissions-select').addClass('is-invalid');
-                $('#permissions-select').after('<div class="invalid-feedback d-block">Please select at least one permission.</div>');
-                $('#permissions-select').focus();
+
+                alert('Please select at least one permission before saving.');
+
+                $('.permission-container').addClass('border-danger');
             }
         });
 
-        $('#permissions-select').on('change', function() {
-            $(this).removeClass('is-invalid');
-            $(this).next('.invalid-feedback').remove();
+        $(document).on('click', '.select-all', function(e) {
+            e.preventDefault();
+            
+            const groupName = $(this).data('group');
+            const checkboxes = $('.permission-checkbox-' + groupName);
+            
+            const allChecked = checkboxes.length === checkboxes.filter(':checked').length;
+
+            checkboxes.prop('checked', !allChecked);
+
+            $(this).text(allChecked ? 'Select All' : 'Unselect All');
+        });
+
+        $(document).on('change', 'input[name="permissions[]"]', function() {
+            if ($('input[name="permissions[]"]:checked').length > 0) {
+                $('.permission-container').removeClass('border-danger');
+            }
         });
     });
 </script>
