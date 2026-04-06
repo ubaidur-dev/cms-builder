@@ -45,7 +45,7 @@
                 </li>
 
                 {{-- Page Builder --}}
-                @if (Auth::user()->hasRole('developer'))
+                @if (Auth::user()?->hasRole('developer'))
                     <li class="nav-item">
                         <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
                             <div class="col-auto navbar-vertical-label">Page Builder
