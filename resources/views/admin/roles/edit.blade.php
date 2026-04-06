@@ -277,6 +277,14 @@
             $(this).removeClass('is-invalid');
             $(this).next('.invalid-feedback').remove();
         });
+
+        document.querySelectorAll('.group-checker').forEach(checker => {
+            checker.addEventListener('change', function() {
+                const group = this.getAttribute('data-group-target');
+                const checkboxes = document.querySelectorAll('.permission-checkbox-' + group);
+                checkboxes.forEach(cb => cb.checked = this.checked);
+            });
+        });
     });
 </script>
 
