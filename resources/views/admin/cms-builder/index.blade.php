@@ -108,45 +108,44 @@
 
     @if (isset($page->id))
         <div class="modal fade" id="codeModal{{ $page->id }}" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
 
-                <div class="modal-header d-flex justify-content-between">
-                    <h5 class="modal-title">Sample Blade Loop</h5>
-                    <button id="copyBtn{{ $page->id }}"
-                        class="btn btn-sm btn-outline-primary"
-                        onclick="copyCode('codeBlock{{ $page->id }}','copyBtn{{ $page->id }}')">
-                        Copy Code
-                    </button>
-                </div>
+                    <div class="modal-header d-flex justify-content-between">
+                        <h5 class="modal-title">Sample Blade Loop</h5>
+                        <button id="copyBtn{{ $page->id }}"
+                                class="btn btn-sm btn-outline-primary"
+                                onclick="copyCode('codeBlock{{ $page->id }}','copyBtn{{ $page->id }}')">
+                            Copy Code
+                        </button>
+                    </div>
 
-                <div class="modal-body">
+                    <div class="modal-body">
 
-                    @php
-                        $snippet = '
-@if(isset($pageData["Example Section"]["_items"]))
-    @foreach ($pageData["Example Section"]["_items"] as $example)
-        <div class="example-wrapper">
-            {{-- Fetching Image --}}
-            <figure class="example-image-container">
-                <img src="{{ isset($example["image"]) ? asset($example["image"]) : asset("front/images/example.webp") }}"
-                class="img-fluid" alt="example image">
-            </figure>
-            {{-- Fetching Text --}}
-            <h1>{{ $example["heading"] ?? "" }}</h1>
-        </div>
-    @endforeach
-@endif
-                        ';
-                    @endphp
+                        @php
+                            $snippet = '
+                                @if(isset($pageData["Example Section"]["_items"]))
+                                    @foreach ($pageData["Example Section"]["_items"] as $example)
+                                        <div class="example-wrapper">
+                                            {{-- Fetching Image --}}
+                                            <figure class="example-image-container">
+                                                <img src="{{ isset($example["image"]) ? asset($example["image"]) : asset("front/images/example.webp") }}"
+                                                class="img-fluid" alt="example image">
+                                            </figure>
+                                            {{-- Fetching Text --}}
+                                            <h1>{{ $example["heading"] ?? "" }}</h1>
+                                        </div>
+                                    @endforeach
+                                @endif';
+                        @endphp
 
-                <pre class="bg-dark text-light p-3 rounded">
+                        <pre class="bg-dark text-light p-3 rounded">
                     <code id="codeBlock{{ $page->id }}">{!! e($snippet) !!}</code>
                 </pre>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
     @endif
 
 @endsection
