@@ -83,6 +83,18 @@ class CmsPageController extends Controller
                 }
             }
 
+            if ($request->has('field_data_ids')) {
+                foreach ($request->field_data_ids as $fieldId => $dataId) {
+                    $fieldDataRecord = FieldData::find($dataId);
+            
+                    if ($fieldDataRecord) {
+                        $fieldDataRecord->update([
+                            'alt_text' => $request->input("alt.{$fieldId}")
+                        ]);
+                    }
+                }
+            }
+
             return back()->with('success', 'Page content updated successfully!');
 
         } catch (\Exception $e) {

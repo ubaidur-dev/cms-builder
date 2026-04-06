@@ -63,7 +63,11 @@
                                     <input type="file"
                                         class="form-control @error('fields.' . $field->id) is-invalid @enderror"
                                         name="fields[{{ $field->id }}]" accept="image/*" required>
-
+                                    <input type="text" 
+                                        class="form-control mt-2 @error('fields.' . $field->id . '.alt') is-invalid @enderror" 
+                                        name="alt[{{ $field->id }}]" 
+                                        placeholder="Enter image alt text"
+                                        value="{{ old('fields.'.$field->id.'.alt') }}">
                                     <small class="form-text text-muted">
                                         Supported formats: JPEG, PNG, GIF, WebP. Maximum file size: 5MB.
                                     </small>
