@@ -91,8 +91,8 @@
                 </div>
                 <div class="card-body">
                     <div id="options-container">
-                        @if(old('options'))
-                            @foreach(old('options') as $index => $option)
+                        @if (old('options'))
+                            @foreach (old('options') as $index => $option)
                             <div class="option-row mb-3 p-3 border rounded">
                                 <div class="row g-2">
                                     <div class="col-md-10">
@@ -253,29 +253,27 @@
 
 @extends('admin.layouts.app')
 @section('content')
+    @include('admin.layouts.partials.topbar')
 
-@include('admin.layouts.partials.topbar')
-
-<div class="card mb-3">
-    <div class="card-body">
-        <div class="row flex-between-center">
-            <div class="col-md">
-                <h5 class="mb-2 mb-md-0">Create New Variation</h5>
-                <p class="text-muted mb-0">Add a new product variation type</p>
-            </div>
-            <div class="col-auto">
-                <a href="{{ route('admin.variations.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Back to Variations
-                </a>
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h5 class="mb-2 mb-md-0">Create New Variation</h5>
+                    <p class="text-muted mb-0">Add a new product variation type</p>
+                </div>
+                <div class="col-auto">
+                    <a href="{{ route('admin.variations.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Variations
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-@include('admin.variations.partials.form')
-
+    @include('admin.variations.partials.form')
 @endsection
 
 @push('custom-script')
-@include('admin.variations.partials.form-script')
+    @include('admin.variations.partials.form-script')
 @endpush
