@@ -15,7 +15,9 @@ use App\Http\Controllers\ExportLogController;
 use App\Http\Controllers\Front\FrontController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VendorController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -113,6 +115,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/options/{optionId}', [VariationController::class, 'updateOption'])->name('options.update');
             Route::delete('/options/{optionId}', [VariationController::class, 'destroyOption'])->name('options.destroy');
         });
+
+        Route::prefix('units')->name('units.')->group(function () {
+            Route::get('/', [UnitController::class, 'index'])->name('index');
+            Route::get('/create', [UnitController::class, 'create'])->name('create');
+            Route::post('/', [UnitController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [UnitController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [UnitController::class, 'update'])->name('update');
+            Route::delete('/{id}', [UnitController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::resource('suppliers', VendorController::class);
 
         Route::group(['prefix' => 'export/logs', 'as' => 'export.logs.'], function () {
             Route::get('/', [ExportLogController::class, 'index'])->name('index');
