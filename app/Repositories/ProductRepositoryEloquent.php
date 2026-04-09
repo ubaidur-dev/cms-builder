@@ -40,6 +40,22 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
                 }
             }
 
+            if (!empty($data['variations'])) {
+                foreach ($data['variations'] as $variationData) {
+                    $variation = $product->variations()->create([
+                        'sku'            => !empty($variationData['sku']) ? $variationData['sku'] : $this->generateUniqueSKU(),
+                        'price'          => !empty($variationData['price']) ? $variationData['price'] : $data['base_price'],
+                        'sale_price'     => !empty($variationData['sale_price']) ? $variationData['sale_price'] : $data['sale_price'] ?? null,
+                        'stock_quantity' => !empty($variationData['stock_quantity']) ? $variationData['stock_quantity'] : $data['stock_quantity'],
+                        'manage_stock'   => $variationData['manage_stock'] ?? true,
+                        'weight'         => $variationData['weight'] ?? null,
+                        'is_active'      => $variationData['is_active'] ?? true,
+                    ]);
+
+                    $variation->variationOptions()->sync($variationData['option_ids']);
+                }
+            }
+
             return $product;
         });
     }
@@ -81,6 +97,37 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
                     if ($mediaItem) {
                         $mediaItem->delete();
                         // $product->clearMediaCollection('products');
+                    }
+                }
+            }
+
+            if (isset($data['deleted_variations'])) {
+                $product->variations()->whereIn('id', $data['deleted_variations'])->delete();
+            }
+
+            if (isset($data['variations']) && is_array($data['variations'])) {
+                foreach ($data['variations'] as $key => $variationData) {
+                    if (str_starts_with($key, 'new_') || empty($variationData['id'])) {
+                        $variation = $product->variations()->create([
+                            'sku'            => !empty($variationData['sku']) ? $variationData['sku'] : $this->generateUniqueSKU(),
+                            'price'          => !empty($variationData['price']) ? $variationData['price'] : $data['base_price'],
+                            'sale_price'     => !empty($variationData['sale_price']) ? $variationData['sale_price'] : ($data['sale_price'] ?? null),
+                            'stock_quantity' => $variationData['stock_quantity'] ?? 0,
+                            'is_active'      => isset($variationData['is_active']),
+                        ]);
+                    } else {
+                        $variation = $product->variations()->findOrFail($variationData['id']);
+                        $variation->update([
+                            'sku'            => !empty($variationData['sku']) ? $variationData['sku'] : $variation->sku,
+                            'price'          => !empty($variationData['price']) ? $variationData['price'] : $data['base_price'],
+                            'sale_price'     => !empty($variationData['sale_price']) ? $variationData['sale_price'] : ($data['sale_price'] ?? null),
+                            'stock_quantity' => $variationData['stock_quantity'] ?? 0,
+                            'is_active'      => isset($variationData['is_active']),
+                        ]);
+                    }
+
+                    if (!empty($variationData['option_ids'])) {
+                        $variation->variationOptions()->sync($variationData['option_ids']);
                     }
                 }
             }

@@ -85,6 +85,27 @@
                     </div>
                 </div>
             </div>
+
+            <div id="variations-card" class="card mb-4 d-none">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Product Variations</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div id="variations-table-container" class="d-none mt-4">
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle">
+                                    <thead class="table-light">
+                                        <tr id="variations-thead-row">
+                                        </tr>
+                                    </thead>
+                                    <tbody id="variations-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="col-lg-4">
@@ -173,6 +194,53 @@
                     </div>
                 </div>
             </div>
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Product Variations</h6>
+                </div>
+                <div class="card-body">
+                    <label class="form-label fw-bold">Select Variation Types</label>
+                    <div class="variation-checkboxes" style="max-height: 500px; overflow-y: auto;">
+                        @if($variations->isEmpty())
+                            <p class="text-muted mb-0">
+                                No variations found.
+                                <a href="{{ route('admin.variations.create') }}" target="_blank">
+                                    Create one here
+                                </a>
+                            </p>
+                        @else
+                            @foreach($variations as $variation)
+                                <div class="form-check px-4 py-2">
+                                    <input class="form-check-input variation-type-check"
+                                        type="checkbox"
+                                        value="{{ $variation->id }}"
+                                        id="variation_{{ $variation->id }}"
+                                        data-name="{{ $variation->name }}"
+                                        data-options='@json($variation->options->map(fn($o) => [
+                                            "id"             => $o->id,
+                                            "value"          => $o->value,
+                                            "variation_name" => $variation->name
+                                        ]))'>
+                                    <label class="form-check-label fw-semibold" for="variation_{{ $variation->id }}">
+                                        {{ $variation->name }}
+                                        <small class="text-muted fw-normal">
+                                            ({{ $variation->options->pluck('value')->join(', ') }})
+                                        </small>
+                                    </label>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    @error('variations')
+                        <div class="text-danger small">{{ $message }}</div>
+                    @enderror
+                    <button type="button"
+                            class="btn btn-secondary btn-sm mt-3"
+                            id="generateVariationsBtn">
+                        <i class="fas fa-magic me-1"></i> Generate Combinations
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -237,6 +305,143 @@
             e.preventDefault();
             $(this).find('i').toggleClass('fa-chevron-right fa-chevron-down');
             $(this).next('.category-children').slideToggle();
+        });
+
+        $('#generateVariationsBtn').on('click', function () {
+            const checkedBoxes = $('.variation-type-check:checked');
+
+            if (checkedBoxes.length === 0) {
+                Swal.fire({
+                    title: 'No Variations Selected',
+                    text: 'Please check at least one variation type.',
+                    icon: 'warning',
+                    confirmButtonColor: '#3085d6'
+                });
+                return;
+            }
+
+            const $btn = $(this);
+            $btn.prop('disabled', true)
+                .html('<i class="fas fa-spinner fa-spin me-1"></i> Generating...');
+
+            setTimeout(function () {
+
+                let optionGroups = [];
+                let variationNames = [];
+                checkedBoxes.each(function () {
+                    optionGroups.push($(this).data('options'));
+                    variationNames.push($(this).data('name'));
+                });
+
+                const combinations = cartesian(...optionGroups);
+
+                let theadRow = '';
+                variationNames.forEach(function (name) {
+                    theadRow += `<th>${name}</th>`;
+                });
+                theadRow += `
+                    <th>SKU</th>
+                    <th>Base Price</th>
+                    <th>Sale Price</th>
+                    <th>Stock</th>
+                    <th class="text-center">Active</th>
+                    <th class="text-center">Action</th>
+                `;
+                $('#variations-thead-row').html(theadRow);
+
+                let rows = '';
+                combinations.forEach(function (combo, index) {
+                    const comboArray = Array.isArray(combo) ? combo : [combo];
+                    const optionIds  = comboArray.map(o =>
+                        `<input type="hidden"
+                                name="variations[${index}][option_ids][]"
+                                value="${o.id}">`
+                    ).join('');
+
+                    let optionCells = '';
+                    comboArray.forEach(function (o) {
+                        optionCells += `<td><span class="fw-semibold">${o.value}</span></td>`;
+                    });
+
+                    rows += `
+                        <tr>
+                            ${optionCells}
+                            ${optionIds}
+                            <td>
+                                <input type="text"
+                                    class="form-control form-control-sm"
+                                    name="variations[${index}][sku]"
+                                    placeholder="Auto-generate">
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="number"
+                                        class="form-control"
+                                        name="variations[${index}][price]"
+                                        placeholder="0.00"
+                                        step="0.01"
+                                        min="0">
+                                </div>
+                            </td>
+                            <td>
+                                <input type="number"
+                                    class="form-control form-control-sm"
+                                    name="variations[${index}][sale_price]"
+                                    placeholder="0.00"
+                                    step="0.01"
+                                    min="0">
+                            </td>
+                            <td>
+                                <input type="number"
+                                    class="form-control form-control-sm"
+                                    name="variations[${index}][stock_quantity]"
+                                    placeholder="0"
+                                    min="0"
+                                    required>
+                            </td>
+                            <td class="text-center">
+                                <div class="form-check form-switch d-flex justify-content-center">
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        name="variations[${index}][is_active]"
+                                        value="1"
+                                        checked>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm remove-variation-row">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                $('#variations-tbody').html(rows);
+                $('#variations-card').removeClass('d-none');
+                $('#variations-table-container').removeClass('d-none');
+
+                $btn.prop('disabled', false)
+                    .html('<i class="fas fa-magic me-1"></i> Generate Combinations');
+
+            }, 400);
+        });
+
+        function cartesian(...arrays) {
+            return arrays.reduce((acc, curr) => {
+                return acc.flatMap(a =>
+                    curr.map(b => [...(Array.isArray(a) ? a : [a]), b])
+                );
+            });
+        }
+
+        $(document).on('click', '.remove-variation-row', function () {
+            $(this).closest('tr').remove();
+
+            if ($('#variations-tbody tr').length === 0) {
+                $('#variations-card').addClass('d-none');
+                $('#variations-table-container').addClass('d-none');
+            }
         });
     });
 </script>
