@@ -28,6 +28,15 @@ class ProductStoreRequest extends FormRequest
             'main_image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'weight' => 'nullable|numeric|min:0',
+
+            'variations'                  => 'nullable|array',
+            'variations.*.option_ids'     => 'required_with:variations|array|min:1',
+            'variations.*.option_ids.*'   => 'exists:variation_options,id',
+            'variations.*.sku'            => 'nullable|string',
+            'variations.*.price'          => 'nullable|numeric|min:0',
+            'variations.*.sale_price'     => 'nullable|numeric|min:0',
+            'variations.*.stock_quantity' => 'required_with:variations|integer|min:0',
+            'variations.*.is_active'      => 'boolean',
         ];
     }
 }
@@ -56,6 +65,20 @@ class ProductUpdateRequest extends FormRequest
             'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'weight' => 'nullable|numeric|min:0',
+            'is_active'   => 'nullable|boolean',
+            'is_featured' => 'nullable|boolean',
+
+            'variations'                  => 'nullable|array',
+            'variations.*.id'             => 'nullable|exists:product_variations,id',
+            'variations.*.option_ids'     => 'nullable|array|min:1',
+            'variations.*.option_ids.*'   => 'exists:variation_options,id',
+            'variations.*.sku'            => 'nullable|string',
+            'variations.*.price'          => 'nullable|numeric|min:0',
+            'variations.*.sale_price'     => 'nullable|numeric|min:0',
+            'variations.*.stock_quantity' => 'nullable|integer|min:0',
+            'variations.*.is_active'      => 'boolean',
+            'deleted_variations'          => 'nullable|array',
+            'deleted_variations.*'        => 'exists:product_variations,id',
         ];
     }
 }

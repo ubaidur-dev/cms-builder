@@ -7,6 +7,7 @@ use App\Models\ProductVariation;
 use App\Models\Variation;
 use App\Repositories\VariationRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class VariationController extends Controller
 {
@@ -36,7 +37,6 @@ class VariationController extends Controller
             'description' => 'nullable|string',
             'options' => 'required|array|min:1',
             'options.*.value' => 'required|string|max:255',
-            'options.*.color' => 'nullable|string|max:7',
         ]);
 
         try {
@@ -61,17 +61,37 @@ class VariationController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:variations,slug,' . $id,
-            'description' => 'nullable|string',
+            'name'            => 'required|string|max:255',
+            'slug'            => 'nullable|string|max:255|unique:variations,slug,' . $id,
+            'description'     => 'nullable|string',
+            'is_active'       => 'boolean',
+            'options'         => 'required|array|min:1',
+            'options.*.value' => 'required|string|max:255',
         ]);
 
         try {
-            $variation = $this->variationRepository->updateVariation($request->all(), $id);
+            $data = $request->all();
+            $data['is_active'] = $request->boolean('is_active');
+
+            $variation = Variation::findOrFail($id);
+
+            $variation->update([
+                'name'        => $data['name'],
+                'slug'        => $data['slug'] ?? Str::slug($data['name']),
+                'description' => $data['description'] ?? null,
+                'is_active'   => $data['is_active'],
+            ]);
+
+            $variation->options()->delete();
+            foreach ($data['options'] as $option) {
+                $variation->options()->create([
+                    'value' => $option['value'],
+                    'slug'  => Str::slug($option['value']),
+                ]);
+            }
 
             return redirect()->route('admin.variations.index')
                 ->with('success', 'Variation updated successfully.');
-
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', 'Error updating variation: ' . $e->getMessage())

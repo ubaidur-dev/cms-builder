@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductStoreRequest;
 use App\Http\Requests\Admin\ProductUpdateRequest;
 use App\Models\Category;
+use App\Models\Variation;
 use App\Repositories\ProductRepository;
 use App\Repositories\CategoryRepository;
 use Illuminate\Http\Request;
@@ -33,8 +34,9 @@ class ProductController extends Controller
     {
         $allCategories = Category::orderBy('name', 'asc')->get();
         $categories = $this->categoryRepository->buildCategoryTree($allCategories);
+        $variations    = Variation::with('options')->where('is_active', true)->get();
 
-        return view('admin.products.create', compact('categories'));
+        return view('admin.products.create', compact('categories', 'variations'));
     }
 
     public function store(ProductStoreRequest $request)
@@ -55,13 +57,27 @@ class ProductController extends Controller
         $product = $this->productRepository->find($id);
         $allCategories = Category::orderBy('name', 'asc')->get();
         $categories = $this->categoryRepository->buildCategoryTree($allCategories);
-        return view('admin.products.edit', compact('product', 'categories'));
+        $variations = Variation::with('options')->where('is_active', true)->get();
+
+        $product->load('variations.variationOptions');
+
+        return view('admin.products.edit', compact('product', 'categories', 'variations'));
     }
 
     public function update(ProductUpdateRequest $request, $id)
     {
         try {
-            $this->productRepository->updateProduct($request->validated(), $id);
+            $data = array_merge(
+                $request->validated(),
+                [
+                    'is_active'          => $request->has('is_active'),
+                    'is_featured'        => $request->has('is_featured'),
+                    'variations'         => $request->input('variations', []),
+                    'deleted_variations' => $request->input('deleted_variations', []),
+                ]
+            );
+
+            $this->productRepository->updateProduct($data, $id);
             return redirect()->route('admin.products.index')
                 ->with('success', 'Product updated successfully.');
         } catch (\Exception $e) {
