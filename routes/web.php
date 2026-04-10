@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ExportLogController;
 use App\Http\Controllers\Front\FrontController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
@@ -126,6 +127,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::resource('suppliers', VendorController::class);
+        Route::resource('purchase', PurchaseController::class);
 
         Route::group(['prefix' => 'export/logs', 'as' => 'export.logs.'], function () {
             Route::get('/', [ExportLogController::class, 'index'])->name('index');

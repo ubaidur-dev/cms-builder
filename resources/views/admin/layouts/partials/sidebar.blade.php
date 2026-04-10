@@ -261,7 +261,6 @@
                                 </li>
                             </ul>
                         </li>
-
                         <li class="nav-item">
                             <a class="nav-link dropdown-indicator {{ request()->is('admin/products*') ? 'active' : '' }}"
                                 href="#products" role="button" data-bs-toggle="collapse"
@@ -292,7 +291,36 @@
                                 </li>
                             </ul>
                         </li>
-
+                        <li class="nav-item">
+                            <a class="nav-link dropdown-indicator {{ request()->is('admin/purchases*') ? 'active' : '' }}"
+                                href="#purchases_collapse" role="button" data-bs-toggle="collapse"
+                                aria-expanded="{{ request()->is('admin/purchases*') ? 'true' : 'false' }}"
+                                aria-controls="purchases_collapse">
+                                <div class="d-flex align-items-center">
+                                    <span class="nav-link-icon"><span class="fas fa-shopping-cart"></span></span>
+                                    <span class="nav-link-text ps-1">Purchasing</span>
+                                </div>
+                            </a>
+                            <ul class="nav collapse {{ request()->is('admin/purchases*') ? 'show' : '' }}"
+                                id="purchases_collapse">
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request()->is('admin/purchases') ? 'active' : '' }}"
+                                        href="{{ route('admin.purchase.index') }}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text ps-1">All Purchases</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ request()->is('admin/purchases/create*') ? 'active' : '' }}"
+                                        href="{{ route('admin.purchase.create') }}">
+                                        <div class="d-flex align-items-center">
+                                            <span class="nav-link-text ps-1">Create Purchase</span>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link dropdown-indicator {{ request()->is('admin/orders*') ? 'active' : '' }}"
                                 href="#orders" role="button" data-bs-toggle="collapse"

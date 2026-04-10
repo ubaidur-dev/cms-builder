@@ -26,7 +26,6 @@
 
         <div class="row">
             <div class="col-lg-8">
-                {{-- Section 1: Basic Information --}}
                 <div class="card mb-4">
                     <div class="card-header bg-light">
                         <h6 class="mb-0">Basic Information</h6>
@@ -45,7 +44,6 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Official Business Name</label>
@@ -54,7 +52,6 @@
                                         placeholder="e.g. Acme Corp LLC">
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Email Address</label>
@@ -66,7 +63,6 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Phone Number</label>
@@ -74,7 +70,6 @@
                                         value="{{ old('phone', $vendor->phone ?? '') }}" placeholder="+1 234 567 890">
                                 </div>
                             </div>
-
                             <div class="col-md-12">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Physical Address</label>
@@ -84,8 +79,6 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Section 2: Business & Banking Details --}}
                 <div class="card mb-4">
                     <div class="card-header bg-light">
                         <h6 class="mb-0">Business & Banking Details</h6>
@@ -131,8 +124,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Section 3: Sidebar Branding & Status --}}
             <div class="col-lg-4">
                 <div class="card mb-4">
                     <div class="card-header bg-light">
@@ -148,20 +139,17 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-
                         @if (isset($vendor) && $vendor->logo)
                             <div class="mb-3 text-center">
                                 <img src="{{ asset('storage/' . $vendor->logo) }}" alt="Logo" class="img-thumbnail"
                                     style="max-height: 150px;">
                             </div>
                         @endif
-
                         <div class="mb-3">
                             <label class="form-label fw-bold">Website URL</label>
                             <input type="url" class="form-control" name="website"
                                 value="{{ old('website', $vendor->website ?? '') }}" placeholder="https://...">
                         </div>
-
                         <div class="form-check form-switch mt-4">
                             <input type="hidden" name="is_active" value="0">
                             <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
@@ -170,7 +158,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="card">
                     <div class="card-body">
                         <button type="submit" class="btn btn-primary w-100 mb-2">

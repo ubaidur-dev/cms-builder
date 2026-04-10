@@ -12,6 +12,7 @@ class ProductVariation extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'name',
         'product_id',
         'sku',
         'price',

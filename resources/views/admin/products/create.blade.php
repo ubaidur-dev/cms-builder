@@ -54,7 +54,7 @@
                         <div class="col-12">
                             <label class="form-label fw-bold">Description *</label>
                             <textarea class="form-control summernote @error('description') is-invalid @enderror"
-                                      rows="8" name="description" placeholder="Detailed product description" required>{{ old('description') }}</textarea>
+                                      rows="8" name="description" placeholder="Detailed product description">{{ old('description') }}</textarea>
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -352,11 +352,13 @@
                 let rows = '';
                 combinations.forEach(function (combo, index) {
                     const comboArray = Array.isArray(combo) ? combo : [combo];
+                    const variationName = comboArray.map(o => o.value).join('-');
                     const optionIds  = comboArray.map(o =>
                         `<input type="hidden"
                                 name="variations[${index}][option_ids][]"
                                 value="${o.id}">`
                     ).join('');
+                    const nameInput = `<input type="hidden" name="variations[${index}][name]" value="${variationName}">`;
 
                     let optionCells = '';
                     comboArray.forEach(function (o) {
@@ -367,6 +369,7 @@
                         <tr>
                             ${optionCells}
                             ${optionIds}
+                            ${nameInput}
                             <td>
                                 <input type="text"
                                     class="form-control form-control-sm"
@@ -396,8 +399,7 @@
                                     class="form-control form-control-sm"
                                     name="variations[${index}][stock_quantity]"
                                     placeholder="0"
-                                    min="0"
-                                    required>
+                                    min="0">
                             </td>
                             <td class="text-center">
                                 <div class="form-check form-switch d-flex justify-content-center">

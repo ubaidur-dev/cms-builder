@@ -6,6 +6,8 @@ use App\Repositories\CategoryRepository;
 use App\Repositories\CategoryRepositoryEloquent;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProductRepositoryEloquent;
+use App\Repositories\PurchaseRepository;
+use App\Repositories\PurchaseRepositoryEloquent;
 use App\Repositories\UnitRepository;
 use App\Repositories\UnitRepositoryEloquent;
 use App\Repositories\VariationRepository;
@@ -44,6 +46,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             VendorRepository::class,
             VendorRepositoryEloquent::class
+        );
+
+        $this->app->bind(
+            PurchaseRepository::class,
+            PurchaseRepositoryEloquent::class
         );
     }
 

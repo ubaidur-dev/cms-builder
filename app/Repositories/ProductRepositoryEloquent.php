@@ -43,6 +43,7 @@ class ProductRepositoryEloquent extends BaseRepository implements ProductReposit
             if (!empty($data['variations'])) {
                 foreach ($data['variations'] as $variationData) {
                     $variation = $product->variations()->create([
+                        'name'           => $variationData['name'],
                         'sku'            => !empty($variationData['sku']) ? $variationData['sku'] : $this->generateUniqueSKU(),
                         'price'          => !empty($variationData['price']) ? $variationData['price'] : $data['base_price'],
                         'sale_price'     => !empty($variationData['sale_price']) ? $variationData['sale_price'] : $data['sale_price'] ?? null,
