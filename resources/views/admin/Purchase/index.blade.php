@@ -66,6 +66,10 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm">
+                                            <a href="{{ route('admin.purchase.show', $purchase->id) }}"
+                                                class="btn btn-outline-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
                                             <a href="{{ route('admin.purchase.edit', $purchase->id) }}"
                                                 class="btn btn-outline-primary" title="Edit">
                                                 <i class="fas fa-edit"></i>

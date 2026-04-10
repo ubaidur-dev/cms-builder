@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Purchase;
 use App\Repositories\PurchaseRepository;
 use App\Repositories\UnitRepository;
 use App\Repositories\VendorRepository;
@@ -34,7 +35,7 @@ class PurchaseController extends Controller
      */
     public function create()
     {
-        $purchase = new \App\Models\Purchase();
+        $purchase = new Purchase;
         $vendors = $this->vendors->all();
         $units = $this->units->all();
         $products = \App\Models\Product::with('variations')->where('is_active', true)->get();
@@ -78,9 +79,17 @@ class PurchaseController extends Controller
      */
     public function show(string $id)
     {
-        $purchase = $this->repository->with(['vendor', 'unit', 'items.product', 'items.variation'])->find($id);
-
-        return view('admin.purchase.show', compact('purchase'));
+        $purchase = Purchase::with([
+            'vendor', 
+            'unit',
+            'items.variation',
+            'items.product.categories',
+            'items.product.media'
+        ])->findOrFail($id);
+    
+        $product = $purchase->items->first()->product ?? null;
+    
+        return view('admin.purchase.show', compact('purchase', 'product'));
     }
 
     /**
