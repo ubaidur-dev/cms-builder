@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VendorController;
+use App\Http\Controllers\Ecommerce\CheckoutController;
+use App\Http\Controllers\Ecommerce\EcommerceController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -37,6 +39,18 @@ Route::prefix('/')->name('front.')->group(function () {
 
     Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 });
+
+Route::get('/product-listing', [EcommerceController::class, 'productListing'])->name('product-listing');
+Route::get('/product-detail/{slug}', [EcommerceController::class, 'productDetails'])->name('product-details');
+Route::post('/cart/add', [EcommerceController::class, 'addToCart'])->name('cart.add');
+Route::get('/cart/view', [EcommerceController::class, 'viewCart'])->name('cart.view');
+Route::post('/cart/update', [EcommerceController::class, 'update'])->name('cart.update');
+Route::get('/cart/remove/{id}', [EcommerceController::class, 'remove'])->name('cart.remove');
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/success', function () {
+    return view('ecommerce.success');
+})->name('checkout.success');
 
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);

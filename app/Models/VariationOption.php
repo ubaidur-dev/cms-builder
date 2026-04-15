@@ -31,4 +31,9 @@ class VariationOption extends Model
     {
         return $this->belongsToMany(ProductVariation::class, 'product_variation_options');
     }
+
+    public function attribute()
+    {
+        return $this->belongsTo(Variation::class, 'variation_id');
+    }
 }
