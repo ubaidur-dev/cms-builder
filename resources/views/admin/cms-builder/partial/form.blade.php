@@ -40,7 +40,8 @@
                                                 @if ($section->is_listable)
                                                     <a href="{{ route('admin.cms-builder.pages.sections.items.create', [$page->id, $section->id]) }}"
                                                         class="btn btn-sm btn-primary">
-                                                        <i class="fas fa-plus me-1"></i> Add {{ $page->name }} Items
+                                                        <i class="fas fa-plus me-1"></i> Add
+                                                        {{ $section->section_name }} Items
                                                     </a>
                                                 @endif
                                                 <div class="btn-group ms-2">
@@ -116,7 +117,7 @@
                                                         <input type="hidden"
                                                             name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][id]"
                                                             value="{{ $field->id ?? '' }}">
-                                                        <div class="col-12 mb-3 field-item card p-4 mb-4"
+                                                        <div class="col-12 field-item card p-4 mb-4"
                                                             data-field-index="{{ $fieldIndex }}">
                                                             <div class="d-flex justify-content-between">
                                                                 <input type="text"
@@ -124,6 +125,19 @@
                                                                     class="form-control form-control-sm editable-field w-50 mb-2"
                                                                     value="{{ $field->field_name }}">
                                                                 <div class="d-flex align-items-center gap-3">
+                                                                    <div
+                                                                        class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                                                        <input class="form-check-input"
+                                                                            type="checkbox"
+                                                                            id="field-hidden-{{ $fieldIndex }}-{{ $section->id }}"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_hidden]"
+                                                                            value="1"
+                                                                            {{ $field->is_hidden ? 'checked' : '' }}>
+                                                                        <label class="form-check-label mb-0"
+                                                                            for="field-hidden-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                            Hidden
+                                                                        </label>
+                                                                    </div>
                                                                     <div
                                                                         class="form-check form-switch d-flex align-items-center gap-1 m-0">
                                                                         <input class="form-check-input"
@@ -167,9 +181,7 @@
 
                                                             @if ($field->field_type === 'input')
                                                                 <input class="form-control form-control-sm"
-                                                                    type="text"
-                                                                    value=""
-                                                                    placeholder="Text"
+                                                                    type="text" value="" placeholder="Text"
                                                                     name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]"
                                                                     disabled>
                                                             @elseif($field->field_type === 'image')
@@ -187,6 +199,64 @@
                                                             @elseif($field->field_type === 'textarea')
                                                                 <textarea class="form-control form-control-sm" rows="3" placeholder="Textarea"
                                                                     name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]" disabled></textarea>
+                                                            @elseif($field->field_type === 'radio' || $field->field_type === 'checkbox')
+                                                                <div
+                                                                    class="options-wrapper mt-2 p-3 border rounded bg-light">
+                                                                    <label
+                                                                        class="small fw-bold d-block mb-2 text-primary">
+                                                                        <i class="fas fa-list-ul"></i> Field Options
+                                                                    </label>
+
+                                                                    <div class="options-container"
+                                                                        id="options-container-section-{{ $section->id }}-{{ $fieldIndex }}">
+                                                                        @if ($field->options->count() > 0)
+                                                                            @foreach ($field->options as $option)
+                                                                                <div
+                                                                                    class="input-group input-group-sm mb-1 option-row">
+                                                                                    <span
+                                                                                        class="input-group-text bg-white">
+                                                                                        <i
+                                                                                            class="fas fa-{{ $field->field_type === 'radio' ? 'dot-circle' : 'check-square' }} text-muted"></i>
+                                                                                    </span>
+                                                                                    <input type="text"
+                                                                                        name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][options][]"
+                                                                                        class="form-control"
+                                                                                        value="{{ $option->option_label }}"
+                                                                                        placeholder="Option Label">
+                                                                                    <button type="button"
+                                                                                        class="btn btn-outline-danger remove-option">
+                                                                                        <i class="fas fa-times"></i>
+                                                                                    </button>
+                                                                                </div>
+                                                                            @endforeach
+                                                                        @else
+                                                                            <div
+                                                                                class="input-group input-group-sm mb-1 option-row">
+                                                                                <span
+                                                                                    class="input-group-text bg-white">
+                                                                                    <i
+                                                                                        class="fas fa-{{ $field->field_type === 'radio' ? 'dot-circle' : 'check-square' }} text-muted"></i>
+                                                                                </span>
+                                                                                <input type="text"
+                                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][options][]"
+                                                                                    class="form-control"
+                                                                                    placeholder="e.g. Yes / No / Maybe">
+                                                                                <button type="button"
+                                                                                    class="btn btn-outline-danger remove-option">
+                                                                                    <i class="fas fa-times"></i>
+                                                                                </button>
+                                                                            </div>
+                                                                        @endif
+                                                                    </div>
+
+                                                                    <button type="button"
+                                                                        class="btn btn-sm btn-outline-primary mt-2 add-option-btn"
+                                                                        data-section-id="section-{{ $section->id }}"
+                                                                        data-field-index="{{ $fieldIndex }}">
+                                                                        <i class="fas fa-plus-circle"></i> Add New
+                                                                        Option
+                                                                    </button>
+                                                                </div>
                                                             @endif
                                                         </div>
                                                     @endforeach
@@ -362,6 +432,14 @@
                             <div class="field-palette-item border border-2 rounded px-3 py-2 text-center fw-semibold text-secondary bg-light cursor-pointer"
                                 draggable="true" data-field-type="image">
                                 File
+                            </div>
+                            <div class="field-palette-item border border-2 rounded px-3 py-2 text-center fw-semibold text-secondary bg-light cursor-pointer"
+                                draggable="true" data-field-type="radio">
+                                Radio
+                            </div>
+                            <div class="field-palette-item border border-2 rounded px-3 py-2 text-center fw-semibold text-secondary bg-light cursor-pointer"
+                                draggable="true" data-field-type="checkbox">
+                                Checkbox
                             </div>
                         </div>
                     </div>

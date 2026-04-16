@@ -90,7 +90,9 @@ class ListableSectionController extends Controller
     public function editItem(Page $page, PageSection $section, PageSectionItem $item)
     {
         $item->load('fieldData.field');
-        $section->load('fields');
+        $section->load(['fields.options' => function($q) {
+            $q->orderBy('order', 'asc');
+        }]);
 
         return view('admin.cms.edit-item', compact('page', 'section', 'item'));
     }
@@ -109,6 +111,7 @@ class ListableSectionController extends Controller
                 $field = $section->fields->where('id', $fieldId)->first();
 
                 if ($field) {
+                    $processedValue = is_array($value) ? implode(', ', $value) : $value;
                     $fieldData = FieldData::where('page_section_field_id', $fieldId)
                         ->where('item_id', $item->id)
                         ->first();
@@ -122,13 +125,13 @@ class ListableSectionController extends Controller
                             $fieldData->value = $fieldData->getFirstMediaUrl('section-items');
                             $fieldData->save();
                         } else {
-                            $fieldData->value = $value;
+                            $fieldData->value = $processedValue;
                             $fieldData->save();
                         }
                     } else {
                         $fieldData = FieldData::create([
                             'page_section_field_id' => $fieldId,
-                            'value' => $value,
+                            'value' => $processedValue,
                             'item_id' => $item->id,
                             'alt_text' => $request->input("alt.$fieldId"),
                         ]);

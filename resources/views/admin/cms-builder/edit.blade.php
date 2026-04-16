@@ -231,6 +231,7 @@
                 }
 
                 const index = container.querySelectorAll('.field-item').length;
+                const hiddenId = `field-hidden-${sectionId}-${index}`;
                 const requiredId = `field-required-${sectionId}-${index}`;
                 const multipleId = `field-multiple-${sectionId}-${index}`;
 
@@ -243,7 +244,16 @@
                                 placeholder="Add Field Name">
 
                             <div class="d-flex align-items-center gap-3">
-
+                                <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        id="${hiddenId}"
+                                        name="section[${sectionId}][fields][${index}][is_hidden]"
+                                        value="1">
+                                    <label class="form-check-label mb-0" for="${hiddenId}">
+                                        Hidden
+                                    </label>
+                                </div>
                                 <!-- Required -->
                                 <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
                                     <input class="form-check-input"
@@ -300,11 +310,62 @@
                         name="section[${sectionId}][fields][${index}][value]"
                         type="file" disabled>`;
                 }
+                if (fieldType === 'radio' || fieldType === 'checkbox') {
+                    fieldHtml += `
+                        <div class="options-wrapper mt-2 p-2 border rounded bg-light">
+                            <label class="small fw-bold d-block mb-1">Manage Options:</label>
+                            <div class="options-container" id="options-container-${sectionId}-${index}">
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" 
+                                        name="section[${sectionId}][fields][${index}][options][]" 
+                                        class="form-control" 
+                                        placeholder="Option Label">
+                                    <button type="button" class="btn btn-outline-danger remove-option">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" 
+                                class="btn btn-link btn-sm p-0 add-option-btn" 
+                                data-section-id="${sectionId}" 
+                                data-field-index="${index}">
+                                <i class="fas fa-plus"></i> Add Option
+                            </button>
+                        </div>`;
+                }
 
                 fieldHtml += `</div>`;
 
                 container.insertAdjacentHTML('beforeend', fieldHtml);
             };
+
+            $(document).on('click', '.add-option-btn', function() {
+                const sectionId = $(this).data('section-id');
+                const index = $(this).data('field-index');
+                const container = $(`#options-container-${sectionId}-${index}`);
+
+                const optionHtml = `
+                    <div class="input-group input-group-sm mb-1">
+                        <input type="text" 
+                            name="section[${sectionId}][fields][${index}][options][]" 
+                            class="form-control" 
+                            placeholder="Option Label">
+                        <button type="button" class="btn btn-outline-danger remove-option">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>`;
+
+                container.append(optionHtml);
+            });
+
+            $(document).on('click', '.remove-option', function() {
+                const container = $(this).closest('.options-container');
+                if (container.find('.input-group').length > 1) {
+                    $(this).closest('.input-group').remove();
+                } else {
+                    alert('You must have at least one option.');
+                }
+            });
 
             function generateFieldHTML(sectionId, fieldType, fieldName, fieldMultiple, fieldIndex) {
                 const fieldMultipleChecked = fieldMultiple == 'on' ? 'checked' : '';

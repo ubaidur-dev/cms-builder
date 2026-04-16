@@ -82,8 +82,10 @@ class PageController extends Controller
 
                 $fieldValue = $fieldData['value'] ?? '';
 
-                if ($fieldData['field_type'] === 'image' &&
-                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
+                if (
+                    $fieldData['field_type'] === 'image' &&
+                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")
+                ) {
 
                     $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
                     $fieldValue = $file->store('page-images', 'public');
@@ -95,7 +97,20 @@ class PageController extends Controller
                     'field_type' => $fieldData['field_type'],
                     'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
                     'is_required' => isset($fieldData['is_required']) ? 1 : 0,
+                    'is_hidden'   => isset($fieldData['is_hidden']) ? 1 : 0,
                 ]);
+
+                if (in_array($fieldData['field_type'], ['radio', 'checkbox']) && !empty($fieldData['options'])) {
+                    foreach ($fieldData['options'] as $idx => $optionLabel) {
+                        if (trim($optionLabel) !== '') {
+                            $pageSectionField->options()->create([
+                                'option_label' => $optionLabel,
+                                'option_value' => \Str::slug($optionLabel),
+                                'order' => $idx,
+                            ]);
+                        }
+                    }
+                }
 
                 if (!$pageSection->is_listable) {
                     FieldData::create([
@@ -128,7 +143,11 @@ class PageController extends Controller
             'sections' => function ($q) {
                 $q->orderBy('order', 'asc');
             },
-            'sections.fields.fieldData'
+            'sections.fields' => function ($q) {
+                $q->orderBy('id', 'asc');
+            },
+            'sections.fields.fieldData',
+            'sections.fields.options'
         ])->findOrFail($id);
 
         $relatedPages = Page::select(['id', 'name'])->whereNot('id', $id)->get();
@@ -183,13 +202,12 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-//                    'relation_type' => $relationship['direction'] ?? null,
-//                    'relation' => $relationship['method'] ?? null,
+                    // 'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    // 'relation_type' => $relationship['direction'] ?? null,
+                    // 'relation' => $relationship['method'] ?? null,
                 ]);
 
                 $receivedSectionIds[] = $pageSection->id;
-
             } else {
                 $pageSection = PageSection::create([
                     'page_id' => $page->id,
@@ -197,9 +215,9 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-//                    'relation_type' => $relationship['direction'] ?? null,
-//                    'relation' => $relationship['method'] ?? null,
+                    // 'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    // 'relation_type' => $relationship['direction'] ?? null,
+                    // 'relation' => $relationship['method'] ?? null,
                 ]);
             }
 
@@ -207,83 +225,62 @@ class PageController extends Controller
             $submittedFieldIds = [];
 
             foreach ($fieldsGroup as $fieldIndex => $fieldData) {
-
                 if (empty($fieldData['field_name'])) continue;
 
                 $fieldId = $fieldData['id'] ?? null;
+                $fieldAttributes = [
+                    'field_name' => $fieldData['field_name'],
+                    'field_type' => $fieldData['field_type'],
+                    'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                    'is_required' => isset($fieldData['is_required']) ? 1 : 0,
+                    'is_hidden'   => isset($fieldData['is_hidden']) ? 1 : 0,
+                ];
 
                 if ($pageSection->is_listable) {
-
                     if ($fieldId && in_array($fieldId, $existingFieldIds)) {
-
-                        PageSectionField::find($fieldId)->update([
-                            'field_name' => $fieldData['field_name'],
-                            'field_type' => $fieldData['field_type'],
-                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                        ]);
-
+                        $field = PageSectionField::find($fieldId);
+                        $field->update($fieldAttributes);
                         $submittedFieldIds[] = $fieldId;
-
                     } else {
-
-                        $newField = PageSectionField::create([
-                            'page_section_id' => $pageSection->id,
-                            'field_name' => $fieldData['field_name'],
-                            'field_type' => $fieldData['field_type'],
-                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                        ]);
-
-                        $submittedFieldIds[] = $newField->id;
+                        $field = PageSectionField::create(array_merge($fieldAttributes, ['page_section_id' => $pageSection->id]));
+                        $submittedFieldIds[] = $field->id;
+                    }
+                } else {
+                    $fieldValue = $fieldData['value'] ?? '';
+                    if ($fieldData['field_type'] === 'image' && $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
+                        $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
+                        $fieldValue = $file->store('page-images', 'public');
+                    } elseif ($fieldData['field_type'] === 'image') {
+                        $fieldValue = $fieldData['current_value'] ?? '';
                     }
 
-                    continue;
+                    if ($fieldId && in_array($fieldId, $existingFieldIds)) {
+                        $field = PageSectionField::find($fieldId);
+                        $field->update($fieldAttributes);
+                        $field->fieldData()->updateOrCreate([], ['value' => $fieldValue]);
+                        $submittedFieldIds[] = $fieldId;
+                    } else {
+                        $field = PageSectionField::create(array_merge($fieldAttributes, ['page_section_id' => $pageSection->id]));
+                        FieldData::create(['page_section_field_id' => $field->id, 'value' => $fieldValue]);
+                        $submittedFieldIds[] = $field->id;
+                    }
                 }
 
-                $fieldValue = $fieldData['value'] ?? '';
-
-                if ($fieldData['field_type'] === 'image' &&
-                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
-
-                    $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
-                    $fieldValue = $file->store('page-images', 'public');
-                } elseif ($fieldData['field_type'] === 'image') {
-                    $fieldValue = $fieldData['current_value'] ?? '';
-                }
-
-                if ($fieldId && in_array($fieldId, $existingFieldIds)) {
-
-                    $existingField = PageSectionField::find($fieldId);
-
-                    $existingField->update([
-                        'field_name' => $fieldData['field_name'],
-                        'field_type' => $fieldData['field_type'],
-                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-
-                    ]);
-
-                    $existingField->fieldData->update([
-                        'value' => $fieldValue,
-                    ]);
-
-                    $submittedFieldIds[] = $fieldId;
-
+                if (in_array($fieldData['field_type'], ['radio', 'checkbox'])) {
+                    $field->options()->delete();
+                    if (!empty($fieldData['options'])) {
+                        foreach ($fieldData['options'] as $idx => $label) {
+                            if (!empty($label)) {
+                                $field->options()->create([
+                                    'option_label' => $label,
+                                    'option_value' => \Str::slug($label),
+                                    'order' => $idx
+                                ]);
+                            }
+                        }
+                    }
                 } else {
-
-                    $newField = PageSectionField::create([
-                        'page_section_id' => $pageSection->id,
-                        'field_name' => $fieldData['field_name'],
-                        'field_type' => $fieldData['field_type'],
-                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                    ]);
-
-                    FieldData::create([
-                        'page_section_field_id' => $newField->id,
-                        'value' => $fieldValue,
-                    ]);
+                    $field->options()->delete();
                 }
             }
 
