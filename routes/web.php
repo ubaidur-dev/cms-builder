@@ -82,6 +82,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/{page}/sections/{section}/items/{item}/edit', [ListableSectionController::class, 'editItem'])->name('pages.sections.items.edit');
             Route::put('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'updateItem'])->name('pages.sections.items.update');
             Route::delete('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'destroyItem'])->name('pages.sections.items.destroy');
+            Route::get('/cms-pages/{page}/sections', [PageController::class, 'getPageSections'])->name('pages.sections.fetch');
+            Route::get('/cms-sections/{section}/fields', [PageController::class, 'getSectionFields'])->name('sections.fields.fetch');
         });
 
         Route::prefix('modules-data')->name('modules-data.')->group(function () {

@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('field_options', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        Schema::table('page_section_fields', function (Blueprint $table) {
+            $table->boolean('is_related')->default(0)->after('is_multiple');
         });
     }
 
@@ -22,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('field_options');
+        Schema::table('page_section_fields', function (Blueprint $table) {
+            $table->dropColumn('is_related');
+        });
     }
 };

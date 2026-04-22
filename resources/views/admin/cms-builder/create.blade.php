@@ -223,7 +223,7 @@
                 const hiddenId = `field-hidden-${sectionId}-${index}`;
                 const requiredId = `field-required-${sectionId}-${index}`;
                 const multipleId = `field-multiple-${sectionId}-${index}`;
-
+                const relatedId = `field-related-${sectionId}-${index}`;
                 let fieldHtml = `
                     <div class="col-12 mb-3 field-item" data-field-index="${index}">
                         <div class="d-flex justify-content-between align-items-start">
@@ -266,6 +266,17 @@
                                         Multiple values
                                     </label>
                                 </div>
+                                ${fieldType === 'input' ? `
+                                                        <div class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                                            <input class="form-check-input is-related-toggle" 
+                                                                type="checkbox"
+                                                                id="${relatedId}"
+                                                                name="section[${sectionId}][fields][${index}][is_related]"
+                                                                value="1">
+                                                            <label class="form-check-label mb-0" for="${relatedId}">
+                                                                Is Related
+                                                            </label>
+                                                        </div>` : ''}
 
                                 <!-- Delete -->
                                 <button type="button"
@@ -285,7 +296,55 @@
                 if (fieldType === 'input') {
                     fieldHtml += `<input class="form-control form-control-sm mt-2"
                         name="section[${sectionId}][fields][${index}][value]"
-                        placeholder="Text" type="text" disabled>`;
+                        placeholder="Text" type="text" disabled>
+                        <div class="related-dropdowns mt-2 d-none align-items-center gap-3" id="dropdown-container-${sectionId}-${index}">
+                            <div class="p-2 border rounded bg-light d-flex align-items-center" style="white-space: nowrap; height: 31px;">
+                                <label class="small fw-bold mb-0 me-2 text-muted" style="font-size: 0.75rem;">Type:</label>
+                                <div class="d-flex gap-2 mt-3">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" 
+                                            name="section[${sectionId}][fields][${index}][link_type]" 
+                                            id="link-section-${sectionId}-${index}" 
+                                            value="section" checked>
+                                        <label class="form-check-label small" for="link-section-${sectionId}-${index}" style="font-size: 0.75rem;">Model</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" 
+                                            name="section[${sectionId}][fields][${index}][link_type]" 
+                                            id="link-module-${sectionId}-${index}" 
+                                            value="module">
+                                        <label class="form-check-label small" for="link-module-${sectionId}-${index}" style="font-size: 0.75rem;">Module</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 flex-grow-1 mt-2">
+                                <select class="form-select form-select-sm cms-page-select"
+                                    name="section[${sectionId}][fields][${index}][related_page_id]"
+                                    data-section-id="${sectionId}" 
+                                    data-field-index="${index}">
+                                    <option value="">-- Page --</option>
+                                    @foreach ($cmsPages as $cmsPage)
+                                        <option value="{{ $cmsPage->id }}">{{ $cmsPage->name }}</option>
+                                    @endforeach
+                                </select>
+                                <select class="form-select form-select-sm cms-section-select"
+                                    name="section[${sectionId}][fields][${index}][related_section_id]"
+                                    data-field-index="${index}" 
+                                    data-section-id="${sectionId}"
+                                    data-selected-section=""
+                                    disabled>
+                                    <option value="">-- Section --</option>
+                                </select>
+                                <select class="form-select form-select-sm cms-field-select"
+                                    name="section[${sectionId}][fields][${index}][related_field_id]"
+                                    data-field-index="${index}" 
+                                    data-section-id="${sectionId}"
+                                    data-selected-field=""
+                                    disabled>
+                                    <option value="">-- Field --</option>
+                                </select>
+                            </div>
+                        </div>`;
                 }
 
                 if (fieldType === 'textarea') {
@@ -636,6 +695,85 @@
                 });
             }
 
+            $(document).on('change', '.cms-page-select', function() {
+                const pageId = $(this).val();
+                const fieldIndex = $(this).data('field-index');
+                const sectionId = $(this).data('section-id');
+                const sectionSelect = $(this).closest('.related-dropdowns').find('.cms-section-select');
+
+                sectionSelect.html('<option value="">Loading...</option>').prop('disabled', true);
+
+                if (!pageId) {
+                    sectionSelect.html('<option value="">-- Select Section --</option>').prop('disabled',
+                        true);
+                    return;
+                }
+
+                $.ajax({
+                    url: `/admin/cms-builder/cms-pages/${pageId}/sections`,
+                    method: 'GET',
+                    success: function(sections) {
+                        let options = '<option value="">-- Select Section --</option>';
+                        sections.forEach(function(section) {
+                            options +=
+                                `<option value="${section.id}">${section.section_name}</option>`;
+                        });
+                        sectionSelect.html(options).prop('disabled', false);
+                    },
+                    error: function() {
+                        sectionSelect.html('<option value="">Failed to load</option>');
+                    }
+                });
+            });
+
+            $(document).on('change', '.is-related-toggle', function() {
+                const checkbox = $(this);
+                const container = checkbox.closest('.field-item').find('.related-dropdowns');
+
+                if (checkbox.is(':checked')) {
+                    container.removeClass('d-none');
+                } else {
+                    container.addClass('d-none');
+                    container.find('select').val('').trigger('change');
+                }
+            });
+
+            $(document).on('change', '.cms-section-select', function() {
+                const sectionId = $(this).val();
+                const fieldIndex = $(this).data('field-index');
+                const parentSectionId = $(this).data('section-id');
+                const $fieldSelect = $(
+                    `.cms-field-select[data-section-id="${parentSectionId}"][data-field-index="${fieldIndex}"]`
+                    );
+
+                if (!sectionId) {
+                    $fieldSelect.empty().append('<option value="">-- Field --</option>').prop('disabled',
+                        true);
+                    return;
+                }
+
+                $.ajax({
+                    url: `/admin/cms-builder/cms-sections/${sectionId}/fields`,
+                    type: 'GET',
+                    success: function(data) {
+                        $fieldSelect.empty().append('<option value="">-- Field --</option>');
+                        $.each(data, function(key, field) {
+                            $fieldSelect.append(
+                                `<option value="${field.id}">${field.field_name}</option>`
+                                );
+                        });
+                        $fieldSelect.prop('disabled', false);
+
+                        const selectedField = $fieldSelect.data('selected-field');
+                        if (selectedField) {
+                            $fieldSelect.val(selectedField);
+                        }
+                    },
+                    error: function() {
+                        console.error('Failed to fetch fields for section ' + sectionId);
+                    }
+                });
+            });
         });
     </script>
 @endpush

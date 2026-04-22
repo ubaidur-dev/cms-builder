@@ -165,6 +165,22 @@
                                                                             Multiple values
                                                                         </label>
                                                                     </div>
+                                                                    @if ($field->field_type === 'input')
+                                                                        <div
+                                                                            class="form-check form-switch d-flex align-items-center gap-1 m-0">
+                                                                            <input
+                                                                                class="form-check-input is-related-toggle"
+                                                                                type="checkbox"
+                                                                                id="field-related-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                                name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][is_related]"
+                                                                                value="1"
+                                                                                {{ $field->is_related ? 'checked' : '' }}>
+                                                                            <label class="form-check-label mb-0"
+                                                                                for="field-related-{{ $fieldIndex }}-{{ $section->id }}">
+                                                                                Is Related
+                                                                            </label>
+                                                                        </div>
+                                                                    @endif
 
                                                                     <button type="button"
                                                                         class="btn btn-link text-danger btn-sm p-0"
@@ -184,6 +200,88 @@
                                                                     type="text" value="" placeholder="Text"
                                                                     name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][value]"
                                                                     disabled>
+                                                                <div class="related-dropdowns mt-2 {{ $field->is_related ? 'd-flex' : 'd-none' }} align-items-center gap-3"
+                                                                    id="dropdown-container-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                    data-field-id="{{ $field->id }}">
+                                                                    <div class="p-2 border rounded bg-light d-flex align-items-center"
+                                                                        style="white-space: nowrap; height: 31px;">
+                                                                        <label
+                                                                            class="small fw-bold mb-0 me-2 text-muted"
+                                                                            style="font-size: 0.75rem;">Type:</label>
+                                                                        <div class="d-flex gap-2 mt-3">
+                                                                            <div class="form-check form-check-inline">
+                                                                                <input class="form-check-input"
+                                                                                    type="radio"
+                                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][link_type]"
+                                                                                    id="link-section-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                                    value="section"
+                                                                                    {{ (optional($field->relation)->link_type ?? 'section') === 'section' ? 'checked' : '' }}>
+                                                                                <label class="form-check-label small"
+                                                                                    for="link-section-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                                    style="font-size: 0.75rem;">Model</label>
+                                                                            </div>
+                                                                            <div class="form-check form-check-inline">
+                                                                                <input class="form-check-input"
+                                                                                    type="radio"
+                                                                                    name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][link_type]"
+                                                                                    id="link-module-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                                    value="module"
+                                                                                    {{ (optional($field->relation)->link_type ?? '') === 'module' ? 'checked' : '' }}>
+                                                                                <label class="form-check-label small"
+                                                                                    for="link-module-{{ $section->id }}-{{ $fieldIndex }}"
+                                                                                    style="font-size: 0.75rem;">Module</label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="d-flex gap-2 flex-grow-1">
+                                                                        <select
+                                                                            class="form-select form-select-sm cms-page-select"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][related_page_id]"
+                                                                            data-field-index="{{ $fieldIndex }}"
+                                                                            data-section-id="section-{{ $section->id }}">
+                                                                            <option value="">-- Page --</option>
+                                                                            @foreach ($cmsPages as $cmsPage)
+                                                                                <option value="{{ $cmsPage->id }}"
+                                                                                    {{ optional($field->relation)->related_page_id == $cmsPage->id ? 'selected' : '' }}>
+                                                                                    {{ $cmsPage->name }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                        <select
+                                                                            class="form-select form-select-sm cms-section-select"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][related_section_id]"
+                                                                            data-field-index="{{ $fieldIndex }}"
+                                                                            data-section-id="section-{{ $section->id }}"
+                                                                            {{ optional($field->relation)->related_page_id ? '' : 'disabled' }}>
+                                                                            <option value="">-- Section --
+                                                                            </option>
+                                                                            @if (optional($field->relation)->available_sections)
+                                                                                @foreach ($field->relation->available_sections as $relSection)
+                                                                                    <option
+                                                                                        value="{{ $relSection->id }}"
+                                                                                        {{ $field->relation->related_section_id == $relSection->id ? 'selected' : '' }}>
+                                                                                        {{ $relSection->section_name }}
+                                                                                    </option>
+                                                                                @endforeach
+                                                                            @endif
+                                                                        </select>
+                                                                        <select class="form-select form-select-sm cms-field-select"
+                                                                            name="section[section-{{ $section->id }}][fields][{{ $fieldIndex }}][related_field_id]"
+                                                                            data-field-index="{{ $fieldIndex }}" 
+                                                                            data-section-id="section-{{ $section->id }}"
+                                                                            data-selected-field="{{ optional($field->relation)->related_field_id }}"
+                                                                            {{ optional($field->relation)->related_section_id ? '' : 'disabled' }}>
+                                                                            <option value="">-- Field --</option>
+                                                                            @if(optional($field->relation)->available_fields)
+                                                                                @foreach($field->relation->available_fields as $relField)
+                                                                                    <option value="{{ $relField->id }}" {{ $field->relation->related_field_id == $relField->id ? 'selected' : '' }}>
+                                                                                        {{ $relField->field_name }}
+                                                                                    </option>
+                                                                                @endforeach
+                                                                            @endif
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
                                                             @elseif($field->field_type === 'image')
                                                                 <input class="form-control form-control-sm"
                                                                     type="file"
