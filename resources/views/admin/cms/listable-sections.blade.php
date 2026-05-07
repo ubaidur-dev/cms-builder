@@ -86,7 +86,9 @@
                                         </th>
                                         <th class="w-10">#</th>
                                         @foreach($listableSection->fields as $field)
-                                            <th>{{ $field->field_name }}</th>
+                                            @if(!$field->is_hidden)
+                                                <th>{{ $field->field_name }}</th>
+                                            @endif
                                         @endforeach
                                         <th class="w-10">Order</th>
                                         <th class="w-20">Actions</th>
@@ -101,55 +103,65 @@
                                             </td>
                                             <td>{{ $itemIndex + 1 }}</td>
                                             @foreach($listableSection->fields as $field)
-                                                <td>
-                                                    @php
-                                                        $fieldData = $item->fieldData->where('page_section_field_id', $field->id)->first();
-                                                        $media = $fieldData?->getFirstMedia('section-items') ?? null;
-                                                        $itemMedia = $item?->getFirstMedia('section-items') ?? null;
-                                                        $hasValue = $fieldData && $fieldData->value;
-                                                    @endphp
+                                                @if(!$field->is_hidden)
+                                                    <td>
+                                                        @php
+                                                            $fieldData = $item->fieldData->where('page_section_field_id', $field->id)->first();
+                                                            $media = $fieldData?->getFirstMedia('section-items') ?? null;
+                                                            $itemMedia = $item?->getFirstMedia('section-items') ?? null;
+                                                            $hasValue = $fieldData && $fieldData->value;
+                                                        @endphp
 
-                                                    @if($field->field_type === 'image' && $hasValue && (!is_null($media) || !is_null($itemMedia)))
-                                                        @if (!is_null($media))
-                                                            <a href="#"
-                                                               data-bs-toggle="modal"
-                                                               data-bs-target="#imageLightboxModal"
-                                                               data-image-url="{{ $media->getUrl() }}"
-                                                               data-image-title="{{ $field->field_name }}">
+                                                        @if($field->field_type === 'image' && $hasValue && (!is_null($media) || !is_null($itemMedia)))
+                                                            @if (!is_null($media))
+                                                                <a href="#"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#imageLightboxModal"
+                                                                data-image-url="{{ $media->getUrl() }}"
+                                                                data-image-title="{{ $field->field_name }}">
 
-                                                                <img src="{{ $media->getUrl() }}"
-                                                                     alt="{{ $field->field_name }}"
-                                                                     class="img-thumbnail"
-                                                                     style="max-height: 50px; max-width: 80px;">
-                                                            </a>
-                                                        @elseif (!is_null($itemMedia))
-                                                            <a href="#"
-                                                               data-bs-toggle="modal"
-                                                               data-bs-target="#imageLightboxModal"
-                                                               data-image-url="{{ $itemMedia->getUrl() }}"
-                                                               data-image-title="{{ $field->field_name }}">
+                                                                    <img src="{{ $media->getUrl() }}"
+                                                                        alt="{{ $field->field_name }}"
+                                                                        class="img-thumbnail"
+                                                                        style="max-height: 50px; max-width: 80px;">
+                                                                </a>
+                                                            @elseif (!is_null($itemMedia))
+                                                                <a href="#"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#imageLightboxModal"
+                                                                data-image-url="{{ $itemMedia->getUrl() }}"
+                                                                data-image-title="{{ $field->field_name }}">
 
-                                                                <img src="{{ $itemMedia->getUrl() }}"
-                                                                     alt="{{ $field->field_name }}"
-                                                                     class="img-thumbnail"
-                                                                     style="max-height: 50px; max-width: 80px;">
-                                                            </a>
+                                                                    <img src="{{ $itemMedia->getUrl() }}"
+                                                                        alt="{{ $field->field_name }}"
+                                                                        class="img-thumbnail"
+                                                                        style="max-height: 50px; max-width: 80px;">
+                                                                </a>
+                                                            @endif
+                                                        @elseif($field->field_type === 'image' && $hasValue && is_null($media))
+                                                            <span class="text-danger"
+                                                                title="File not processed or link broken">
+                                                                <i class="fas fa-file-image fa-2x"></i>
+                                                            </span>
+                                                            <small class="d-block text-muted">File/URL set</small>
+
+                                                        @elseif($field->field_type === 'textarea' && $fieldData)
+                                                            {!! Str::limit(strip_tags($fieldData->value), 80) !!}
+                                                        @elseif(in_array($field->field_type, ['radio', 'checkbox']) && $hasValue)
+                                                            @if($field->field_type === 'checkbox' && is_array(json_decode($fieldData->value)))
+                                                                @foreach(json_decode($fieldData->value) as $selected)
+                                                                    <span class="badge border text-dark fw-normal bg-light">{{ $selected }}</span>
+                                                                @endforeach
+                                                            @else
+                                                                <span class="badge border text-dark fw-normal bg-light">{{ $fieldData->value }}</span>
+                                                            @endif
+                                                        @elseif($fieldData && $fieldData->value)
+                                                            {{ Str::limit($fieldData->value, 50) }}
+                                                        @else
+                                                            <span class="text-muted">-</span>
                                                         @endif
-                                                    @elseif($field->field_type === 'image' && $hasValue && is_null($media))
-                                                        <span class="text-danger"
-                                                              title="File not processed or link broken">
-                                                            <i class="fas fa-file-image fa-2x"></i>
-                                                        </span>
-                                                        <small class="d-block text-muted">File/URL set</small>
-
-                                                    @elseif($field->field_type === 'textarea' && $fieldData)
-                                                        {!! Str::limit(strip_tags($fieldData->value), 80) !!}
-                                                    @elseif($fieldData && $fieldData->value)
-                                                        {{ Str::limit($fieldData->value, 50) }}
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
+                                                    </td>
+                                                @endif
                                             @endforeach
                                             <td>
                                                 <span class="badge bg-secondary">{{ $item->order }}</span>

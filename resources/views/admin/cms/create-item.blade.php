@@ -71,6 +71,31 @@
                                     <small class="form-text text-muted">
                                         Supported formats: JPEG, PNG, GIF, WebP. Maximum file size: 5MB.
                                     </small>
+                                @elseif($field->field_type === 'radio')
+                                    @foreach($field->options as $option)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" 
+                                                name="field_{{ $field->id }}" 
+                                                id="opt_{{ $option->id }}" 
+                                                value="{{ $option->option_label }}"
+                                                {{ $field->is_required ? 'required' : '' }}>
+                                            <label class="form-check-label" for="opt_{{ $option->id }}">
+                                                {{ $option->option_label }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                @elseif($field->field_type === 'checkbox')
+                                    @foreach($field->options as $option)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" 
+                                                name="field_{{ $field->id }}[]" 
+                                                id="opt_{{ $option->id }}" 
+                                                value="{{ $option->option_label }}">
+                                            <label class="form-check-label" for="opt_{{ $option->id }}">
+                                                {{ $option->option_label }}
+                                            </label>
+                                        </div>
+                                    @endforeach
                                 @endif
 
                                 @error('fields.' . $field->id)

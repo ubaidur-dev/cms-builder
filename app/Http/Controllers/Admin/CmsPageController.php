@@ -14,7 +14,7 @@ class CmsPageController extends Controller
     {
         $page->load(['sections' => function($query) {
             $query->where('is_listable', 0)->orderBy('order');
-        }, 'sections.fields.fieldData']);
+        }, 'sections.fields.fieldData', 'sections.fields.options']);
 
         return view('admin.cms.index', compact('page'));
     }
@@ -34,52 +34,35 @@ class CmsPageController extends Controller
 
             foreach ($request->fields ?? [] as $fieldId => $value) {
                 $field = PageSectionField::find($fieldId);
-
+            
                 if ($field) {
+                    $finalValue = null;
+            
                     if ($field->is_multiple && $field->field_type !== 'image') {
                         $values = is_array($value) ? $value : [$value];
-
                         $filteredValues = array_filter($values, function($val) {
                             return !empty($val) || $val === '0';
                         });
-
-                        if ($field->fieldData) {
-                            $field->fieldData->value = !empty($filteredValues) ? json_encode(array_values($filteredValues)) : null;
-                            $field->fieldData->save();
-                        } else {
-                            FieldData::create([
-                                'page_section_field_id' => $fieldId,
-                                'value' => !empty($filteredValues) ? json_encode(array_values($filteredValues)) : null
-                            ]);
-                        }
-
+                        $finalValue = !empty($filteredValues) ? json_encode(array_values($filteredValues)) : null;
                     } else {
-                        if ($field->field_type === 'image' && $request->hasFile("fields.{$fieldId}")) {
-                            $field->clearMediaCollection('page-images');
-                            $field->addMediaFromRequest("fields.{$fieldId}")
-                                ->toMediaCollection('page-images');
-
-                            if ($field->fieldData) {
-                                $field->fieldData->value = $field->getFirstMediaUrl('page-images');
-                                $field->fieldData->save();
+                        if ($field->field_type === 'image') {
+                            if ($request->hasFile("fields.{$fieldId}")) {
+                                $field->clearMediaCollection('page-images');
+                                $field->addMediaFromRequest("fields.{$fieldId}")
+                                    ->toMediaCollection('page-images');
+                                $finalValue = $field->getFirstMediaUrl('page-images');
                             } else {
-                                FieldData::create([
-                                    'page_section_field_id' => $fieldId,
-                                    'value' => $field->getFirstMediaUrl('page-images')
-                                ]);
+                                $finalValue = $field->fieldData->value ?? null;
                             }
                         } else {
-                            if ($field->fieldData) {
-                                $field->fieldData->value = $value;
-                                $field->fieldData->save();
-                            } else {
-                                FieldData::create([
-                                    'page_section_field_id' => $fieldId,
-                                    'value' => $value
-                                ]);
-                            }
+                            $finalValue = is_array($value) ? implode(', ', $value) : $value;
                         }
                     }
+            
+                    FieldData::updateOrCreate(
+                        ['page_section_field_id' => $fieldId],
+                        ['value' => (string)$finalValue] 
+                    );
                 }
             }
 

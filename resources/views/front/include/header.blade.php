@@ -34,6 +34,9 @@
                         <a class="nav-link" href="{{ route('front.vendor-listing') }}">Vendor</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('product-listing') }}">Products</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ route('front.how-it-works') }}">How It Works</a>
                     </li>
                     <li class="nav-item">
@@ -41,6 +44,9 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('front.contact') }}">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('cart.view') }}">Cart</a>
                     </li>
                 </ul>
                 <div class="form-inline">

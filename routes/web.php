@@ -14,8 +14,13 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ExportLogController;
 use App\Http\Controllers\Front\FrontController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VendorController;
+use App\Http\Controllers\Ecommerce\CheckoutController;
+use App\Http\Controllers\Ecommerce\EcommerceController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -34,6 +39,18 @@ Route::prefix('/')->name('front.')->group(function () {
 
     Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 });
+
+Route::get('/product-listing', [EcommerceController::class, 'productListing'])->name('product-listing');
+Route::get('/product-detail/{slug}', [EcommerceController::class, 'productDetails'])->name('product-details');
+Route::post('/cart/add', [EcommerceController::class, 'addToCart'])->name('cart.add');
+Route::get('/cart/view', [EcommerceController::class, 'viewCart'])->name('cart.view');
+Route::post('/cart/update', [EcommerceController::class, 'update'])->name('cart.update');
+Route::get('/cart/remove/{id}', [EcommerceController::class, 'remove'])->name('cart.remove');
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/success', function () {
+    return view('ecommerce.success');
+})->name('checkout.success');
 
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -65,6 +82,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/{page}/sections/{section}/items/{item}/edit', [ListableSectionController::class, 'editItem'])->name('pages.sections.items.edit');
             Route::put('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'updateItem'])->name('pages.sections.items.update');
             Route::delete('/{page}/sections/{section}/items/{item}', [ListableSectionController::class, 'destroyItem'])->name('pages.sections.items.destroy');
+            Route::get('/cms-pages/{page}/sections', [PageController::class, 'getPageSections'])->name('pages.sections.fetch');
+            Route::get('/cms-sections/{section}/fields', [PageController::class, 'getSectionFields'])->name('sections.fields.fetch');
         });
 
         Route::prefix('modules-data')->name('modules-data.')->group(function () {
@@ -113,6 +132,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/options/{optionId}', [VariationController::class, 'updateOption'])->name('options.update');
             Route::delete('/options/{optionId}', [VariationController::class, 'destroyOption'])->name('options.destroy');
         });
+
+        Route::prefix('units')->name('units.')->group(function () {
+            Route::get('/', [UnitController::class, 'index'])->name('index');
+            Route::get('/create', [UnitController::class, 'create'])->name('create');
+            Route::post('/', [UnitController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [UnitController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [UnitController::class, 'update'])->name('update');
+            Route::delete('/{id}', [UnitController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::resource('suppliers', VendorController::class);
+        Route::resource('purchase', PurchaseController::class);
 
         Route::group(['prefix' => 'export/logs', 'as' => 'export.logs.'], function () {
             Route::get('/', [ExportLogController::class, 'index'])->name('index');

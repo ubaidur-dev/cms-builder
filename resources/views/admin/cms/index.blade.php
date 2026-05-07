@@ -122,6 +122,42 @@
                                         @elseif($field->field_type === 'textarea')
                                             <textarea class="form-control summernote" rows="5" name="fields[{{ $field->id }}]"
                                                 placeholder="Enter {{ $field->field_name }}" {{ $readonly }}>{{ $values[0] ?? '' }}</textarea>
+                                        @elseif($field->field_type === 'radio')
+                                            <div class="mt-2">
+                                                @foreach ($field->options as $option)
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio"
+                                                            name="fields[{{ $field->id }}]"
+                                                            id="opt_{{ $option->id }}"
+                                                            value="{{ $option->option_label }}"
+                                                            {{ $values[0] == $option->option_label ? 'checked' : '' }}
+                                                            {{ $readonly }}>
+                                                        <label class="form-check-label" for="opt_{{ $option->id }}">
+                                                            {{ $option->option_label }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @elseif($field->field_type === 'checkbox')
+                                            <div class="mt-2">
+                                                @php
+                                                    $selectedValues = explode(',', $values[0] ?? '');
+                                                    $selectedValues = array_map('trim', $selectedValues);
+                                                @endphp
+                                                @foreach ($field->options as $option)
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="fields[{{ $field->id }}][]"
+                                                            id="opt_{{ $option->id }}"
+                                                            value="{{ $option->option_label }}"
+                                                            {{ in_array($option->option_label, $selectedValues) ? 'checked' : '' }}
+                                                            {{ $readonly }}>
+                                                        <label class="form-check-label" for="opt_{{ $option->id }}">
+                                                            {{ $option->option_label }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
                                         @elseif($field->field_type === 'image')
                                             <div class="row align-items-center">
                                                 <div class="col-md-6">
@@ -135,7 +171,8 @@
                                                     <label class="form-label fw-bold mt-2">Media Alt Text</label>
                                                     <input type="text"
                                                         class="form-control @error('alt.' . $field->id) is-invalid @enderror"
-                                                        name="alt[{{ $field->id }}]" placeholder="Enter image alt text"
+                                                        name="alt[{{ $field->id }}]"
+                                                        placeholder="Enter image alt text"
                                                         value="{{ old('alt.' . $field->id, $field->fieldData->alt_text ?? '') }}"
                                                         {{ $readonly }}>
                                                     @error('alt.' . $field->id)
@@ -146,8 +183,9 @@
                                                     <div class="col-md-6">
                                                         <div class="current-image">
                                                             <small class="text-muted d-block mb-1">Current Image:</small>
-                                                            <img src="{{ $values[0] }}" alt="{{ $field->field_name }}"
-                                                                class="img-thumbnail" style="max-height: 100px;">
+                                                            <img src="{{ $values[0] }}"
+                                                                alt="{{ $field->field_name }}" class="img-thumbnail"
+                                                                style="max-height: 100px;">
                                                         </div>
                                                     </div>
                                                 @endif
@@ -240,6 +278,21 @@
                         </div>
                     </div>
                 `;
+                } else if (fieldType === 'radio' || fieldType === 'checkbox') {
+                    const firstItem = container.find('.multiple-field-item').first();
+                    const clonedOptions = firstItem.find('.form-check').parent().html();
+                    
+                    newFieldHtml = `
+                    <div class="multiple-field-item mb-3 border-top pt-3">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-grow-1">
+                                ${clonedOptions}
+                            </div>
+                            <button type="button" class="btn btn-danger remove-field ms-2" style="border-radius: 4px;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>`;
                 }
 
                 container.append(newFieldHtml);

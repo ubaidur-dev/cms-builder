@@ -98,6 +98,35 @@
                                             </div>
                                         @endif
                                     </div>
+                                @elseif($field->field_type === 'radio')
+                                    <div class="mt-2">
+                                        @foreach ($field->options as $option)
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio"
+                                                    name="fields[{{ $field->id }}]" id="opt_{{ $option->id }}"
+                                                    value="{{ $option->option_label }}"
+                                                    {{ $currentValue == $option->option_label ? 'checked' : '' }}>
+                                                <label class="form-check-label"
+                                                    for="opt_{{ $option->id }}">{{ $option->option_label }}</label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @elseif($field->field_type === 'checkbox')
+                                    <div class="mt-2">
+                                        @php
+                                            $selectedArray = array_map('trim', explode(',', $currentValue));
+                                        @endphp
+                                        @foreach ($field->options as $option)
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox"
+                                                    name="fields[{{ $field->id }}][]" id="opt_{{ $option->id }}"
+                                                    value="{{ $option->option_label }}"
+                                                    {{ in_array($option->option_label, $selectedArray) ? 'checked' : '' }}>
+                                                <label class="form-check-label"
+                                                    for="opt_{{ $option->id }}">{{ $option->option_label }}</label>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 @endif
 
                                 @error('fields.' . $field->id)

@@ -29,6 +29,7 @@ class ProductStoreRequest extends FormRequest
             'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'weight' => 'nullable|numeric|min:0',
 
+            'variations.*.name'           => 'nullable|string|max:255',
             'variations'                  => 'nullable|array',
             'variations.*.option_ids'     => 'required_with:variations|array|min:1',
             'variations.*.option_ids.*'   => 'exists:variation_options,id',
@@ -68,6 +69,7 @@ class ProductUpdateRequest extends FormRequest
             'is_active'   => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
 
+            'variations.*.name'           => 'nullable|string|max:255',
             'variations'                  => 'nullable|array',
             'variations.*.id'             => 'nullable|exists:product_variations,id',
             'variations.*.option_ids'     => 'nullable|array|min:1',

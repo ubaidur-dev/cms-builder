@@ -28,11 +28,12 @@ class PageController extends Controller
     public function create()
     {
         $relatedPages = Page::select(['id', 'name'])->get();
+        $cmsPages = Page::where('is_cms', 1)->select('id', 'name')->get();
 
         $pageRelationTypes = PageSection::$RELATIONSHIP_TYPES;
         $pageRelations = PageSection::ELOQUENT_METHOD_MAP;
 
-        return view('admin.cms-builder.create', compact('relatedPages', 'pageRelationTypes', 'pageRelations'));
+        return view('admin.cms-builder.create', compact('relatedPages', 'pageRelationTypes', 'pageRelations', 'cmsPages'));
     }
 
     /**
@@ -82,8 +83,10 @@ class PageController extends Controller
 
                 $fieldValue = $fieldData['value'] ?? '';
 
-                if ($fieldData['field_type'] === 'image' &&
-                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
+                if (
+                    $fieldData['field_type'] === 'image' &&
+                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")
+                ) {
 
                     $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
                     $fieldValue = $file->store('page-images', 'public');
@@ -95,7 +98,33 @@ class PageController extends Controller
                     'field_type' => $fieldData['field_type'],
                     'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
                     'is_required' => isset($fieldData['is_required']) ? 1 : 0,
+                    'is_hidden'   => isset($fieldData['is_hidden']) ? 1 : 0,
+                    'is_related' => isset($fieldData['is_related']) ? 1 : 0,
                 ]);
+
+                if (isset($fieldData['is_related'])) {
+                    $pageSectionField->relation()->create([
+                        'page_id'            => $page->id,
+                        'section_id'         => $pageSection->id,
+                        'related_page_id'    => $fieldData['related_page_id'] ?? null,
+                        'related_section_id' => $fieldData['related_section_id'] ?? null,
+                        'related_field_id'   => $fieldData['related_field_id'] ?? null,
+                        'link_type'          => $fieldData['link_type'] ?? 'section',
+                        'is_model'           => ($fieldData['link_type'] ?? '') === 'module' ? 1 : 0,
+                    ]);
+                }
+
+                if (in_array($fieldData['field_type'], ['radio', 'checkbox']) && !empty($fieldData['options'])) {
+                    foreach ($fieldData['options'] as $idx => $optionLabel) {
+                        if (trim($optionLabel) !== '') {
+                            $pageSectionField->options()->create([
+                                'option_label' => $optionLabel,
+                                'option_value' => \Str::slug($optionLabel),
+                                'order' => $idx,
+                            ]);
+                        }
+                    }
+                }
 
                 if (!$pageSection->is_listable) {
                     FieldData::create([
@@ -125,18 +154,35 @@ class PageController extends Controller
     public function edit(string $id)
     {
         $page = Page::with([
-            'sections' => function ($q) {
-                $q->orderBy('order', 'asc');
-            },
-            'sections.fields.fieldData'
+            'sections.fields.fieldData',
+            'sections.fields.options',
+            'sections.fields.relation'
         ])->findOrFail($id);
+
+        $cmsPages = Page::where('is_cms', 1)->select('id', 'name')->get();
+
+        foreach ($page->sections as $section) {
+            foreach ($section->fields as $field) {
+                if ($field->relation && $field->relation->related_page_id) {
+                    $field->relation->available_sections = PageSection::where('page_id', $field->relation->related_page_id)
+                        ->select('id', 'section_name')
+                        ->get();
+
+                    if ($field->relation->related_section_id) {
+                        $field->relation->available_fields = PageSectionField::where('page_section_id', $field->relation->related_section_id)
+                            ->select('id', 'field_name')
+                            ->get();
+                    }
+                }
+            }
+        }
 
         $relatedPages = Page::select(['id', 'name'])->whereNot('id', $id)->get();
 
         $pageRelationTypes = PageSection::$RELATIONSHIP_TYPES;
         $pageRelations = PageSection::ELOQUENT_METHOD_MAP;
 
-        return view('admin.cms-builder.edit', compact('page', 'relatedPages', 'pageRelationTypes', 'pageRelations'));
+        return view('admin.cms-builder.edit', compact('page', 'relatedPages', 'pageRelationTypes', 'pageRelations', 'cmsPages'));
     }
 
     /**
@@ -183,13 +229,12 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-//                    'relation_type' => $relationship['direction'] ?? null,
-//                    'relation' => $relationship['method'] ?? null,
+                    // 'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    // 'relation_type' => $relationship['direction'] ?? null,
+                    // 'relation' => $relationship['method'] ?? null,
                 ]);
 
                 $receivedSectionIds[] = $pageSection->id;
-
             } else {
                 $pageSection = PageSection::create([
                     'page_id' => $page->id,
@@ -197,9 +242,9 @@ class PageController extends Controller
                     'order' => $sectionInfo['order'] ?? 0,
                     'section_type' => $sectionInfo['section_type'] ?? '',
                     'is_listable' => ($sectionInfo['is_listable'] ?? 0),
-//                    'related_section_id' => $sectionInfo['related_section_id'] ?? null,
-//                    'relation_type' => $relationship['direction'] ?? null,
-//                    'relation' => $relationship['method'] ?? null,
+                    // 'related_section_id' => $sectionInfo['related_section_id'] ?? null,
+                    // 'relation_type' => $relationship['direction'] ?? null,
+                    // 'relation' => $relationship['method'] ?? null,
                 ]);
             }
 
@@ -207,83 +252,80 @@ class PageController extends Controller
             $submittedFieldIds = [];
 
             foreach ($fieldsGroup as $fieldIndex => $fieldData) {
-
                 if (empty($fieldData['field_name'])) continue;
 
                 $fieldId = $fieldData['id'] ?? null;
+                $fieldAttributes = [
+                    'field_name' => $fieldData['field_name'],
+                    'field_type' => $fieldData['field_type'],
+                    'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
+                    'is_required' => isset($fieldData['is_required']) ? 1 : 0,
+                    'is_hidden'   => isset($fieldData['is_hidden']) ? 1 : 0,
+                    'is_related' => isset($fieldData['is_related']) ? 1 : 0,
+                ];
 
                 if ($pageSection->is_listable) {
-
                     if ($fieldId && in_array($fieldId, $existingFieldIds)) {
-
-                        PageSectionField::find($fieldId)->update([
-                            'field_name' => $fieldData['field_name'],
-                            'field_type' => $fieldData['field_type'],
-                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                        ]);
-
+                        $field = PageSectionField::find($fieldId);
+                        $field->update($fieldAttributes);
                         $submittedFieldIds[] = $fieldId;
-
                     } else {
-
-                        $newField = PageSectionField::create([
-                            'page_section_id' => $pageSection->id,
-                            'field_name' => $fieldData['field_name'],
-                            'field_type' => $fieldData['field_type'],
-                            'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                            'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                        ]);
-
-                        $submittedFieldIds[] = $newField->id;
+                        $field = PageSectionField::create(array_merge($fieldAttributes, ['page_section_id' => $pageSection->id]));
+                        $submittedFieldIds[] = $field->id;
+                    }
+                } else {
+                    $fieldValue = $fieldData['value'] ?? '';
+                    if ($fieldData['field_type'] === 'image' && $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
+                        $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
+                        $fieldValue = $file->store('page-images', 'public');
+                    } elseif ($fieldData['field_type'] === 'image') {
+                        $fieldValue = $fieldData['current_value'] ?? '';
                     }
 
-                    continue;
+                    if ($fieldId && in_array($fieldId, $existingFieldIds)) {
+                        $field = PageSectionField::find($fieldId);
+                        $field->update($fieldAttributes);
+                        $field->fieldData()->updateOrCreate([], ['value' => $fieldValue]);
+                        $submittedFieldIds[] = $fieldId;
+                    } else {
+                        $field = PageSectionField::create(array_merge($fieldAttributes, ['page_section_id' => $pageSection->id]));
+                        FieldData::create(['page_section_field_id' => $field->id, 'value' => $fieldValue]);
+                        $submittedFieldIds[] = $field->id;
+                    }
                 }
 
-                $fieldValue = $fieldData['value'] ?? '';
-
-                if ($fieldData['field_type'] === 'image' &&
-                    $request->hasFile("section.$sectionKey.fields.$fieldIndex.value")) {
-
-                    $file = $request->file("section.$sectionKey.fields.$fieldIndex.value");
-                    $fieldValue = $file->store('page-images', 'public');
-                } elseif ($fieldData['field_type'] === 'image') {
-                    $fieldValue = $fieldData['current_value'] ?? '';
-                }
-
-                if ($fieldId && in_array($fieldId, $existingFieldIds)) {
-
-                    $existingField = PageSectionField::find($fieldId);
-
-                    $existingField->update([
-                        'field_name' => $fieldData['field_name'],
-                        'field_type' => $fieldData['field_type'],
-                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-
-                    ]);
-
-                    $existingField->fieldData->update([
-                        'value' => $fieldValue,
-                    ]);
-
-                    $submittedFieldIds[] = $fieldId;
-
+                if (isset($fieldData['is_related'])) {
+                    $field->relation()->updateOrCreate(
+                        ['field_id' => $field->id],
+                        [
+                            'page_id'            => $page->id,
+                            'section_id'         => $pageSection->id,
+                            'related_page_id'    => $fieldData['related_page_id'] ?? null,
+                            'related_section_id' => $fieldData['related_section_id'] ?? null,
+                            'related_field_id'   => $fieldData['related_field_id'] ?? null,
+                            'link_type'          => $fieldData['link_type'] ?? 'section',
+                            'is_model'           => ($fieldData['link_type'] ?? '') === 'module' ? 1 : 0,
+                        ]
+                    );
                 } else {
+                    $field->relation()->delete();
+                }
 
-                    $newField = PageSectionField::create([
-                        'page_section_id' => $pageSection->id,
-                        'field_name' => $fieldData['field_name'],
-                        'field_type' => $fieldData['field_type'],
-                        'is_multiple' => isset($fieldData['is_multiple']) ? 1 : 0,
-                        'is_required' => isset($fieldData['is_required']) ? 1 : 0,
-                    ]);
-
-                    FieldData::create([
-                        'page_section_field_id' => $newField->id,
-                        'value' => $fieldValue,
-                    ]);
+                if (in_array($fieldData['field_type'], ['radio', 'checkbox'])) {
+                    $field->options()->delete();
+                    if (!empty($fieldData['options'])) {
+                        foreach ($fieldData['options'] as $idx => $label) {
+                            if (!empty($label)) {
+                                $field->options()->create([
+                                    'option_label' => $label,
+                                    'option_value' => \Str::slug($label),
+                                    'order' => $idx
+                                ]);
+                            }
+                        }
+                    }
+                } else {
+                    $field->options()->delete();
                 }
             }
 
@@ -309,5 +351,18 @@ class PageController extends Controller
         $page->delete();
 
         return redirect()->route('admin.cms-builder.pages.index')->with('success', 'Page deleted successfully!');
+    }
+
+    public function getPageSections(Page $page)
+    {
+        $sections = $page->sections()->select('id', 'section_name')->orderBy('order')->get();
+        return response()->json($sections);
+    }
+    
+    public function getSectionFields(PageSection $section)
+    {
+        $fields = $section->fields()->select('id', 'field_name')->get();
+
+        return response()->json($fields);
     }
 }
