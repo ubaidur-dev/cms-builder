@@ -26,19 +26,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('/')->name('front.')->group(function () {
     Route::get('/', [FrontController::class, 'index'])->name('index');
-    Route::get('/how-it-works', [FrontController::class, 'howItWorks'])->name('how-it-works');
-    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
-    Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
     Route::get('/about', [FrontController::class, 'about'])->name('about');
-    Route::get('/pricing', [FrontController::class, 'pricing'])->name('pricing');
-    Route::get('/vendors', [FrontController::class, 'vendors'])->name('vendors');
+    Route::get('/anti-static', [FrontController::class, 'anti-static'])->name('anti-static');
+    Route::get('/cart', [FrontController::class, 'cart'])->name('cart');
+    Route::get('/categories', [FrontController::class, 'categories'])->name('categories');
+    Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
+    Route::get('/product', [FrontController::class, 'product'])->name('product');
 
-    Route::get('/vendor-listing', [FrontController::class, 'vendorListing'])->name('vendor-listing');
-
-    Route::get('/vendor-sign', [FrontController::class, 'vendorSign'])->name('vendor-sign');
-
-    Route::get('/detail', [FrontController::class, 'detail'])->name('detail');
 });
+    
+ 
 
 Route::get('/product-listing', [EcommerceController::class, 'productListing'])->name('product-listing');
 Route::get('/product-detail/{slug}', [EcommerceController::class, 'productDetails'])->name('product-details');

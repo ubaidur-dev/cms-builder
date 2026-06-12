@@ -1,15 +1,20 @@
-
 @extends('front.include.app')
+
 @section('content')
 
     <!-- Begin: Main Slider -->
     <div class="innerBan">
-        <img src="{{ $pageData ['Banner - Contact'] ['Image'] ?? 'front/images/innerbnr1.png'}}" class="w-100" alt="">
+        <img src="{{asset('front/images/innerbnr2.png')}}" class="w-100" alt="">
         <div class="overlay">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-md-12">
-                        <h2>{{ $pageData ['Banner - Contact'] ['Heading'] ?? 'Contact'}}</h2>
+                        <h2> Contact Us</h2>
+                        <ul>
+                            <li><a href="index.php">Home</a></li>
+                            <li><a href="">/</a></li>
+                            <li><a href=""> Contact Us</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -17,177 +22,121 @@
     </div>
     <!-- End: Main Slider -->
 
-    <section class="contact-inner">
+    <section class="contact-inquiry-section">
         <div class="container">
-                    <div class="inner-content">
-                        <h2 class="mainHead">{{ $pageData ['GET IN TOUCH'] ['Main Heading'] ?? 'GET IN TOUCH' }}</h2>
+            <!-- Top Header Area -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="cis-header-area text-center">
+                        <span class="cis-subtitle">Contact Us</span>
+                        <h2 class="cis-title">Get in touch with us</h2>
+                        <p class="cis-desc">
+                            Schedule a complimentary consultation to talk about your needs and explore how the<br>
+                            Storehouse Group can support your financial structure, stewardship, and sustainability.
+                        </p>
                     </div>
-                    <div class="row justify-content-between">
-                        <div class="col-md-5">
-                            <div class="contact-innertext">
-                                <h2>{{ $pageData['GET IN TOUCH']['Main Heading'] ?? 'GET IN TOUCH' }}</h2>
-
-                                <p>{!! $pageData['GET IN TOUCH']['Paragraph'] ?? 'House of Gigs is a marketplace that connects users in United States with trusted party planning professionals, offering services from catering to entertainment for seamless event experiences.' !!}</p>
-
-                                <h2>{{ $pageData['GET IN TOUCH']['Heading 1'] ?? 'Contact Info' }}</h2>
-                                <h3>{{ $pageData['GET IN TOUCH']['Heading 2'] ?? 'United States, Georgia' }}</h3>
-
-                                <a href="mailto:{{ $pageData['GET IN TOUCH']['Email'] ?? 'HouseOfGigs24@Gmail.com' }}">
-                                    {{ $pageData['GET IN TOUCH']['Email'] ?? 'HouseOfGigs24@Gmail.com' }}
-                                </a>
-
-                                <ul class="innericon">
-                                    @if(!empty($pageData['GET IN TOUCH']['Facebook Link']))
-                                        <li>
-                                            <a href="{{ $pageData['GET IN TOUCH']['Facebook Link'] }}">
-                                                <i class="fab fa-facebook-f"></i>
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                    @if(!empty($pageData['GET IN TOUCH']['Instagram Link']))
-                                        <li>
-                                            <a href="{{ $pageData['GET IN TOUCH']['Instagram Link'] }}">
-                                                <i class="fab fa-instagram"></i>
-                                            </a>
-                                        </li>
-                                    @endif
-                                </ul>
-
-                            </div>
-
-                    {{-- <div class="contact-innertext">
-                        <p>{!!  $pageData ['GET IN TOUCH'] ['Paragraph'] ?? 'House of Gigs is a marketplace that connects users in United States with trusted party planning professionals, offering services from catering to entertainment for seamless event experiences.' !!}</p>
-                        <h2>{{ $pageData ['GET IN TOUCH'] ['Heading 1'] ?? 'contact info'}}</h2>
-                        <h3>{{ $pageData ['GET IN TOUCH'] ['Heading 2'] ?? 'United States, Georgia'}}</h3>
-                        <a href="">{{ $pageData ['GET IN TOUCH'] ['Email'] ?? 'HouseOfGigs24@Gmail.com'}}</a>
-                        <ul class="innericon">
-                            <li><a href="{{ $pageData ['GET IN TOUCH'] ['Facebook Link'] ?? ''}}"><i class="fab fa-facebook-f"></i></a></li>
-                            <li><a href="{{ $pageData ['GET IN TOUCH'] ['Instagram Link'] ?? ''}}"><i class="fab fa-instagram"></i></a></li>
-                        </ul>
-                    </div> --}}
                 </div>
-                <div class="col-md-6">
-                    <form class="contactform">
-                        <h4>Send MESSAGE</h4>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <input type="text" class="form-control" placeholder="NAME:">
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <input type="text" class="form-control" placeholder="EMAIL:">
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <textarea class="form-control" placeholder="MESSAGE:"></textarea>
-                                    <button class="themeBtn">SUBMIT</button>
-                                </div>
-                            </div>
+            </div>
+
+            <!-- Cards Area -->
+            <div class="row cis-cards-row">
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <div class="cis-card">
+                        <div class="cis-icon-box">
+                            <svg viewBox="0 0 24 24" class="cis-icon-svg">
+                                <path d="M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.94m-1 7.98v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
                         </div>
-                    </form>
+                        <div class="cis-card-text">
+                            Phone: 408-441-8804<br>
+                            Fax: 408-441-8897
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <div class="cis-card">
+                        <div class="cis-icon-box">
+                            <svg viewBox="0 0 24 24" class="cis-icon-svg">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <div class="cis-card-text">
+                            info@arrowpackaging.com
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="cis-card">
+                        <div class="cis-icon-box">
+                            <svg viewBox="0 0 24 24" class="cis-icon-svg">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div class="cis-card-text">
+                            2325 Paragon Dr, #20<br>
+                            San Jose, CA 95131
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Form Area -->
+            <div class="row cis-bottom-row">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <div class="cis-img-wrapper">
+                        <img src="{{asset('front/images/wasycntct1.png')}}" alt="Contact Us Support Agent" class="img-fluid">
+                    </div>
+                </div>
+                <div class="col-lg-6  d-flex flex-column justify-content-center">
+                    <div class="cis-form-area">
+                        <span class="cis-subtitle">Contact Us</span>
+                        <h2 class="cis-title">Easy way to Contact us</h2>
+                        <form class="cis-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="cis-input-group">
+                                        <input type="text" class="cis-input" placeholder="First name*" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="cis-input-group">
+                                        <input type="text" class="cis-input" placeholder="Last name*" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="cis-input-group">
+                                        <input type="email" class="cis-input" placeholder="Email address*" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="cis-input-group">
+                                        <input type="text" class="cis-input" placeholder="Choose subject*" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="cis-input-group cis-msg-group">
+                                        <input type="text" class="cis-input" placeholder="Type message*" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cis-checkbox-wrapper">
+                                <label class="cis-checkbox-label">
+                                    <input type="checkbox" required>
+                                    <span class="cis-cb-text">I agree to the terms and conditions</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="cis-submit-btn">Submit now</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="meet-sec">
-        <div class="container">
-            <h2 class="mainHead" data-aos="fade-up" data-duration="3000">
-                {{ $homePage['Meet Our Awesome']['Heading'] ?? 'Meet Our Awesome Team' }}</h2>
-            <div class="row" data-aos="fade-up" data-duration="3000">
-
-                @if(isset($homePage['Meet Our Awesome Team']['_items']))
-                    @foreach($homePage['Meet Our Awesome Team']['_items'] as $member)
-                        <div class="col-md-4">
-                            <div class="meet-wrapp">
-
-                                <figure class="meet-img">
-                                    <img src="{{ $member['Image'] ?? '' }}" class="img-fluid" alt="{{ $member['Name'] ?? 'Team Member' }}">
-                                </figure>
-
-                                <div class="meet-content">
-                                    <h4>{{ $member['Name'] ?? '' }}</h4>
-                                    <ul class="meet-social">
-                                        <li><a href="{{ $member['Facebook Link'] ?? '#' }}"><i class="fab fa-facebook-f"></i></a></li>
-                                        <li><a href="{{ $member['Instagram Link'] ?? '#' }}"><i class="fab fa-instagram"></i></a></li>
-                                        <li><a href="{{ $member['Twitter Link'] ?? '#' }}"><i class="fab fa-twitter"></i></a></li>
-                                        <li><a href="{{ $member['Linkedin Link'] ?? '#' }}"><i class="fab fa-linkedin-in"></i></a></li>
-                                    </ul>
-                                </div>
-
-                            </div>
-                        </div>
-                    @endforeach
-                @endif
-            </div>
-        </div>
-    </section>
-
-    <section class="contact-sec">
-        <div class="container">
-            <div class="contact-top" data-aos="fade-up" data-duration="3000">
-                <h2 class="mainHead">Create Your Event</h2>
-                <p>Fill out the form below to publish your event</p>
-            </div>
-            <form class="contact-form" data-aos="fade-up" data-duration="3000">
-                <div class="row justify-content-center">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="text" class="form-control" placeholder="Event Name">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="text" class="form-control" placeholder="Description">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="date" class="form-control" placeholder="Event Date & Time">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="text" class="form-control" placeholder="Location">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="file" class="form-control" placeholder="Upload Image">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <input type="text" class="form-control" placeholder="Ticket Info">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <h5>Organizer Info:</h5>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <input type="text" class="form-control contact-control" placeholder="Name">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <input type="text" class="form-control contact-control" placeholder="email">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <input type="text" class="form-control contact-control" placeholder="Phone Number">
-                        </div>
-                    </div>
-                    <div class="col-md-3 text-center">
-                        <button class="themeBtn">Publish Event</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </section>
-@endsection
+    @endsection

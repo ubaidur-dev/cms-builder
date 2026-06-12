@@ -1,68 +1,17 @@
-<header>
-    @php
-        $websiteLogo = \App\Models\Setting::where('key', 'website_logo')->first();
-        $logoUrl =
-            $websiteLogo && $websiteLogo->getFirstMediaUrl('logos')
-                ? $websiteLogo->getFirstMediaUrl('logos')
-                : asset('front/images/logo.webp');
-    @endphp
+<!DOCTYPE html>
+<html lang="en">
 
-    <nav class="navbar navbar-expand-lg p-0">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('front.index') }}">
-                <img src="{{ $logoUrl }}" alt="Website Logo" class="img-fluid" style="max-height:60px;">
-            </a>
+<head>
 
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMenu"
-                aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="fas fa-bars"></span>
-            </button>
+    <!-- Required meta tags -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-            <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav ml-auto">
-                    <li class="nav-item active">
-                        <a class="nav-link" href="{{ route('front.index') }}">Home <span
-                                class="sr-only">(current)</span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.about') }}">About</a>
-                    </li>
-                    {{-- <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.vendors') }}">Vendors</a>
-                    </li> --}}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.vendor-listing') }}">Vendor</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('product-listing') }}">Products</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.how-it-works') }}">How It Works</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.pricing') }}">Pricing</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('front.contact') }}">Contact</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('cart.view') }}">Cart</a>
-                    </li>
-                </ul>
-                <div class="form-inline">
+    <!-- ALL CSS LIBRARY -->
+    <link rel="stylesheet" href="{{asset('front/css/all.min.css')}}" />
 
-                    @if (Auth::check())
-                        <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                            @csrf
-                            <button type="submit" class="themeBtn">Logout</button>
-                        </form>
-                    @else
-                        <a href="{{ route('front.vendor-sign') }}" class="themeBtn">Login as Vendor</a>
-                        <a href="{{ route('login') }}" class="themeBtn">Login as User</a>
-                    @endif
+    <!-- CUSTOM STYLESHEET -->
+    <link rel="stylesheet" href="{{asset('front/css/custom.min.css')}}" />
 
-                </div>
-            </div>
-        </div>
-    </nav>
-</header>
+    <!-- RESPONSIVE STYLESHEET -->
+    <link rel="stylesheet" href="{{asset('front/css/responsive.css')}}" />
