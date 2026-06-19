@@ -61,50 +61,70 @@
                     <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab" tabindex="0">
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Footer Title</label>
-                            <input type="text" class="form-control" name="signup_title"
-                                value="{{ \App\Models\Setting::getValue('signup_title', 'sign up for daily updates') }}">
-                        </div>
-
-                        <div class="mb-3">
                             <label class="form-label fw-semibold">Footer Description</label>
-                            <textarea class="form-control" name="footer_description" rows="3">{{ \App\Models\Setting::getValue('footer_description', 'Default footer content here...') }}</textarea>
+                            <input type="text" class="form-control" name="footer_description"
+                                value="{{ \App\Models\Setting::getValue('footer_description', 'sign up for daily updates') }}">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Contact Heading</label>
-                            <input type="text" class="form-control" name="contact_heading"
-                                value="{{ \App\Models\Setting::getValue('contact_heading', 'contact info') }}">
+                            <label class="form-label fw-semibold">Footer Address</label>
+                            <textarea class="form-control" name="footer_address" rows="3">{{ \App\Models\Setting::getValue('footer_address', '2325 Paragon Dr. #20  San Jose, CA 95131') }}</textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Address</label>
-                            <input type="text" class="form-control" name="footer_address"
-                                value="{{ \App\Models\Setting::getValue('footer_address', 'Atlanta, Georgia') }}">
+                            <label class="form-label fw-semibold">Phone Number</label>
+                            <input type="text" class="form-control" name="footer_phone"
+                                value="{{ \App\Models\Setting::getValue('footer_phone', '(408) 441-8894') }}">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" name="email"
+                                value="{{ \App\Models\Setting::getValue('email', 'info@arrowpackaging.com') }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Footer Email</label>
                             <input type="email" class="form-control" name="footer_email"
-                                value="{{ \App\Models\Setting::getValue('footer_email', 'HouseOfGigs24@gmail.com') }}">
+                                value="{{ \App\Models\Setting::getValue('footer_email', 'info@arrowpackaging.com') }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">FollowUp Discription</label>
+                            <input type="text" class="form-control" name="followup_description"
+                                value="{{ \App\Models\Setting::getValue('followup_description', 'Arrow Packaging, Inc., Founded in 1992, we are an established company.') }}">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Facebook URL</label>
                             <input type="text" class="form-control" name="facebook_url"
-                                value="{{ \App\Models\Setting::getValue('facebook_url', '#') }}">
+                                value="{{ \App\Models\Setting::getValue('facebook_url', 'https://www.facebook.com/ahmedraufessaofficial/') }}">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Instagram URL</label>
-                            <input type="text" class="form-control" name="instagram_url"
-                                value="{{ \App\Models\Setting::getValue('instagram_url', '#') }}">
+                            <label class="form-label fw-semibold">Twitter URL</label>
+                            <input type="text" class="form-control" name="twitter_url"
+                                value="{{ \App\Models\Setting::getValue('twitter_url', 'https://x.com/ahmed?lang=en') }}">
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">LinkedIn URL</label>
+                            <input type="text" class="form-control" name="linkedin_url"
+                                value="{{ \App\Models\Setting::getValue('linkedin_url', 'https://pk.linkedin.com/company/ahmedfoods') }}">
+                        </div>
+
+                        
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Website Copyright</label>
                             <input type="text" class="form-control" name="website_copyright"
                                 value="{{ \App\Models\Setting::getValue('website_copyright', 'Copyright © 2025. <a href=\"\">House of Gig.</a> All rights reserved.') }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Designed & Developed</label>
+                            <input type="text" class="form-control" name="designed_developed"
+                                value="{{ \App\Models\Setting::getValue('designed_developed', 'Designed & Developed by <a href=\"\">House of Gig.</a>') }}">
                         </div>
 
                     </div>

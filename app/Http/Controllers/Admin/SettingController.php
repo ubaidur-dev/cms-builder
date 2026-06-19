@@ -18,8 +18,9 @@ class SettingController extends Controller
     {
         try {
             $this->updateOrCreateSetting('dashboard_title', $request->dashboard_title, 'dashboard');
-            $this->updateOrCreateSetting('dashboard_copyright', $request->dashboard_copyright, 'dashboard');
-            $this->updateOrCreateSetting('sidebar_bg_color', $request->sidebar_bg_color, 'dashboard');
+            $this->updateOrCreateSetting('website_copyright', $request->website_copyright, 'dashboard');
+            $this->updateOrCreateSetting('designed_developed', $request->designed_developed, 'dashboard');
+            $this->updateOrCreateSetting('email', $request->email, 'dashboard');
 
             $this->updateOrCreateSetting('website_title', $request->website_title, 'website');
             $this->updateOrCreateSetting('website_copyright', $request->website_copyright, 'website');
@@ -38,11 +39,17 @@ class SettingController extends Controller
 
             $this->updateOrCreateSetting('signup_title', $request->signup_title, 'website');
             $this->updateOrCreateSetting('contact_heading', $request->contact_heading, 'website');
+            
             $this->updateOrCreateSetting('footer_description', $request->footer_description, 'website');
             $this->updateOrCreateSetting('footer_address', $request->footer_address, 'website');
             $this->updateOrCreateSetting('footer_email', $request->footer_email, 'website');
+            $this->updateOrCreateSetting('footer_phone', $request->footer_phone, 'website');
+
+            
             $this->updateOrCreateSetting('facebook_url', $request->facebook_url, 'social');
-            $this->updateOrCreateSetting('instagram_url', $request->instagram_url, 'social');
+            $this->updateOrCreateSetting('twitter_url', $request->twitter_url, 'social');
+            $this->updateOrCreateSetting('linkedin_url', $request->linkedin_url, 'social');
+            $this->updateOrCreateSetting('followus_description', $request->followus_description, 'website');
 
             $this->updateOrCreateSetting('login_title', $request->login_title, 'website');
 
@@ -55,13 +62,13 @@ class SettingController extends Controller
                 $setting->addMediaFromRequest('dashboard_logo')->toMediaCollection('logos');
             }
 
-            if ($request->hasFile('website_logo')) {
-                $setting = Setting::where('key', 'website_logo')->first();
+            if ($request->hasFile('header_logo')) {
+                $setting = Setting::where('key', 'header_logo')->first();
                 if (!$setting) {
-                    $setting = Setting::create(['key' => 'website_logo', 'group' => 'website']);
+                    $setting = Setting::create(['key' => 'header_logo', 'group' => 'website']);
                 }
                 $setting->clearMediaCollection('logos');
-                $setting->addMediaFromRequest('website_logo')->toMediaCollection('logos');
+                $setting->addMediaFromRequest('header_logo')->toMediaCollection('logos');
             }
 
             if ($request->hasFile('footer_logo')) {

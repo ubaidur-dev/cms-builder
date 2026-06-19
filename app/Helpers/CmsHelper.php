@@ -21,6 +21,7 @@ class CmsHelper
         $query = Page::with([
             'sections',
             'sections.fields',
+            'sections.fields.media',
             'sections.fields.fieldData',
             'sections.items.fieldData.field'
         ])->where('slug', $pageSlug);
